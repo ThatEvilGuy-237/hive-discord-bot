@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../HiveBot.Core/HiveBot.Core.csproj" />
+    <ProjectReference Include="../HiveBot.DiscordNet/HiveBot.DiscordNet.csproj" />
+    <InternalsVisibleTo Include="HiveBot.Host.Tests" />
+  </ItemGroup>
+</Project>

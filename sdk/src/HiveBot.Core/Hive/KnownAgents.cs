@@ -24,6 +24,13 @@ public sealed class KnownAgents
         return Find(agent) is { KnowsPeople: true } or { Remembers: "personal" or "story" };
     }
 
+    public string? PageOf(string agent, Guid run)
+    {
+        string? page = Find(agent)?.Page;
+        int end = page?.LastIndexOf("/agents/", StringComparison.Ordinal) ?? -1;
+        return end < 0 ? null : $"{page![..end]}/runs/{run}";
+    }
+
     private AgentView? Find(string agent)
     {
         return All.FirstOrDefault((AgentView one) => one.Name == agent);

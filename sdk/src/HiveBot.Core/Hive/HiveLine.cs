@@ -15,6 +15,7 @@ public sealed class HiveLine(ToolKit tools, QuestionWriter writer) : IHive
 {
     private const string PracticeChannel = "practice";
     private const int ShortestWait = 1;
+    private const string NoteOfAYes = "\n\nA person approved this:";
 
     private HiveClient? client;
 
@@ -119,6 +120,12 @@ public sealed class HiveLine(ToolKit tools, QuestionWriter writer) : IHive
         return Client.AddAgentAsync(wish, stop);
     }
 
+    private static string WithoutNote(string text)
+    {
+        int at = text.LastIndexOf(NoteOfAYes, StringComparison.Ordinal);
+        return at < 0 ? text : text[..at];
+    }
+
     private static string ChannelOf(Place place)
     {
         return place.Kind == PlaceKind.Practice ? PracticeChannel : $"discord-{place.Id}";
@@ -131,7 +138,7 @@ public sealed class HiveLine(ToolKit tools, QuestionWriter writer) : IHive
         RunResult result = await run.FinishAsync(stop);
         return result.Status switch
         {
-            RunStatuses.Completed => AgentReply.Says(result.Text ?? string.Empty, result.Run),
+            RunStatuses.Completed => AgentReply.Says(WithoutNote(result.Text ?? string.Empty), result.Run),
             RunStatuses.Waiting => AgentReply.Asks(writer.Write(await Client.ShowRunAsync(result.Run, stop), agent, talk)),
             _ => AgentReply.Fails(result.Problem ?? result.Reason ?? result.Status, result.Run),
         };

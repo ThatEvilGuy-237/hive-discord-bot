@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>MyBot</AssemblyName>
+    <RootNamespace>MyBot</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../sdk/src/HiveBot.Host/HiveBot.Host.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../panel/dist/**" LinkBase="wwwroot" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
