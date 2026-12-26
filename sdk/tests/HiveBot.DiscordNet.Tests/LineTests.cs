@@ -40,7 +40,7 @@ public sealed class LineTests
         await using DiscordStage stage = await DiscordStage.StartAsync(false);
         TokenCheck check = stage.Get<TokenCheck>();
         BotCard card = await check.AskAsync(stage.Town.Token, CancellationToken.None);
-        Assert.Equal(("raven", true), (card.Name, card.ReadsMessages));
+        Assert.Equal(("Raven", true), (card.Name, card.ReadsMessages));
         Assert.Contains($"client_id={stage.Town.Bot.Id}", card.InviteLink);
         stage.Town.ReadsMessages = false;
         Assert.False((await check.AskAsync(stage.Town.Token, CancellationToken.None)).ReadsMessages);

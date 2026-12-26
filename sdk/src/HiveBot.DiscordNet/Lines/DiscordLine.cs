@@ -173,12 +173,7 @@ public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> ha
 
     private Task WriteAsync(LogMessage line)
     {
-        LogLevel level = line.Severity switch
-        {
-            LogSeverity.Critical or LogSeverity.Error => LogLevel.Warning,
-            LogSeverity.Warning => LogLevel.Information,
-            _ => LogLevel.Debug,
-        };
+        LogLevel level = line.Severity is LogSeverity.Critical or LogSeverity.Error ? LogLevel.Warning : LogLevel.Debug;
         log.Log(level, line.Exception, "{Source}: {Message}", line.Source, line.Message);
         return Task.CompletedTask;
     }

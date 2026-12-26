@@ -1,0 +1,41 @@
+---
+tags: [design, panel]
+updated: 2026-12-26
+---
+
+# The Panel
+
+The pages in the browser where you connect agents, make agents and see what the bot did.
+
+## The idea
+
+A bot lives in speech bubbles, so the panel is made of them. What was said stands in a bubble. The three ways to speak are three small drawn chats, so nobody has to read what they mean. The mark is a `#` in a bubble: a channel that talks.
+
+It is family of the Hive (dark plum, honey for the one thing to press) with a shape of its own: round and chunky, and the font Lexend, which is made to be easy to read. No honeycomb. Every colour stands in `panel/src/theme.css`.
+
+## The brief
+
+| Slot | Decision | Rules |
+| --- | --- | --- |
+| Surface | A tool for one person, used on the phone as often as on a desk. So the sizes of a phone app and no mono type | S19, S20 |
+| Usual case | Look whether it is on and what it said, then put it away | S21 |
+| Exception paths | First start, another channel, a new agent, something broken | S21, S22 |
+| Blocks on Home | State in one sentence; what is wrong, only when something is; three numbers; where it talks; what happened | S5, S6 |
+| Frequent actions | "Add a channel" and "Make an agent" are buttons on their pages. One navigation: a bar at the thumb on a phone, at the side on a desk | S15, S16 |
+| States | Every list has a first-time text with one button, a waiting state, a line for trouble. Long names are cut, a hundred channels scroll | |
+| Feedback | A choice fills at once, a button shows that it works, a saved thing says so, removing asks first | S12 |
+| Progress | The first start has a bar with one part for each step. A step that is done already is not shown | S18, S22 |
+| Text | One question for each step, no paragraphs of rules, and a kind line where people are afraid: the token, the key, listening along | S9 |
+| Sizes and colour | Fields and buttons 48 px, text 16 px. Honey is the one thing to press, mint is good, rose is trouble | S20, S11, S13 |
+| Platform | `dialog` for every sheet, `switch` as a checkbox with the role, `forms` and `autofill-sign-in-form`, `ime-safe-enter-submit` and `form-fields-automatically-fit-contents` for the chat field | |
+
+## The pages
+
+| Page | What |
+| --- | --- |
+| Home | is it on, what went wrong, where it talks, what happened |
+| Channels | each channel with its agent and its way to speak |
+| Agents | your agents of the Hive, make one, give it a picture, what your own code adds |
+| Practice | a pretend channel with three people, to try everything without Discord |
+| Settings | Discord, the Hive, the look, who may say yes, the password |
+| Start | the first time: a password, the Hive, Discord, one channel |

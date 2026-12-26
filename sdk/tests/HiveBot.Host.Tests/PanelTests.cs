@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
+using HiveBot.Channels;
 using HiveBot.DiscordNet.Lines;
 using HiveBot.Host.Connections;
 using HiveBot.Host.Tests.Stage;
@@ -54,7 +55,7 @@ public sealed class PanelTests
         await stage.Town.SayAsync(mira, stage.Town.Servers[0].Rooms.First((Room one) => one.Id == Kitchen), $"<@{stage.Town.Bot.Id}> hi");
         await PanelStage.UntilAsync(() => stage.Town.Posts.Any((Post one) => one.Content == "Kraa."));
         JsonNode home = await HomeAsync(stage, (JsonNode one) => (int)one["today"]!["answered"]! == 1);
-        Assert.Equal(("on", "raven", 1), ((string)home["discord"]!["status"]!, (string)home["discord"]!["name"]!, (int)home["discord"]!["servers"]!));
+        Assert.Equal(("on", "Raven", 1), ((string)home["discord"]!["status"]!, (string)home["discord"]!["name"]!, (int)home["discord"]!["servers"]!));
         JsonNode entry = home["diary"]![0]!;
         Assert.Equal(("answered", "Kraa.", "Mira", "Old raven", "kitchen"), ((string)entry["kind"]!, (string)entry["text"]!, (string)entry["person"]!, (string)entry["agent"]!, (string)entry["placeName"]!));
         Assert.StartsWith("https://hive.test/c/shift/runs/", (string)entry["page"]!);
@@ -65,6 +66,10 @@ public sealed class PanelTests
         await PanelStage.UntilAsync(() => stage.Get<DiscordLine>().State.Status == DiscordStatus.On);
         home = await stage.GetAsync("api/home");
         Assert.Equal((1, 1), (home["channels"]!.AsArray().Count, (int)home["today"]!["answered"]!));
+        await stage.Get<ChannelBook>().SaveAsync(new ChannelSettings("99", "old-attic", "raven", SpeakWay.Always), CancellationToken.None);
+        home = await stage.GetAsync("api/home");
+        Assert.Equal([false, true], home["channels"]!.AsArray().Select((JsonNode? one) => (bool)one!["isGone"]!));
+        await stage.DeleteAsync("api/channels/99");
         await stage.DeleteAsync($"api/channels/{Kitchen}");
         await stage.DeleteAsync("api/settings/discord");
         home = await stage.GetAsync("api/home");

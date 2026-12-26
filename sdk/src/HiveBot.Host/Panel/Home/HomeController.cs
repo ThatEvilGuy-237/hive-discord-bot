@@ -1,4 +1,3 @@
-using HiveBot.Channels;
 using HiveBot.Diaries;
 using HiveBot.DiscordNet.Lines;
 using HiveBot.DiscordNet.Servers;
@@ -14,7 +13,7 @@ namespace HiveBot.Host.Panel.Home;
 [ApiController]
 [Route("api")]
 public sealed class HomeController(
-    BotConnections connections, DiscordLine discord, ServerMap servers, ChannelBook channels, AgentCards cards, KnownAgents agents, Diary diary, QuestionBook questions, TimeProvider time) : ControllerBase
+    BotConnections connections, DiscordLine discord, ServerMap servers, ChannelViews channels, AgentCards cards, KnownAgents agents, Diary diary, QuestionBook questions, TimeProvider time) : ControllerBase
 {
     private const int EntriesOnHome = 12;
     private const int EntriesAtOnce = 50;
@@ -29,8 +28,7 @@ public sealed class HomeController(
         DiscordView view = new DiscordView(state.Status, state.Problem, bot?.Name, bot?.PictureUrl, bot?.InviteLink, bot?.SettingsLink, servers.Read().Count);
         IReadOnlyList<DiaryEntry> today = [.. diary.All.Where((DiaryEntry one) => time.GetUtcNow() - one.At < ADay)];
         CountsView counts = new CountsView(Count(today, DiaryKind.Answered), Count(today, DiaryKind.JoinedIn), Count(today, DiaryKind.WentWrong));
-        IReadOnlyList<ChannelView> places = [.. channels.All.Select(ChannelView.Of)];
-        return new HomeView(view, connections.Hive, counts, questions.All.Count, places, cards.Read(), Read(null, EntriesOnHome));
+        return new HomeView(view, connections.Hive, counts, questions.All.Count, channels.Read(), cards.Read(), Read(null, EntriesOnHome));
     }
 
     [HttpGet("diary")]

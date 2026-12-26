@@ -9,7 +9,7 @@ public sealed record Member(string Id, string Name, bool IsBot = false, bool Man
     public JsonObject User => new JsonObject
     {
         ["id"] = Id,
-        ["username"] = Name.ToLowerInvariant().Replace(' ', '-'),
+        ["username"] = IsBot ? Name : Name.ToLowerInvariant().Replace(' ', '-'),
         ["global_name"] = IsBot ? null : Name,
         ["discriminator"] = IsBot ? "4821" : "0",
         ["avatar"] = null,

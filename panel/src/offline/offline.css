@@ -1,0 +1,30 @@
+@import "../theme.css";
+@import "../base.css";
+
+main {
+  display: grid;
+  gap: 14px;
+  place-content: center;
+  justify-items: center;
+  min-height: 100dvh;
+  padding: 24px;
+  text-align: center;
+}
+
+p {
+  max-width: 30ch;
+  color: var(--text-2);
+}
+
+a {
+  display: grid;
+  place-items: center;
+  min-height: var(--tap);
+  margin-top: 8px;
+  padding: 0 26px;
+  border-radius: var(--round);
+  background: var(--honey);
+  color: var(--on-honey);
+  font-weight: 650;
+  text-decoration: none;
+}

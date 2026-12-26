@@ -27,6 +27,7 @@ public sealed class BotWorker(
     LiveLine live,
     PasswordDoor door,
     StartCode code,
+    HostSettings host,
     IServer server,
     ILogger<BotWorker> log) : IHostedLifecycleService
 {
@@ -55,7 +56,7 @@ public sealed class BotWorker(
     public Task StartedAsync(CancellationToken stop)
     {
         _ = Task.Run(() => connections.OpenAsync(CancellationToken.None), CancellationToken.None);
-        string address = server.Features.Get<IServerAddressesFeature>()?.Addresses.FirstOrDefault() ?? string.Empty;
+        string? address = host.Site ?? server.Features.Get<IServerAddressesFeature>()?.Addresses.FirstOrDefault();
         if (door.HasPassword)
         {
             log.LogInformation("The bot is on. Its panel: {Address}", address);

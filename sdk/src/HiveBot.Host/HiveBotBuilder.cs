@@ -8,6 +8,7 @@ using HiveBot.Host.Connections;
 using HiveBot.Host.Entrance;
 using HiveBot.Host.Live;
 using HiveBot.Host.Panel.Agents;
+using HiveBot.Host.Panel.Channels;
 using HiveBot.Host.Panel.Start;
 using HiveBot.Host.Practice;
 using HiveBot.Host.Settings;
@@ -100,6 +101,8 @@ public sealed class HiveBotBuilder
         Services.AddSingleton<PracticeStage>();
         Services.AddSingleton<IPlaces, AllPlaces>();
         Services.AddSingleton<AgentCards>();
+        Services.AddSingleton<ChannelViews>();
+        Services.AddSingleton(settings);
         Services.AddSingleton<BotConnections>();
         Services.AddHostedService<BotWorker>();
         Services.AddAuthorization();

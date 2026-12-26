@@ -8,7 +8,7 @@ namespace HiveBot.Host.Panel.Channels;
 
 [ApiController]
 [Route("api/channels")]
-public sealed class ChannelsController(ChannelBook channels, ServerMap servers, AgentCards cards, BotConnections connections) : ControllerBase
+public sealed class ChannelsController(ChannelBook channels, ChannelViews views, ServerMap servers, AgentCards cards, BotConnections connections) : ControllerBase
 {
     private const string PrivateName = "Private messages";
 
@@ -16,7 +16,7 @@ public sealed class ChannelsController(ChannelBook channels, ServerMap servers, 
     public async Task<ChannelsView> List(CancellationToken stop)
     {
         await connections.TryReadingAgentsAsync(stop);
-        return new ChannelsView([.. channels.All.Select(ChannelView.Of)], servers.Read(), cards.Read(), connections.Bot?.InviteLink);
+        return new ChannelsView(views.Read(), servers.Read(), cards.Read(), connections.Bot?.InviteLink);
     }
 
     [HttpPut("{id}")]
@@ -29,7 +29,7 @@ public sealed class ChannelsController(ChannelBook channels, ServerMap servers, 
 
         ChannelSettings settings = Name(id) with { Agent = body.Agent, Way = body.Way, ListensAlong = body.ListensAlong, IsOn = body.IsOn };
         await channels.SaveAsync(settings, stop);
-        return ChannelView.Of(settings);
+        return views.Describe(settings);
     }
 
     [HttpDelete("{id}")]

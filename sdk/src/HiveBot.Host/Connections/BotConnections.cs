@@ -77,8 +77,14 @@ public sealed class BotConnections(
         }
         catch (Exception problem) when (problem is HiveRefusedException or HiveUnreachableException)
         {
-            Hive = new HiveState(false, book.Now.HiveAddress is string address ? new Uri(address).Host : null, problem.Message);
-            live.Tell(LiveLine.Home);
+            HiveState now = new HiveState(false, book.Now.HiveAddress is string address ? new Uri(address).Host : null, problem.Message);
+            bool isNews = now != Hive;
+            Hive = now;
+            if (isNews)
+            {
+                live.Tell(LiveLine.Home);
+            }
+
             return agents.All;
         }
     }
@@ -136,8 +142,13 @@ public sealed class BotConnections(
 
     private void Know(IReadOnlyList<AgentView> found, Uri address)
     {
+        HiveState now = new HiveState(true, address.Host, null);
+        bool isNews = now != Hive || !found.SequenceEqual(agents.All);
         agents.Are(found, address);
-        Hive = new HiveState(true, address.Host, null);
-        live.Tell(LiveLine.Home);
+        Hive = now;
+        if (isNews)
+        {
+            live.Tell(LiveLine.Home);
+        }
     }
 }
