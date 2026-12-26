@@ -57,7 +57,7 @@ public sealed class PanelTests
         JsonNode home = await HomeAsync(stage, (JsonNode one) => (int)one["today"]!["answered"]! == 1);
         Assert.Equal(("on", "Raven", 1), ((string)home["discord"]!["status"]!, (string)home["discord"]!["name"]!, (int)home["discord"]!["servers"]!));
         JsonNode entry = home["diary"]![0]!;
-        Assert.Equal(("answered", "Kraa.", "Mira", "Old raven", "kitchen"), ((string)entry["kind"]!, (string)entry["text"]!, (string)entry["person"]!, (string)entry["agent"]!, (string)entry["placeName"]!));
+        Assert.Equal(("answered", "Kraa.", "Mira", "Old raven", "#kitchen"), ((string)entry["kind"]!, (string)entry["text"]!, (string)entry["person"]!, (string)entry["agent"]!, (string)entry["placeName"]!));
         Assert.StartsWith("https://hive.test/c/shift/runs/", (string)entry["page"]!);
         Assert.Equal(["kitchen"], home["agents"]![0]!["channels"]!.AsArray().Select((JsonNode? one) => (string)one!));
 

@@ -18,7 +18,7 @@ const lines = computed(() => gather(props.entries))
       <div class="told">
         <h3>{{ headOf(line) }}</h3>
         <p class="where">
-          <span v-if="line.entry.placeName">#{{ line.entry.placeName }}</span>
+          <span v-if="line.entry.placeName">{{ line.entry.placeName }}</span>
           <time :datetime="line.entry.at">{{ whenWords(line.entry.at) }}</time>
         </p>
         <div v-if="saysMore(line.entry)" :class="isSpeech(line.entry) ? 'speech' : 'words'"><MarkedText class="short" :text="line.entry.text" quiet /></div>

@@ -9,8 +9,9 @@ public sealed class PlaceDiary(Place place, Diary diary, ILogger log)
 
     public Task WriteAsync(DiaryKind kind, string text, Person? person = null, Guid? run = null)
     {
-        DiaryEntry entry = new DiaryEntry(kind, text);
-        return diary.WriteAsync(entry with { Place = place.Id, PlaceName = place.Name, Agent = Agent, Person = person?.Name, Run = run });
+        bool isBetweenTwo = place.IsPrivate && kind != DiaryKind.WentWrong;
+        DiaryEntry entry = new DiaryEntry(kind, isBetweenTwo ? string.Empty : text);
+        return diary.WriteAsync(entry with { Place = place.Id, PlaceName = place.Label, Agent = Agent, Person = person?.Name, Run = run });
     }
 
     public Task WriteAsync(Exception problem)

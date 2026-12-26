@@ -46,7 +46,7 @@ public sealed class CommandBook
         catch (Exception problem) when (!stop.IsCancellationRequested)
         {
             DiaryEntry entry = new DiaryEntry(DiaryKind.WentWrong, $"/{name}: {problem.Message}");
-            await diary.WriteAsync(entry with { Place = talk.Place.Id, PlaceName = talk.Place.Name, Person = talk.Person.Name });
+            await diary.WriteAsync(entry with { Place = talk.Place.Id, PlaceName = talk.Place.Label, Person = talk.Person.Name });
             return CommandAnswer.OnlyForYou(words.WentWrong);
         }
     }

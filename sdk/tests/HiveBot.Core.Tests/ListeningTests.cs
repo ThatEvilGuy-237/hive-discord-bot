@@ -173,6 +173,8 @@ public sealed class ListeningTests : IAsyncLifetime
         await bot.HappensAsync("Mira asks raven: hi", "Mira asks raven: I have a question\nabout owls");
         await bot.SaysAsync("[m1] Kraa.", "[m3] Kraa.");
         Assert.Contains("private talk", bot.Hive.Asked.First().Note);
+        await TestBot.UntilAsync(() => bot.Diary.Count == 2);
+        Assert.All(bot.Diary, (DiaryEntry one) => Assert.Equal((string.Empty, "in private", "Mira"), (one.Text, one.PlaceName, one.Person)));
         Assert.DoesNotContain(bot.Hive.Happened, (string one) => one.Contains("hears", StringComparison.Ordinal));
     }
 }
