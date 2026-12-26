@@ -20,7 +20,7 @@ const missing = computed(() => {
       <h2>{{ missing.title }}</h2>
       <p>{{ missing.words }}</p>
     </div>
-    <PushButton look="honey" to="/setup">Go on</PushButton>
+    <PushButton look="main" to="/setup">Go on</PushButton>
   </section>
 </template>
 
@@ -32,14 +32,14 @@ const missing = computed(() => {
   justify-content: space-between;
   gap: 16px 28px;
   padding: 22px 24px;
-  border-radius: var(--round-l);
-  background: var(--soft-honey);
-  box-shadow: inset 0 0 0 2px var(--honey);
+  border-radius: var(--r-4);
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--color-accent-text);
 }
 
 p {
   max-width: 52ch;
   margin-top: 4px;
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 </style>

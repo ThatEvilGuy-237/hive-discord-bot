@@ -24,9 +24,9 @@ strong {
 
 code {
   padding: 1px 6px;
-  border-radius: 6px;
-  background: #0000002e;
-  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  border-radius: var(--r-tail);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-family: var(--font-mono);
   font-size: 0.92em;
 }
 

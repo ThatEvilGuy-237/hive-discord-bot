@@ -52,13 +52,13 @@ button {
   min-height: 64px;
   padding: 10px 16px 10px 18px;
   border: 0;
-  border-radius: var(--round);
-  background: var(--raised);
+  border-radius: var(--r-2);
+  background: var(--color-surface-hi);
   text-align: left;
 }
 
 button:hover {
-  background: var(--line);
+  background: var(--color-border);
 }
 
 .words {
@@ -73,10 +73,10 @@ strong {
 
 .words span,
 svg {
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 
 .words span {
-  font-size: var(--small);
+  font-size: var(--font-size-sm);
 }
 </style>

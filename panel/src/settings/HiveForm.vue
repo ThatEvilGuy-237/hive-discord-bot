@@ -33,7 +33,7 @@ async function connect() {
     <p class="how">In the Hive: <strong>Settings</strong>, <strong>Keys</strong>, make one for <strong>every agent</strong>. <a :href="place" target="_blank" rel="noopener">Open the Hive</a></p>
     <TroubleNote v-if="trouble" :words="trouble" />
     <ButtonRow>
-      <PushButton type="submit" look="honey" :busy="isBusy" :disabled="!address.trim() || !key.trim()">{{ button }}</PushButton>
+      <PushButton type="submit" look="main" :busy="isBusy" :disabled="!address.trim() || !key.trim()">{{ button }}</PushButton>
       <slot />
     </ButtonRow>
   </form>
@@ -46,11 +46,11 @@ form {
 }
 
 .how {
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 
 .how strong {
-  color: var(--text);
+  color: var(--color-fg);
   font-weight: 620;
 }
 </style>

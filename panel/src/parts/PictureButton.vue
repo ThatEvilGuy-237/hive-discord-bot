@@ -45,20 +45,20 @@ async function take() {
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 3px solid var(--card);
-  border-radius: 50%;
-  background: var(--raised);
-  color: var(--text);
-  font-size: 13px;
+  border: 3px solid var(--color-surface);
+  border-radius: var(--r-pill);
+  background: var(--color-surface-hi);
+  color: var(--color-fg);
+  font-size: 0.81rem;
 }
 
 .picture:hover .mark {
-  background: var(--line);
+  background: var(--color-border);
 }
 
 .picture:has(:focus-visible) {
-  border-radius: 38%;
-  outline: 3px solid var(--honey-hi);
+  border-radius: var(--r-face);
+  outline: 3px solid var(--color-accent-text);
   outline-offset: 4px;
 }
 

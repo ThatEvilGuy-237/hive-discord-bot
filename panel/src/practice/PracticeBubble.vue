@@ -85,8 +85,8 @@ li {
 
 .name {
   padding-inline: 14px;
-  color: var(--text-3);
-  font-size: var(--small);
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
 }
 
 .agent .name {
@@ -103,23 +103,23 @@ li {
   width: fit-content;
   max-width: 100%;
   padding: 11px 17px;
-  border-radius: 20px 20px 20px 6px;
-  background: var(--person);
+  border-radius: var(--r-3) var(--r-3) var(--r-3) var(--r-tail);
+  background: var(--bubble);
 }
 
 .agent .bubble {
   justify-self: end;
-  border-radius: 20px 20px 6px;
-  background: var(--honey);
-  color: var(--on-honey);
+  border-radius: var(--r-3) var(--r-3) var(--r-tail);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .command .bubble {
   justify-self: center;
-  border-radius: 18px;
+  border-radius: var(--r-3);
   background: none;
-  box-shadow: inset 0 0 0 2px var(--line);
-  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--color-border);
+  color: var(--color-fg);
 }
 
 .answers {
@@ -131,24 +131,24 @@ li {
 
 .answers :deep(.push),
 form :deep(.push) {
-  background: var(--on-honey);
-  color: var(--honey-hi);
+  background: var(--color-on-accent);
+  color: var(--color-accent-hi);
 }
 
 form {
   display: grid;
   gap: 8px;
-  color: var(--on-honey);
+  color: var(--color-on-accent);
 }
 
 form :deep(input) {
-  color: var(--text);
+  color: var(--color-fg);
 }
 
 .outcome {
   padding-inline: 14px;
-  color: var(--text-2);
-  font-size: var(--small);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
   text-align: right;
 }
 

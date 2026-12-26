@@ -45,15 +45,15 @@ async function finish(event: Event) {
       <TroubleNote v-if="trouble" :words="trouble" />
     </form>
     <template v-if="save || tryAt" #foot>
-      <PushButton v-if="save" type="submit" look="honey" :form="form" :busy="isBusy" :disabled="!isChanged">Save</PushButton>
-      <PushButton v-if="tryAt" type="submit" :look="save ? 'quiet' : 'honey'" icon="bubble" :form="form" :value="TRY">{{ isChanged ? 'Save and try it' : 'Try it' }}</PushButton>
+      <PushButton v-if="save" type="submit" look="main" :form="form" :busy="isBusy" :disabled="!isChanged">Save</PushButton>
+      <PushButton v-if="tryAt" type="submit" :look="save ? 'quiet' : 'main'" icon="bubble" :form="form" :value="TRY">{{ isChanged ? 'Save and try it' : 'Try it' }}</PushButton>
     </template>
   </SheetDialog>
 </template>
 
 <style scoped>
 .about {
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 
 form {

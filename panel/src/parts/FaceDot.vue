@@ -22,7 +22,7 @@ const address = computed(() => (props.picture ? `/api/agents/${encodeURIComponen
   width: var(--size);
   height: var(--size);
   overflow: hidden;
-  border-radius: 38%;
+  border-radius: var(--r-face);
   background: var(--colour);
   color: var(--on-face);
   font-size: calc(var(--size) * 0.46);

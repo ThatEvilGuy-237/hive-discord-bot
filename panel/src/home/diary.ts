@@ -7,14 +7,14 @@ export interface DiaryLine {
   times: number
 }
 
-export const LOOKS: Record<DiaryKind, { icon: IconName; tone: 'honey' | 'mint' | 'rose' | 'still' }> = {
-  answered: { icon: 'bubble', tone: 'honey' },
-  'joined-in': { icon: 'spark', tone: 'honey' },
+export const LOOKS: Record<DiaryKind, { icon: IconName; tone: 'accent' | 'ok' | 'danger' | 'still' }> = {
+  answered: { icon: 'bubble', tone: 'accent' },
+  'joined-in': { icon: 'spark', tone: 'accent' },
   'said-nothing': { icon: 'quiet', tone: 'still' },
-  'asked-first': { icon: 'question', tone: 'honey' },
-  'got-a-reply': { icon: 'check', tone: 'mint' },
-  'went-wrong': { icon: 'warning', tone: 'rose' },
-  connected: { icon: 'bolt', tone: 'mint' },
+  'asked-first': { icon: 'question', tone: 'accent' },
+  'got-a-reply': { icon: 'check', tone: 'ok' },
+  'went-wrong': { icon: 'warning', tone: 'danger' },
+  connected: { icon: 'bolt', tone: 'ok' },
   away: { icon: 'bolt', tone: 'still' },
 }
 

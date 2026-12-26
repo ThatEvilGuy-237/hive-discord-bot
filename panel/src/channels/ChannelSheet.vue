@@ -38,18 +38,18 @@ const remove = () => finish(() => api.removeChannel(draft.value.id))
 <template>
   <SheetDialog ref="sheet" :title="title" @close="emit('close')">
     <EmptyNote v-if="view.agents.length === 0" title="There is no agent yet" words="Make one first. A name and a task are enough.">
-      <PushButton look="honey" icon="plus" to="/agents?make=1">Make an agent</PushButton>
+      <PushButton look="main" icon="plus" to="/agents?make=1">Make an agent</PushButton>
     </EmptyNote>
     <form v-else @submit.prevent="save">
       <ChannelForm v-model="draft" :view="view" :is-new="channel === null" />
       <TroubleNote v-if="trouble" :words="trouble" />
       <div v-if="asksAgain" class="buttons">
         <p>It will not talk here any more.</p>
-        <PushButton look="rose" :busy="isBusy" @click="remove">Yes, take it out</PushButton>
+        <PushButton look="danger" :busy="isBusy" @click="remove">Yes, take it out</PushButton>
         <PushButton look="quiet" @click="asksAgain = false">No</PushButton>
       </div>
       <div v-else class="buttons">
-        <PushButton type="submit" look="honey" :busy="isBusy" :disabled="!isReady">{{ channel ? 'Save' : 'Let it talk here' }}</PushButton>
+        <PushButton type="submit" look="main" :busy="isBusy" :disabled="!isReady">{{ channel ? 'Save' : 'Let it talk here' }}</PushButton>
         <PushButton v-if="channel" look="quiet" icon="trash" @click="asksAgain = true">Take it out</PushButton>
       </div>
     </form>

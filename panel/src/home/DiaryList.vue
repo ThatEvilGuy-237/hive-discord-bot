@@ -50,28 +50,28 @@ h3 {
   place-items: center;
   width: 42px;
   height: 42px;
-  border-radius: 38%;
-  background: var(--raised);
-  color: var(--text-2);
+  border-radius: var(--r-face);
+  background: var(--color-surface-hi);
+  color: var(--color-text-dim);
 }
 
-.honey .sign {
-  background: var(--soft-honey);
-  color: var(--honey);
+.accent .sign {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
 }
 
-.mint .sign {
-  background: var(--soft-mint);
-  color: var(--mint);
+.ok .sign {
+  background: var(--soft-ok);
+  color: var(--color-ok);
 }
 
-.rose .sign {
-  background: var(--soft-rose);
-  color: var(--rose);
+.danger .sign {
+  background: var(--soft-danger);
+  color: var(--color-danger);
 }
 
 .still h3 {
-  color: var(--text-2);
+  color: var(--color-text-dim);
   font-weight: 500;
 }
 
@@ -79,8 +79,8 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 12px;
-  color: var(--text-3);
-  font-size: var(--small);
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
 }
 
 li > a {
@@ -92,13 +92,13 @@ li > a {
   width: var(--tap);
   height: var(--tap);
   border-radius: 50%;
-  color: var(--text-3);
-  font-size: 14px;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
 }
 
 li > a:hover {
-  background: var(--raised);
-  color: var(--text);
+  background: var(--color-surface-hi);
+  color: var(--color-fg);
 }
 
 .speech,
@@ -117,11 +117,11 @@ li > a:hover {
   width: fit-content;
   max-width: 100%;
   padding: 10px 16px;
-  border-radius: 6px 18px 18px;
-  background: var(--raised);
+  border-radius: var(--r-tail) var(--r-3) var(--r-3);
+  background: var(--color-surface-hi);
 }
 
 .words {
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 </style>

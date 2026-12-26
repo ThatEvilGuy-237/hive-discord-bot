@@ -31,7 +31,7 @@ async function begin() {
     <form v-else @submit.prevent="begin">
       <TextField v-model="password" label="Your password" name="new-password" type="password" autocomplete="new-password" :hint="`At least ${SHORTEST} characters.`" required autofocus />
       <TroubleNote v-if="trouble" :words="trouble" />
-      <PushButton type="submit" look="honey" :busy="isBusy" :disabled="password.length < SHORTEST">Go on</PushButton>
+      <PushButton type="submit" look="main" :busy="isBusy" :disabled="password.length < SHORTEST">Go on</PushButton>
     </form>
   </BareFrame>
 </template>

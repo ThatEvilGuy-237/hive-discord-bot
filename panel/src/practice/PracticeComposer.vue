@@ -59,9 +59,9 @@ form {
   display: grid;
   gap: 10px;
   padding: 12px;
-  border-radius: 26px;
-  background: var(--card);
-  box-shadow: 0 -14px 30px var(--ground);
+  border-radius: var(--r-4);
+  background: var(--color-surface);
+  box-shadow: 0 -14px 30px var(--color-bg);
 }
 
 .who,
@@ -82,17 +82,17 @@ fieldset label,
   min-height: 44px;
   padding: 0 16px;
   border: 0;
-  border-radius: 99px;
-  background: var(--raised);
-  color: var(--text-2);
-  font-size: 15px;
+  border-radius: var(--r-pill);
+  background: var(--color-surface-hi);
+  color: var(--color-text-dim);
+  font-size: 0.94rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 fieldset label:hover,
 .to:hover:not(:disabled) {
-  background: var(--line);
+  background: var(--color-border);
 }
 
 fieldset label:has(:checked) {
@@ -101,7 +101,7 @@ fieldset label:has(:checked) {
 }
 
 fieldset label:has(:focus-visible) {
-  outline: 3px solid var(--honey-hi);
+  outline: 3px solid var(--color-accent-text);
   outline-offset: 2px;
 }
 
@@ -118,8 +118,8 @@ fieldset input {
 }
 
 .to[aria-pressed="true"] {
-  background: var(--honey);
-  color: var(--on-honey);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .to:disabled {
@@ -139,18 +139,18 @@ textarea {
   min-height: 52px;
   max-height: 8lh;
   padding: 13px 18px;
-  border: 2px solid var(--line);
-  border-radius: 20px;
-  background: var(--field);
+  border: 2px solid var(--color-border);
+  border-radius: var(--r-3);
+  background: var(--color-surface-mute);
   resize: none;
 }
 
 textarea::placeholder {
-  color: var(--text-3);
+  color: var(--color-muted);
 }
 
 textarea:focus-visible {
-  border-color: var(--honey);
+  border-color: var(--color-accent-text);
   outline: none;
 }
 
@@ -161,14 +161,14 @@ textarea:focus-visible {
   width: 52px;
   height: 52px;
   border: 0;
-  border-radius: 50%;
-  background: var(--honey);
-  color: var(--on-honey);
+  border-radius: var(--r-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .send:disabled {
-  background: var(--raised);
-  color: var(--text-3);
+  background: var(--color-surface-hi);
+  color: var(--color-muted);
   cursor: default;
 }
 </style>

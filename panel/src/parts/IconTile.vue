@@ -15,8 +15,8 @@ defineProps<{ name: IconName }>()
   place-items: center;
   width: 50px;
   height: 50px;
-  border-radius: 34%;
-  background: var(--raised);
-  color: var(--honey);
+  border-radius: var(--r-face);
+  background: var(--color-surface-hi);
+  color: var(--color-accent-text);
 }
 </style>

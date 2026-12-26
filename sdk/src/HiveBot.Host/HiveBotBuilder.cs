@@ -8,6 +8,7 @@ using HiveBot.Host;
 using HiveBot.Host.Connections;
 using HiveBot.Host.Entrance;
 using HiveBot.Host.Live;
+using HiveBot.Host.Look;
 using HiveBot.Host.Panel.Agents;
 using HiveBot.Host.Panel.Channels;
 using HiveBot.Host.Panel.Commands;
@@ -103,6 +104,7 @@ public sealed class HiveBotBuilder
     {
         BotShelf shelf = new BotShelf(settings.Data);
         Services.AddSingleton(new SettingsBook(shelf));
+        Services.AddSingleton(new LookBook(shelf, new PictureBook(Path.Combine(settings.Data, "app-icons"))));
         Services.AddDataProtection().SetApplicationName(Cookie).PersistKeysToFileSystem(Directory.CreateDirectory(Path.Combine(settings.Data, "keys")));
         Services.AddSingleton<SecretBox>();
         Services.AddSingleton<ISeal>((IServiceProvider all) => all.GetRequiredService<SecretBox>());

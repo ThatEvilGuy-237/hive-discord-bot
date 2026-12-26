@@ -22,8 +22,8 @@ defineProps<{ title: string; words?: string }>()
   gap: 8px;
   justify-items: center;
   padding: 34px 20px 38px;
-  border: 2px dashed var(--line);
-  border-radius: var(--round-l);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--r-4);
   text-align: center;
 }
 
@@ -33,20 +33,20 @@ svg {
 }
 
 rect {
-  fill: var(--person);
+  fill: var(--bubble);
 }
 
 .mine {
-  fill: var(--honey);
+  fill: var(--color-accent);
 }
 
 circle {
-  fill: var(--on-honey);
+  fill: var(--color-on-accent);
 }
 
 p {
   max-width: 42ch;
-  color: var(--text-2);
+  color: var(--color-text-dim);
   text-wrap: pretty;
 }
 

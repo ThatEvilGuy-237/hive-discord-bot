@@ -1,3 +1,5 @@
+import type { Design, Tokens } from '@evil-ui/design'
+
 export type SpeakWay = 'when-asked' | 'always' | 'something-to-add'
 export type DiscordStatus = 'off' | 'connecting' | 'on' | 'away' | 'refused'
 export type DiaryKind = 'answered' | 'joined-in' | 'said-nothing' | 'asked-first' | 'got-a-reply' | 'went-wrong' | 'connected' | 'away'
@@ -185,6 +187,23 @@ export interface CommandBody {
   role?: string
   onlyIn: string[]
   settings?: Draft
+}
+
+export interface LookView {
+  design?: Design
+  made?: string
+  icons?: string
+}
+
+export interface AppIcons {
+  from: string
+  pictures: Record<string, string>
+}
+
+export interface SavedLook {
+  design: Design
+  made: string
+  tokens: Tokens
 }
 
 export interface SettingsCard {

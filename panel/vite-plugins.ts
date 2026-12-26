@@ -1,13 +1,20 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { cssOf, designFrom, tokensOf } from '@evil-ui/design'
 import type { Plugin } from 'vite'
+import { paint } from './src/look/paint.ts'
 
 const OFFLINE_PAGE = 'offline.html'
-const ALWAYS = ['/icons/icon.svg']
+const ALWAYS = ['/icons/icon.svg', '/design.css']
 const FILE = /\/assets\/[\w.-]+/g
 
-const worker = fileURLToPath(new URL('./src/offline/worker.js', import.meta.url))
+const place = (path: string) => fileURLToPath(new URL(path, import.meta.url))
+const worker = place('./src/offline/worker.js')
+const choices = place('../bot/design.json')
+const mark = place('../bot/mark.svg')
+const manifest = place('./src/manifest.json')
+const styles = place('./src/design.css')
 
 type Files = Record<string, { type: string; source?: string | Uint8Array }>
 
@@ -43,6 +50,32 @@ export function offlineWorker(): Plugin {
         const source = readFileSync(worker, 'utf8').replace('__NAME__', name).replace('__PARTS__', JSON.stringify(parts))
         this.emitFile({ type: 'asset', fileName: 'sw.js', source })
       },
+    },
+  }
+}
+
+const chosen = () => designFrom(JSON.parse(readFileSync(choices, 'utf8')))
+const writeDesign = () => writeFileSync(styles, cssOf(chosen()))
+
+function withUsualColours(path: string): string {
+  const tokens = tokensOf(chosen())
+  return paint(readFileSync(path, 'utf8'), (name, usual) => `var(${name}, ${tokens[name] ?? usual})`)
+}
+
+export function designFile(): Plugin {
+  return {
+    name: 'design-file',
+    configResolved: writeDesign,
+    transformIndexHtml: (page) => paint(page, (name, usual) => tokensOf(chosen())[name] ?? usual),
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'icons/icon.svg', source: withUsualColours(mark) })
+      this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: withUsualColours(manifest) })
+    },
+    configureServer({ watcher }) {
+      watcher.add(choices)
+      watcher.on('change', (path) => {
+        if (path === choices) writeDesign()
+      })
     },
   }
 }

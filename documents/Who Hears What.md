@@ -48,6 +48,7 @@ It stands in the folder `data/`, which only the user of the bot can open.
 | `questions.json` | questions that wait for a yes |
 | `left-out.json` | the numbers of who wants to be left alone |
 | `pictures/` | the pictures of your agents |
+| `look.json`, `app-icons.json`, `app-icons/` | the design that somebody chose for the panel, and the icons drawn from it |
 | `own/` | what your own tools keep |
 | `keys/` | what the seal is made with. Without it the token and the key have to be typed again |
 

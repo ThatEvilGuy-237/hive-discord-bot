@@ -1,8 +1,8 @@
 using System.Text.RegularExpressions;
 
-namespace HiveBot.DiscordNet.Rooms;
+namespace HiveBot;
 
-public sealed partial class FaceBook
+public sealed partial class PictureBook
 {
     private const int BiggestPicture = 2_000_000;
 
@@ -10,44 +10,44 @@ public sealed partial class FaceBook
 
     private readonly string folder;
 
-    public FaceBook(string folder)
+    public PictureBook(string folder)
     {
         this.folder = folder;
         Directory.CreateDirectory(folder);
     }
 
-    public async Task<byte[]?> ReadAsync(string agent, CancellationToken stop)
+    public async Task<byte[]?> ReadAsync(string name, CancellationToken stop)
     {
-        string path = PathOf(agent);
+        string path = PathOf(name);
         return File.Exists(path) ? await File.ReadAllBytesAsync(path, stop) : null;
     }
 
-    public long? ChangedAt(string agent)
+    public long? ChangedAt(string name)
     {
-        string path = PathOf(agent);
+        string path = PathOf(name);
         return File.Exists(path) ? new DateTimeOffset(File.GetLastWriteTimeUtc(path)).ToUnixTimeMilliseconds() : null;
     }
 
-    public async Task SaveAsync(string agent, byte[] picture, CancellationToken stop)
+    public async Task SaveAsync(string name, byte[] picture, CancellationToken stop)
     {
         if (picture.Length > BiggestPicture || !picture.AsSpan().StartsWith(PngBegins))
         {
             throw new InvalidDataException("A picture is a PNG of at most 2 MB.");
         }
 
-        string path = PathOf(agent);
+        string path = PathOf(name);
         await File.WriteAllBytesAsync(path + ".new", picture, stop);
         File.Move(path + ".new", path, true);
     }
 
-    public void Remove(string agent)
+    public void Remove(string name)
     {
-        File.Delete(PathOf(agent));
+        File.Delete(PathOf(name));
     }
 
-    private string PathOf(string agent)
+    private string PathOf(string name)
     {
-        return Allowed().IsMatch(agent) ? Path.Combine(folder, agent + ".png") : throw new ArgumentException("This is no short name of an agent.", nameof(agent));
+        return Allowed().IsMatch(name) ? Path.Combine(folder, name + ".png") : throw new ArgumentException($"\"{name}\" is no name for a picture. Use small letters, digits and dashes.", nameof(name));
     }
 
     [GeneratedRegex("^[a-z][a-z0-9-]{0,62}$", RegexOptions.CultureInvariant)]

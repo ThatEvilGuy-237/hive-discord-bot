@@ -34,6 +34,6 @@ section {
 
 section:not(:first-child) {
   padding-top: 24px;
-  border-top: 2px solid var(--raised);
+  border-top: 2px solid var(--color-surface-hi);
 }
 </style>

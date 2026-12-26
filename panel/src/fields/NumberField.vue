@@ -31,14 +31,14 @@ const text = computed({
   display: flex;
   align-items: center;
   gap: 14px;
-  color: var(--text-2);
-  font-size: var(--small);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
 }
 
 .box {
   flex: none;
   width: 130px;
-  color: var(--text);
-  font-size: var(--body);
+  color: var(--color-fg);
+  font-size: var(--font-size-base);
 }
 </style>

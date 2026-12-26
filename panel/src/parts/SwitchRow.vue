@@ -40,7 +40,7 @@ const isOn = defineModel<boolean>({ required: true })
 
 .about {
   display: block;
-  color: var(--text-2);
-  font-size: var(--small);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
 }
 </style>

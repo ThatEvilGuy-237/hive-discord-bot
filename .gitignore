@@ -2,6 +2,7 @@ bin/
 obj/
 node_modules/
 dist/
+panel/src/design.css
 data/
 data-*/
 TestResults/

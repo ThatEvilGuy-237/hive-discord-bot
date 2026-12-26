@@ -65,6 +65,9 @@ public sealed class SmallThingsTests : IDisposable
         await Assert.ThrowsAsync<ArgumentException>(() => shelf.ReadAsync<List<string>>("../secrets"));
         await File.WriteAllTextAsync(Path.Combine(folder, "party.json"), "[\"half");
         Assert.Contains("no longer readable", (await Assert.ThrowsAsync<InvalidDataException>(() => shelf.ReadAsync<List<string>>("party"))).Message);
+        await shelf.RemoveAsync("party");
+        await shelf.RemoveAsync("party");
+        Assert.Empty(await shelf.ListAsync<string>("party"));
     }
 
     [Fact]

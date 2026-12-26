@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { api } from '~/api.ts'
 import EmptyNote from '~/parts/EmptyNote.vue'
 import PageHead from '~/parts/PageHead.vue'
+import PickBox from '~/parts/PickBox.vue'
 import PushButton from '~/parts/PushButton.vue'
 import TroubleNote from '~/parts/TroubleNote.vue'
 import WayPicture from '~/parts/WayPicture.vue'
@@ -64,23 +65,27 @@ watch(
     <TroubleNote v-if="trouble ?? refused" :words="(trouble ?? refused)!" />
 
     <EmptyNote v-if="view && usable.length === 0" title="Nobody to practice with yet" :words="view.hiveHost ? 'Make an agent first.' : 'Give your bot a key for your Hive first.'">
-      <PushButton v-if="view.hiveHost" look="honey" icon="plus" to="/agents?make=1">Make an agent</PushButton>
-      <PushButton v-else look="honey" to="/setup">Go on</PushButton>
+      <PushButton v-if="view.hiveHost" look="main" icon="plus" to="/agents?make=1">Make an agent</PushButton>
+      <PushButton v-else look="main" to="/setup">Go on</PushButton>
     </EmptyNote>
 
     <template v-else-if="room?.agent && view">
       <div class="choices">
         <label>
           <span>Agent</span>
-          <select :value="room.agent" @change="(event) => begin((event.target as HTMLSelectElement).value, room!.way)">
-            <option v-for="one in usable" :key="one.name" :value="one.name">{{ one.displayName }}</option>
-          </select>
+          <PickBox>
+            <select :value="room.agent" @change="(event) => begin((event.target as HTMLSelectElement).value, room!.way)">
+              <option v-for="one in usable" :key="one.name" :value="one.name">{{ one.displayName }}</option>
+            </select>
+          </PickBox>
         </label>
         <label>
           <span>Speaks</span>
-          <select :value="room.way" @change="(event) => begin(room!.agent!, (event.target as HTMLSelectElement).value as SpeakWay)">
-            <option v-for="way in WAYS" :key="way.value" :value="way.value">{{ way.short }}</option>
-          </select>
+          <PickBox>
+            <select :value="room.way" @change="(event) => begin(room!.agent!, (event.target as HTMLSelectElement).value as SpeakWay)">
+              <option v-for="way in WAYS" :key="way.value" :value="way.value">{{ way.short }}</option>
+            </select>
+          </PickBox>
         </label>
       </div>
 
@@ -117,19 +122,19 @@ watch(
   flex: 1 1 200px;
   gap: 5px;
   max-width: 340px;
-  color: var(--text-2);
-  font-size: var(--small);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
 }
 
 select {
   width: 100%;
   min-height: var(--tap);
-  padding: 0 14px;
+  padding-left: 16px;
   border: 0;
-  border-radius: var(--round);
-  background: var(--card);
-  color: var(--text);
-  font-size: var(--body);
+  border-radius: var(--r-2);
+  background: var(--color-surface);
+  color: var(--color-fg);
+  font-size: var(--font-size-base);
   font-weight: 600;
 }
 
@@ -139,7 +144,7 @@ select {
   justify-items: center;
   max-width: 46ch;
   margin: auto;
-  color: var(--text-2);
+  color: var(--color-text-dim);
   text-align: center;
   text-wrap: pretty;
 }
@@ -160,15 +165,15 @@ ol {
   align-self: flex-end;
   gap: 6px;
   padding: 16px 20px;
-  border-radius: 20px 20px 6px;
-  background: var(--honey);
+  border-radius: var(--r-3) var(--r-3) var(--r-tail);
+  background: var(--color-accent);
 }
 
 .typing i {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--on-honey);
+  background: var(--color-on-accent);
   animation: hop 1s infinite;
 }
 

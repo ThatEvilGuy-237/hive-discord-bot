@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId, useTemplateRef, watch } from 'vue'
 import FieldFrame from '~/parts/FieldFrame.vue'
+import PickBox from '~/parts/PickBox.vue'
 import type { Field } from '~/shapes.ts'
 import { rangeWords, secondsIn, unitOf, UNITS } from './fields.ts'
 
@@ -38,9 +39,11 @@ watch(isInRange, (isRight) => box.value?.setCustomValidity(isRight ? '' : `${ran
     <template #aside><slot name="aside" /></template>
     <div class="line">
       <input :id="id" ref="box" v-model="amount" class="box" type="number" inputmode="decimal" min="0" step="any" :required="!field.mayBeEmpty" :aria-describedby="`${id}-range`">
-      <select class="box" :value="unit" :aria-label="`${field.title}: seconds, minutes, hours or days`" @change="use">
-        <option v-for="one in UNITS" :key="one.name" :value="one.name">{{ one.name }}{{ amount === 1 ? '' : 's' }}</option>
-      </select>
+      <PickBox class="unit">
+        <select class="box" :value="unit" :aria-label="`${field.title}: seconds, minutes, hours or days`" @change="use">
+          <option v-for="one in UNITS" :key="one.name" :value="one.name">{{ one.name }}{{ amount === 1 ? '' : 's' }}</option>
+        </select>
+      </PickBox>
       <span :id="`${id}-range`" class="range">{{ range }}</span>
     </div>
   </FieldFrame>
@@ -59,13 +62,13 @@ input.box {
   width: 110px;
 }
 
-select.box {
+.unit {
   flex: none;
   width: 140px;
 }
 
 .range {
-  color: var(--text-2);
-  font-size: var(--small);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
 }
 </style>

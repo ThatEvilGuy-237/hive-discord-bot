@@ -25,8 +25,8 @@ li {
   align-items: center;
   gap: 6px;
   padding-right: 18px;
-  border-radius: 20px;
-  background: var(--card);
+  border-radius: var(--r-3);
+  background: var(--color-surface);
 }
 
 .open {
@@ -37,7 +37,7 @@ li {
   min-width: 0;
   padding: 16px 12px 16px 18px;
   border: 0;
-  border-radius: 20px;
+  border-radius: var(--r-3);
   background: none;
   text-align: left;
 }
@@ -71,12 +71,12 @@ strong {
 }
 
 .words :slotted(span) {
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 
 .words :slotted(.small) {
-  color: var(--text-3);
-  font-size: var(--small);
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
 }
 
 .words :slotted(.wraps) {
@@ -88,13 +88,13 @@ strong {
 }
 
 .words :slotted(.problem) {
-  color: var(--rose);
-  font-size: var(--small);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
   white-space: normal;
 }
 
 .off strong {
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 
 .off .face,

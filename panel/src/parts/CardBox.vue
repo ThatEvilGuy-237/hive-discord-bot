@@ -18,8 +18,8 @@ defineProps<{ title?: string }>()
   gap: 18px;
   min-width: 0;
   padding: 22px 24px 24px;
-  border-radius: var(--round-l);
-  background: var(--card);
+  border-radius: var(--r-4);
+  background: var(--color-surface);
 }
 
 header {

@@ -2,6 +2,7 @@
 import { useId } from 'vue'
 import ChoiceOptions from './ChoiceOptions.vue'
 import FieldFrame from './FieldFrame.vue'
+import PickBox from './PickBox.vue'
 import type { ChoiceGroup } from './picks.ts'
 
 defineProps<{ label: string; groups: ChoiceGroup[]; hint?: string; empty?: string; required?: boolean }>()
@@ -11,9 +12,11 @@ const id = useId()
 
 <template>
   <FieldFrame :label="label" :of="id" :hint="hint">
-    <select :id="id" v-model="chosen" class="box" :required="required" :aria-describedby="hint ? `${id}-hint` : undefined">
-      <option v-if="empty" value="" :disabled="required">{{ empty }}</option>
-      <ChoiceOptions :groups="groups" />
-    </select>
+    <PickBox>
+      <select :id="id" v-model="chosen" class="box" :required="required" :aria-describedby="hint ? `${id}-hint` : undefined">
+        <option v-if="empty" value="" :disabled="required">{{ empty }}</option>
+        <ChoiceOptions :groups="groups" />
+      </select>
+    </PickBox>
   </FieldFrame>
 </template>

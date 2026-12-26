@@ -39,6 +39,15 @@ public sealed partial class BotShelf
         }, stop);
     }
 
+    public Task RemoveAsync(string name, CancellationToken stop = default)
+    {
+        return AloneAsync(name, () =>
+        {
+            File.Delete(PathOf(name));
+            return Task.FromResult(true);
+        }, stop);
+    }
+
     public async Task<IReadOnlyList<T>> ListAsync<T>(string name, CancellationToken stop = default)
     {
         return await ReadAsync<List<T>>(name, stop) ?? [];

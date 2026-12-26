@@ -70,13 +70,13 @@ function onEnter(event: KeyboardEvent, at: number) {
   width: 52px;
   height: 52px;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--r-pill);
   background: none;
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 
 .out:hover {
-  background: var(--raised);
-  color: var(--text);
+  background: var(--color-surface-hi);
+  color: var(--color-fg);
 }
 </style>

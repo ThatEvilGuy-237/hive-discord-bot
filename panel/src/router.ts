@@ -15,6 +15,7 @@ export const router = createRouter({
     { path: '/agents', name: 'Agents', component: () => import('./agents/AgentsPage.vue') },
     { path: '/practice', name: 'Practice', component: () => import('./practice/PracticePage.vue') },
     { path: '/settings', name: 'Settings', component: () => import('./settings/SettingsPage.vue') },
+    { path: '/look', name: 'Its look', component: () => import('./look/LookPage.vue') },
     { path: '/setup', name: 'Set up', component: () => import('./start/SetupPage.vue'), meta: { isBare: true } },
     { path: '/start', name: 'Start', component: () => import('./start/StartPage.vue'), meta: { isOpen: true, isBare: true } },
     { path: '/sign-in', name: 'Sign in', component: () => import('./start/SignInPage.vue'), meta: { isOpen: true, isBare: true } },

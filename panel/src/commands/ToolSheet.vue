@@ -23,13 +23,13 @@ const save = computed(() => (props.tool.settings.length === 0 ? undefined : (cha
 <style scoped>
 .note {
   padding: 14px 18px;
-  border-radius: var(--round);
-  background: var(--raised);
-  color: var(--text-2);
+  border-radius: var(--r-2);
+  background: var(--color-surface-hi);
+  color: var(--color-text-dim);
 }
 
 .also {
-  color: var(--text-3);
-  font-size: var(--small);
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
 }
 </style>

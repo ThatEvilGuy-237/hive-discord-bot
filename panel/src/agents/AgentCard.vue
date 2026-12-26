@@ -57,8 +57,8 @@ li {
   gap: 14px;
   min-width: 0;
   padding: 20px 20px 14px;
-  border-radius: var(--round-l);
-  background: var(--card);
+  border-radius: var(--r-4);
+  background: var(--color-surface);
 }
 
 .who {
@@ -76,8 +76,8 @@ h2 {
 }
 
 .words p {
-  color: var(--text-2);
-  font-size: var(--small);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
 }
 
 .places,
@@ -85,7 +85,7 @@ h2 {
   display: flex;
   gap: 11px;
   min-width: 0;
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 
 .places span {
@@ -95,15 +95,15 @@ h2 {
 }
 
 .places svg {
-  color: var(--text-3);
+  color: var(--color-muted);
 }
 
 .problem {
-  font-size: var(--small);
+  font-size: var(--font-size-sm);
 }
 
 .problem svg {
-  color: var(--rose);
+  color: var(--color-danger);
 }
 
 .do {

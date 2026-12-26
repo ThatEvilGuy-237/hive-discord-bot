@@ -10,6 +10,7 @@ import AnswersCard from './AnswersCard.vue'
 import BehaviourCard from './BehaviourCard.vue'
 import DiscordCard from './DiscordCard.vue'
 import HiveCard from './HiveCard.vue'
+import LookCard from './LookCard.vue'
 import PasswordCard from './PasswordCard.vue'
 
 const { value: settings, trouble } = useRemote('settings', api.settings, 'home')
@@ -34,6 +35,7 @@ const ownFaces = computed({
       </CardBox>
       <AnswersCard :settings="settings" @changed="(fresh) => (settings = fresh)" />
       <BehaviourCard />
+      <LookCard />
     </template>
     <PasswordCard />
   </div>

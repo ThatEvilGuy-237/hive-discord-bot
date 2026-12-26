@@ -61,7 +61,7 @@ function connected(fresh: SettingsView) {
           <img :src="picked ?? bot.pictureUrl" alt="" width="68" height="68">
         </PictureButton>
         <TextField v-model="name" label="Its name on Discord" :maxlength="32" />
-        <PushButton v-if="isRenamed" type="submit" look="honey" :busy="isBusy">Save</PushButton>
+        <PushButton v-if="isRenamed" type="submit" look="main" :busy="isBusy">Save</PushButton>
       </form>
       <TroubleNote v-if="trouble" :words="trouble" />
       <ButtonRow>
@@ -89,8 +89,8 @@ function connected(fresh: SettingsView) {
 }
 
 img {
-  border-radius: 38%;
-  background: var(--raised);
+  border-radius: var(--r-face);
+  background: var(--color-surface-hi);
   object-fit: cover;
 }
 </style>

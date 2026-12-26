@@ -2,6 +2,9 @@
 import { computed } from 'vue'
 import { provideHome } from '~/home/home.ts'
 import { discordState } from '~/home/state.ts'
+import { onNews } from '~/live.ts'
+import { keepUpToDate, wearAgain } from '~/look/wear.ts'
+import BotMark from '~/parts/BotMark.vue'
 import IconMark from '~/parts/IconMark.vue'
 import type { IconName } from '~/parts/icons.ts'
 import UpdateNote from './UpdateNote.vue'
@@ -18,6 +21,9 @@ const PLACES: { to: string; icon: IconName; title: string; isRare?: boolean }[] 
 const { value: home } = provideHome()
 const state = computed(() => (home.value ? discordState(home.value.discord) : null))
 const wrong = computed(() => state.value?.state === 'bad' || Boolean(home.value?.hive.problem))
+
+void keepUpToDate().catch(() => undefined)
+onNews('look', wearAgain)
 </script>
 
 <template>
@@ -25,7 +31,7 @@ const wrong = computed(() => state.value?.state === 'bad' || Boolean(home.value?
     <a class="skip" href="#page">To the page</a>
     <nav aria-label="Pages">
       <RouterLink to="/" class="mark" tabindex="-1" aria-hidden="true">
-        <img src="/icons/icon.svg" alt="" width="44" height="44">
+        <BotMark :size="44" />
         <span class="name">{{ home?.discord.name ?? 'Your bot' }}</span>
       </RouterLink>
       <ul>
@@ -57,9 +63,9 @@ const wrong = computed(() => state.value?.state === 'bad' || Boolean(home.value?
   top: 10px;
   left: 10px;
   padding: 12px 18px;
-  border-radius: var(--round);
-  background: var(--honey);
-  color: var(--on-honey);
+  border-radius: var(--r-2);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   font-weight: 620;
   translate: 0 -80px;
 }
@@ -106,21 +112,21 @@ li a {
   gap: 14px;
   min-height: 52px;
   padding: 0 18px;
-  border-radius: var(--round);
-  color: var(--text-2);
+  border-radius: var(--r-2);
+  color: var(--color-text-dim);
   font-weight: 560;
   text-decoration: none;
   transition: background-color 140ms;
 }
 
 li a:hover {
-  background: var(--card);
-  color: var(--text);
+  background: var(--color-surface);
+  color: var(--color-fg);
 }
 
 li a.router-link-exact-active {
-  background: var(--raised);
-  color: var(--text);
+  background: var(--color-surface-hi);
+  color: var(--color-fg);
 }
 
 .spot {
@@ -129,7 +135,7 @@ li a.router-link-exact-active {
 }
 
 .router-link-exact-active .spot {
-  color: var(--honey);
+  color: var(--color-accent-text);
 }
 
 .bad {
@@ -138,9 +144,9 @@ li a.router-link-exact-active {
   right: -4px;
   width: 11px;
   height: 11px;
-  border: 2px solid var(--ground);
+  border: 2px solid var(--color-bg);
   border-radius: 50%;
-  background: var(--rose);
+  background: var(--color-danger);
 }
 
 main {
@@ -166,8 +172,8 @@ main {
     display: block;
     height: auto;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--raised);
-    background: var(--ground);
+    border-top: 1px solid var(--color-surface-hi);
+    background: var(--color-bg);
   }
 
   .mark,
@@ -187,7 +193,7 @@ main {
     align-content: center;
     min-height: 56px;
     padding: 0;
-    font-size: 12px;
+    font-size: 0.75rem;
   }
 
   li a.router-link-exact-active {
@@ -196,11 +202,11 @@ main {
 
   .spot {
     padding: 3px 16px;
-    border-radius: 99px;
+    border-radius: var(--r-pill);
   }
 
   .router-link-exact-active .spot {
-    background: var(--soft-honey);
+    background: var(--color-accent-soft);
   }
 
   main {

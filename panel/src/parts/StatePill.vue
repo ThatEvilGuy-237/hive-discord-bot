@@ -13,10 +13,10 @@ defineProps<{ state: 'good' | 'busy' | 'bad' | 'off' }>()
   gap: 9px;
   min-width: 0;
   padding: 6px 14px 6px 12px;
-  border-radius: 99px;
-  background: var(--card);
-  color: var(--text-2);
-  font-size: var(--small);
+  border-radius: var(--r-pill);
+  background: var(--color-surface);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
   font-weight: 560;
 }
 
@@ -25,20 +25,20 @@ i {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--text-3);
+  background: var(--color-muted);
 }
 
 .good i {
-  background: var(--mint);
+  background: var(--color-ok);
 }
 
 .busy i {
-  background: var(--honey);
+  background: var(--color-accent-text);
   animation: blink 1.1s infinite alternate;
 }
 
 .bad i {
-  background: var(--rose);
+  background: var(--color-danger);
 }
 
 @keyframes blink {

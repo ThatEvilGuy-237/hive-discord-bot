@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import BotMark from '~/parts/BotMark.vue'
+
 defineProps<{ title: string; line?: string; steps?: number; step?: number }>()
 </script>
 
 <template>
   <main class="bare">
     <div class="sheet">
-      <img src="/icons/icon.svg" alt="" width="64" height="64">
+      <BotMark :size="64" />
       <div v-if="steps && step" class="steps" role="img" :aria-label="`Step ${step} of ${steps}`">
         <i v-for="one in steps" :key="one" :class="{ done: one < step, now: one === step }" />
       </div>
@@ -43,21 +45,21 @@ defineProps<{ title: string; line?: string; steps?: number; step?: number }>()
 
 .steps i {
   height: 9px;
-  border-radius: 5px;
-  background: var(--raised);
+  border-radius: var(--r-pill);
+  background: var(--color-surface-hi);
 }
 
 .steps .done {
-  background: var(--mint);
+  background: var(--color-ok);
 }
 
 .steps .now {
-  background: var(--honey);
+  background: var(--color-accent-text);
 }
 
 header p {
   margin-top: 8px;
-  color: var(--text-2);
+  color: var(--color-text-dim);
   text-wrap: pretty;
 }
 </style>

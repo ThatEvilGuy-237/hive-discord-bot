@@ -35,8 +35,8 @@ h2 {
   align-items: center;
   gap: 8px;
   padding: 12px 16px;
-  border-radius: var(--round);
-  background: var(--field);
+  border-radius: var(--r-2);
+  background: var(--color-surface-mute);
 }
 
 .typed b {
@@ -45,10 +45,10 @@ h2 {
 
 .typed i {
   padding: 3px 11px;
-  border-radius: 9px;
-  background: var(--raised);
-  color: var(--text-2);
-  font-size: var(--small);
+  border-radius: var(--r-1);
+  background: var(--color-surface-hi);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
   font-style: normal;
 }
 
@@ -56,7 +56,7 @@ dl {
   display: grid;
   grid-template-columns: fit-content(40%) minmax(0, 1fr);
   gap: 12px 18px;
-  font-size: var(--small);
+  font-size: var(--font-size-sm);
 }
 
 dl div {
@@ -69,10 +69,10 @@ dt {
 }
 
 dd {
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 
 .kind {
-  color: var(--text-3);
+  color: var(--color-muted);
 }
 </style>

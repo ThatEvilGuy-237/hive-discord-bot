@@ -35,6 +35,8 @@ public sealed class PanelStage : IAsyncDisposable
 
     public string Folder => folder.FullName;
 
+    public string Panel => Path.Combine(Folder, "panel");
+
     public HttpClient Client { get; private set; } = null!;
 
     public static async Task<PanelStage> StartAsync(bool isSetUp = true)
@@ -165,7 +167,7 @@ public sealed class PanelStage : IAsyncDisposable
 
     private async Task BeginAsync()
     {
-        HiveBotBuilder builder = HiveBotBuilder.Create(["--Http", "http://127.0.0.1:0", "--Data", Folder, "--DiscordApi", discord.Api.AbsoluteUri, "--DiscordLive", discord.Live]);
+        HiveBotBuilder builder = HiveBotBuilder.Create(["--Http", "http://127.0.0.1:0", "--Data", Folder, "--Panel", Panel, "--DiscordApi", discord.Api.AbsoluteUri, "--DiscordLive", discord.Live]);
         builder.Services.AddLogging((ILoggingBuilder log) => log.ClearProviders());
         builder.AddTools<PartyTools>();
         builder.AddCommands<TestCommands>();

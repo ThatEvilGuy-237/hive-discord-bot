@@ -28,7 +28,7 @@ async function signIn() {
     <form @submit.prevent="signIn">
       <TextField v-model="password" label="Your password" name="current-password" type="password" autocomplete="current-password" required autofocus />
       <TroubleNote v-if="trouble" :words="trouble" />
-      <PushButton type="submit" look="honey" :busy="isBusy" :disabled="!password">Sign in</PushButton>
+      <PushButton type="submit" look="main" :busy="isBusy" :disabled="!password">Sign in</PushButton>
     </form>
   </BareFrame>
 </template>

@@ -25,10 +25,10 @@ section {
 section + section {
   margin-top: 6px;
   padding-top: 24px;
-  border-top: 2px solid var(--raised);
+  border-top: 2px solid var(--color-surface-hi);
 }
 
 h2 {
-  color: var(--text);
+  color: var(--color-fg);
 }
 </style>

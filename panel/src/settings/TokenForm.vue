@@ -32,7 +32,7 @@ async function connect() {
     <TextField v-model="token" label="The token of your bot" name="discord-token" type="password" hint="It stays on this machine, sealed. Whoever has it can speak as your bot, so never send it to anybody." required />
     <TroubleNote v-if="trouble" :words="trouble" />
     <ButtonRow>
-      <PushButton type="submit" look="honey" :busy="isBusy" :disabled="!token.trim()">{{ button }}</PushButton>
+      <PushButton type="submit" look="main" :busy="isBusy" :disabled="!token.trim()">{{ button }}</PushButton>
       <slot />
     </ButtonRow>
   </form>
@@ -63,9 +63,9 @@ li::before {
   display: grid;
   place-items: center;
   height: 34px;
-  border-radius: 38%;
-  background: var(--raised);
-  color: var(--honey);
+  border-radius: var(--r-face);
+  background: var(--color-surface-hi);
+  color: var(--color-accent-text);
   font-weight: 720;
 }
 

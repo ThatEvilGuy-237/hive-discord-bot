@@ -8,7 +8,7 @@ namespace HiveBot.Host.Panel.Agents;
 
 [ApiController]
 [Route("api/agents")]
-public sealed class AgentsController(IHive hive, AgentCards cards, BotConnections connections, FaceBook own, IAgentPictures pictures) : ControllerBase
+public sealed class AgentsController(IHive hive, AgentCards cards, BotConnections connections, PictureBook own, IAgentPictures pictures) : ControllerBase
 {
     private const int BiggestPicture = 2_000_000;
     private const byte JpegBegins = 0xFF;

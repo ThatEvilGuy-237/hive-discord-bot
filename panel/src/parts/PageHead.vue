@@ -1,10 +1,13 @@
 <script setup lang="ts">
-defineProps<{ title: string; line?: string }>()
+import IconMark from './IconMark.vue'
+
+defineProps<{ title: string; line?: string; back?: { to: string; title: string } }>()
 </script>
 
 <template>
   <header class="head">
     <div>
+      <RouterLink v-if="back" :to="back.to" class="back"><IconMark name="back" />{{ back.title }}</RouterLink>
       <h1>{{ title }}</h1>
       <p v-if="line">{{ line }}</p>
     </div>
@@ -23,8 +26,24 @@ defineProps<{ title: string; line?: string }>()
 
 p {
   margin-top: 6px;
-  color: var(--text-2);
+  color: var(--color-text-dim);
   text-wrap: pretty;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  margin: -12px 0 2px -6px;
+  padding-right: 12px;
+  color: var(--color-text-dim);
+  font-weight: 560;
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--color-fg);
 }
 
 .do {

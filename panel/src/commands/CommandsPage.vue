@@ -92,7 +92,7 @@ async function turnTool(one: Tool, isOn: boolean) {
 
 h2 {
   margin-bottom: 12px;
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 
 ul {
@@ -107,10 +107,10 @@ ul {
 
 .options i {
   padding: 4px 11px;
-  border-radius: 9px;
-  background: var(--raised);
-  color: var(--text-2);
-  font-size: var(--small);
+  border-radius: var(--r-1);
+  background: var(--color-surface-hi);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
   font-style: normal;
 }
 </style>

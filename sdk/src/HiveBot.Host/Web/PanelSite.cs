@@ -52,7 +52,7 @@ internal static class PanelSite
 
     private static bool IsForThePanel(HttpContext http)
     {
-        return !http.Request.Path.StartsWithSegments("/api");
+        return http.GetEndpoint() is null && !http.Request.Path.StartsWithSegments("/api");
     }
 
     private static void SetKeeping(StaticFileResponseContext context)

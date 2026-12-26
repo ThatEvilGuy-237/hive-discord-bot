@@ -33,7 +33,7 @@ async function again() {
     </TroubleNote>
     <TroubleNote v-else-if="trouble" :words="trouble" />
     <template v-else-if="!isConnecting">
-      <PushButton look="honey" :href="bot.inviteLink" icon="plus">Add it to your server</PushButton>
+      <PushButton look="main" :href="bot.inviteLink" icon="plus">Add it to your server</PushButton>
       <p class="wait" role="status">This page goes on by itself as soon as it is there.</p>
     </template>
   </div>
@@ -53,21 +53,21 @@ async function again() {
 
 .who span {
   display: grid;
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 
 .who strong {
-  color: var(--text);
+  color: var(--color-fg);
   font-size: 1.15rem;
 }
 
 img {
-  border-radius: 38%;
-  background: var(--raised);
+  border-radius: var(--r-face);
+  background: var(--color-surface-hi);
 }
 
 .wait {
-  color: var(--text-2);
+  color: var(--color-text-dim);
   text-align: center;
 }
 </style>

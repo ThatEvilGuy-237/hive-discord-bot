@@ -8,6 +8,7 @@ public sealed class LiveLine
 {
     public const string Home = "home";
     public const string Practice = "practice";
+    public const string Look = "look";
     public const string Still = "still";
 
     private const int NewsAtMost = 100;

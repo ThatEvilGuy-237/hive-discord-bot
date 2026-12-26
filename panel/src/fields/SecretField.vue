@@ -29,13 +29,13 @@ button {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text-2);
-  font-size: var(--small);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 button:hover {
-  color: var(--text);
+  color: var(--color-fg);
 }
 </style>

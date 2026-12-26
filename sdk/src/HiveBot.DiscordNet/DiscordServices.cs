@@ -14,7 +14,7 @@ public static class DiscordServices
     public static IServiceCollection AddDiscord(this IServiceCollection services, string folder, WhereDiscordIs where)
     {
         services.AddSingleton(where);
-        services.AddSingleton(new FaceBook(Path.Combine(folder, Pictures)));
+        services.AddSingleton(new PictureBook(Path.Combine(folder, Pictures)));
         services.AddSingleton<OwnFaces>();
         services.AddSingleton<DiscordRooms>();
         services.AddSingleton<MessageReader>();

@@ -5,7 +5,7 @@ updated: 2026-12-26
 
 # Design
 
-Asked for by the owner on 26 December 2026: no Discord connection inside [the Hive](https://thehive.thatevilguy.com), but a project of its own that shows how to build your own Discord bot on it. Airy is the example for what it can do, not for how it looks inside: "RE was quite old project, so it's not very well styled and easy to read as template. So maybe even built in an SDK type thing for it in a separate folder in same template."
+[The Hive](https://thehive.thatevilguy.com) knows nothing about Discord. A bot needs its own token, its own rights on a server and its own manners for when to speak, so it is a project of its own. This one is the start for yours: small enough to read, with the hard part put away.
 
 ## Two parts
 
@@ -13,7 +13,7 @@ Asked for by the owner on 26 December 2026: no Discord connection inside [the Hi
 | --- | --- | --- |
 | `bot/` | everybody | Your bot: a start file, your tools, your commands |
 | `sdk/` | nobody has to | The engine: Discord, when to speak, storage, the address the panel talks to |
-| `panel/` | who wants another look | The web panel, all colours in `panel/src/theme.css` |
+| `panel/` | who wants other pages | The web panel. Its colours come from `bot/design.json`, see [[Change The Look]] |
 
 ```csharp
 HiveBotBuilder builder = HiveBotBuilder.Create(args);
@@ -59,26 +59,30 @@ Every channel has one desk, and a desk does one thing at a time. So answers neve
 
 ## Settings that draw themselves
 
-Asked for on 26 December 2026: "isn't it missing commands and stuff like that as in Airy?" Airy has properties with a label on each command, and a page that draws a field for each. That idea is here too, with four things done another way:
+A maker writes a property, and the panel has a field for it. Four choices behind that:
 
-| In Airy | Here | Why |
+| Choice | Not | Why |
 | --- | --- | --- |
-| Settings are properties of the command | A small class of its own | The command stays readable, and two tools can share one |
-| A text says which field it is (`UiHint = "slider:1,25"`) | The type of the property says it | A typing mistake is found by the compiler |
-| A table in the database, filled with every usual value | One file with only what somebody changed | A new usual value in the code reaches everybody who left it alone |
-| Some settings need a restart | Every setting counts at once | One object holds them, and the panel writes into it |
+| A small class of its own | properties on the command | The command stays readable, and two tools can share one |
+| The type of the property says which field it is | a text like `"slider:1,25"` | A typing mistake is found by the compiler |
+| One file with only what somebody changed | a table with every usual value | A new usual value in the code reaches everybody who left it alone |
+| Every setting counts at once | a restart | One object holds them, and the panel writes into it |
 
 The pauses and the words of the bot itself go the same way: `Manners` and `BotWords` are settings classes like yours.
 
 A new kind of field is one class in `sdk/src/HiveBot.Core/Settings/Kinds/`, one line in `SettingMaker`, and one component in `panel/src/fields/`.
 
-## Taken over from Airy, as ideas
+## The look is six choices
 
-* Wait for a pause before joining in, sooner when a talk with the agent is going on.
+Everybody wants other colours, and most hand-picked colours cannot be read. So a design here is six choices, and a small kit works out the other sixty values and moves a colour until its text can be read. The panel only knows their names. The bot keeps the values that the browser worked out, and gives them to everybody as `/design.css`, before somebody signs in too. It only takes colours, sizes and fonts, so nothing else can travel in a look.
+
+## Small things that matter
+
+* It waits for a pause before it joins in, and less long when a talk with the agent is going on.
 * Never a ping to everybody, whatever an agent writes.
 * Long answers are cut at a paragraph, never in a word.
 * Discord numbers are texts in the browser, because they are too long for JavaScript.
 
 ## Not in here
 
-Moderation, counting, levels and give-aways: that is Airy. Pictures in a message. More than one bot in one program: start it twice, each with its own folder, see [[Run It]].
+Moderation, counting, levels and give-aways. Pictures in a message. More than one bot in one program: start it twice, each with its own folder, see [[Run It]].

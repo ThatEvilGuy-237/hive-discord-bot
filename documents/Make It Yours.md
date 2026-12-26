@@ -126,4 +126,4 @@ builder.Manners.QuietAfterJoining = TimeSpan.FromMinutes(30);
 
 * Name and picture on Discord: in the panel, under Settings.
 * A picture for each agent: on the page Agents. Switch on "Every agent speaks with its own name and picture" to show them on Discord.
-* The panel itself: every colour stands in `panel/src/theme.css`, the mark in `panel/public/icons/icon.svg`.
+* The panel itself: choose a design under Settings, "Its look", or put it in `bot/design.json`. The mark is `bot/mark.svg`. See [[Change The Look]].

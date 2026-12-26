@@ -2,7 +2,7 @@ using HiveBot.DiscordNet.Rooms;
 
 namespace HiveBot.DiscordNet.Tests.Stage;
 
-public sealed class OwnPictures(FaceBook book) : IAgentPictures
+public sealed class OwnPictures(PictureBook book) : IAgentPictures
 {
     public string? MarkOf(string agent)
     {

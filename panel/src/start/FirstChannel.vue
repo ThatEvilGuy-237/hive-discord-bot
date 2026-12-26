@@ -25,13 +25,13 @@ async function save() {
 
 <template>
   <EmptyNote v-if="view.agents.length === 0" title="There is no agent yet" words="Make one first. A name and a task are enough.">
-    <PushButton look="honey" icon="plus" to="/agents?make=1">Make an agent</PushButton>
+    <PushButton look="main" icon="plus" to="/agents?make=1">Make an agent</PushButton>
   </EmptyNote>
   <form v-else @submit.prevent="save">
     <ChannelForm v-model="draft" :view="view" is-new />
     <TroubleNote v-if="trouble" :words="trouble" />
     <ButtonRow>
-      <PushButton type="submit" look="honey" :busy="isBusy" :disabled="!isReady">Let it talk here</PushButton>
+      <PushButton type="submit" look="main" :busy="isBusy" :disabled="!isReady">Let it talk here</PushButton>
       <slot />
     </ButtonRow>
   </form>

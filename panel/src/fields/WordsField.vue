@@ -30,20 +30,20 @@ function onEnter(event: KeyboardEvent) {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  color: var(--text-2);
-  font-size: var(--small);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
 }
 
 button {
   min-height: 40px;
   padding: 0 14px;
   border: 0;
-  border-radius: 99px;
-  background: var(--raised);
+  border-radius: var(--r-pill);
+  background: var(--color-surface-hi);
   font-weight: 600;
 }
 
 button:hover {
-  background: var(--line);
+  background: var(--color-border);
 }
 </style>

@@ -33,14 +33,14 @@ div {
 label {
   position: relative;
   display: grid;
-  border-radius: 38%;
+  border-radius: var(--r-face);
   cursor: pointer;
 }
 
 img {
   width: 100%;
   height: auto;
-  border-radius: 38%;
+  border-radius: var(--r-face);
   opacity: 0.55;
   transition: opacity 140ms, scale 200ms var(--ease);
 }
@@ -55,11 +55,11 @@ label:has(:checked) img {
 }
 
 label:has(:checked) {
-  box-shadow: 0 0 0 3px var(--card), 0 0 0 6.5px var(--honey);
+  box-shadow: 0 0 0 3px var(--color-surface), 0 0 0 6.5px var(--color-accent-text);
 }
 
 label:has(:focus-visible) {
-  outline: 3px solid var(--honey-hi);
+  outline: 3px solid var(--color-accent-text);
   outline-offset: 8px;
 }
 

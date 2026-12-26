@@ -44,30 +44,30 @@ label {
   gap: 14px;
   min-width: 0;
   padding: 12px 14px;
-  border-radius: 18px;
-  background: var(--raised);
+  border-radius: var(--r-3);
+  background: var(--color-surface-hi);
   cursor: pointer;
   transition: background-color 140ms, box-shadow 140ms;
 }
 
 label:hover:not(.blocked) {
-  background: var(--line);
+  background: var(--color-border);
 }
 
 label:has(:checked) {
-  background: var(--soft-honey);
-  box-shadow: inset 0 0 0 2.5px var(--honey);
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 2.5px var(--color-accent-text);
 }
 
 label:has(:focus-visible) {
-  outline: 3px solid var(--honey-hi);
+  outline: 3px solid var(--color-accent-text);
   outline-offset: 3px;
 }
 
 .blocked {
   grid-column: 1 / -1;
   background: none;
-  box-shadow: inset 0 0 0 2px var(--raised);
+  box-shadow: inset 0 0 0 2px var(--color-surface-hi);
   cursor: default;
 }
 
@@ -94,8 +94,8 @@ strong {
 
 .words span {
   display: block;
-  color: var(--text-2);
-  font-size: var(--small);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
   line-height: 1.35;
 }
 </style>

@@ -5,6 +5,7 @@ using HiveBot.DiscordNet.Lines;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Host.Entrance;
 using HiveBot.Host.Live;
+using HiveBot.Host.Look;
 using HiveBot.Host.Settings;
 using HiveBot.Questions;
 using HiveBot.Settings;
@@ -30,6 +31,7 @@ public sealed class BotWorker(
     Diary diary,
     QuestionBook questions,
     DeskRoom desks,
+    LookBook look,
     LiveLine live,
     PasswordDoor door,
     StartCode code,
@@ -43,6 +45,7 @@ public sealed class BotWorker(
     {
         await all.OpenBooksAsync(stop);
         await settings.OpenAsync(stop);
+        await look.OpenAsync(stop);
         await faces.OpenAsync(stop);
         foreach (OpenQuestion old in questions.All.Where((OpenQuestion one) => one.Place.Kind == PlaceKind.Practice).ToList())
         {
@@ -54,6 +57,7 @@ public sealed class BotWorker(
         rules.Changed += () => live.Tell(LiveLine.Home);
         switches.Changed += () => live.Tell(LiveLine.Home);
         own.Changed += () => live.Tell(LiveLine.Home);
+        look.Changed += () => live.Tell(LiveLine.Look);
         discord.Changed += SeeDiscord;
     }
 

@@ -31,11 +31,11 @@ const isClosed = computed(() => channelNamed(props.view, draft.value.id)?.isOpen
 .kind {
   display: flex;
   gap: 12px;
-  color: var(--text-2);
-  font-size: var(--small);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
 }
 
 .kind svg {
-  color: var(--mint);
+  color: var(--color-ok);
 }
 </style>

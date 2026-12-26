@@ -19,13 +19,13 @@ defineProps<{ words: string }>()
   gap: 4px 12px;
   align-items: start;
   padding: 14px 18px;
-  border-radius: var(--round);
-  background: var(--soft-rose);
+  border-radius: var(--r-2);
+  background: var(--soft-danger);
 }
 
 svg {
   margin-top: 1px;
-  color: var(--rose);
+  color: var(--color-danger);
 }
 
 p {

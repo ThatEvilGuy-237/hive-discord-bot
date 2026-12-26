@@ -52,7 +52,7 @@ async function make() {
       <SwitchRow v-model="wish.knowsPeople" title="Get to know the people" about="It learns who everybody is from what they say. Each of them can take that back with /forget-me." />
       <SwitchRow v-model="wish.careful" title="Ask before it changes something" about="Then it shows two buttons, yes and no." />
       <TroubleNote v-if="trouble" :words="trouble" />
-      <PushButton type="submit" look="honey" :busy="isBusy" :disabled="!isReady">Make it</PushButton>
+      <PushButton type="submit" look="main" :busy="isBusy" :disabled="!isReady">Make it</PushButton>
     </form>
   </SheetDialog>
 </template>
@@ -80,18 +80,18 @@ legend {
   min-height: 44px;
   padding: 0 17px;
   border: 0;
-  border-radius: 99px;
-  background: var(--raised);
+  border-radius: var(--r-pill);
+  background: var(--color-surface-hi);
   font-weight: 560;
 }
 
 .ideas button:hover {
-  background: var(--line);
+  background: var(--color-border);
 }
 
 .ideas button[aria-pressed="true"] {
-  background: var(--honey);
-  color: var(--on-honey);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .like {
@@ -106,23 +106,23 @@ label:has([type="radio"]) {
   align-content: start;
   gap: 3px;
   padding: 14px 15px 15px;
-  border-radius: 18px;
-  background: var(--raised);
+  border-radius: var(--r-3);
+  background: var(--color-surface-hi);
   cursor: pointer;
   transition: background-color 140ms, box-shadow 140ms;
 }
 
 label:has([type="radio"]):hover {
-  background: var(--line);
+  background: var(--color-border);
 }
 
 label:has(:checked[type="radio"]) {
-  background: var(--soft-honey);
-  box-shadow: inset 0 0 0 2.5px var(--honey);
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 2.5px var(--color-accent-text);
 }
 
 label:has([type="radio"]:focus-visible) {
-  outline: 3px solid var(--honey-hi);
+  outline: 3px solid var(--color-accent-text);
   outline-offset: 3px;
 }
 
@@ -132,8 +132,8 @@ label:has([type="radio"]:focus-visible) {
 }
 
 label span {
-  color: var(--text-2);
-  font-size: var(--small);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
   line-height: 1.4;
 }
 

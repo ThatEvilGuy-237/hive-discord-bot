@@ -44,6 +44,6 @@ watch([who, role], async ([now, one]) => {
 
 <style scoped>
 p {
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 </style>

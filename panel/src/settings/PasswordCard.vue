@@ -41,7 +41,7 @@ async function leave() {
       <TextField v-model="fresh" label="The new one" name="new-password" type="password" autocomplete="new-password" hint="At least 10 characters. Every other browser has to sign in again." required />
       <TroubleNote v-if="trouble" :words="trouble" />
       <ButtonRow>
-        <PushButton type="submit" look="honey" :busy="isBusy" :disabled="!old || fresh.length < 10">Change it</PushButton>
+        <PushButton type="submit" look="main" :busy="isBusy" :disabled="!old || fresh.length < 10">Change it</PushButton>
         <PushButton look="quiet" @click="isChanging = false">Not now</PushButton>
       </ButtonRow>
     </form>
@@ -62,6 +62,6 @@ form {
 }
 
 p {
-  color: var(--mint);
+  color: var(--color-ok);
 }
 </style>

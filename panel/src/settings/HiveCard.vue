@@ -49,6 +49,6 @@ async function leave() {
 
 <style scoped>
 p {
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 </style>

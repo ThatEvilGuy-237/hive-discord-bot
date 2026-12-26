@@ -1,6 +1,6 @@
 import type {
-  Agent, AgentsView, Channel, ChannelBody, ChannelsView, Command, CommandBody, CommandsView, DiaryEntry, Draft, HomeView, NewAgent, OwnSettingsView, PracticeView, SettingsCard, SettingsView, SpeakWay,
-  StartView, Tool, WhoAnswers,
+  Agent, AgentsView, AppIcons, Channel, ChannelBody, ChannelsView, Command, CommandBody, CommandsView, DiaryEntry, Draft, HomeView, LookView, NewAgent, OwnSettingsView, PracticeView, SavedLook, SettingsCard, SettingsView,
+  SpeakWay, StartView, Tool, WhoAnswers,
 } from './shapes.ts'
 
 export class Refusal extends Error {
@@ -67,6 +67,11 @@ export const api = {
   startOver: () => ask<PracticeView>('DELETE', 'practice'),
   say: (person: string, text: string, isForTheAgent: boolean) => ask<PracticeView>('POST', 'practice/lines', { person, text, isForTheAgent }),
   answer: (question: string, person: string, isYes: boolean, words?: string) => ask<PracticeView>('POST', `practice/questions/${question}`, { person, isYes, words }),
+
+  look: () => ask<LookView>('GET', 'look'),
+  saveLook: (look: SavedLook) => ask<LookView>('PUT', 'look', look),
+  saveAppIcons: (icons: AppIcons) => ask<void>('PUT', 'look/icons', icons),
+  removeLook: () => ask<LookView>('DELETE', 'look'),
 
   ownSettings: () => ask<OwnSettingsView>('GET', 'own-settings'),
   saveOwnSettings: (name: string, changes: Draft) => ask<SettingsCard>('PUT', `own-settings/${one(name)}`, changes),

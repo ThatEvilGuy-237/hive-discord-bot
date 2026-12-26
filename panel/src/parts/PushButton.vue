@@ -5,7 +5,7 @@ import IconMark from './IconMark.vue'
 import type { IconName } from './icons.ts'
 
 const props = withDefaults(
-  defineProps<{ look?: 'honey' | 'plain' | 'quiet' | 'rose'; icon?: IconName; busy?: boolean; disabled?: boolean; to?: string; href?: string; type?: 'button' | 'submit' }>(),
+  defineProps<{ look?: 'main' | 'plain' | 'quiet' | 'danger'; icon?: IconName; busy?: boolean; disabled?: boolean; to?: string; href?: string; type?: 'button' | 'submit' }>(),
   { look: 'plain', type: 'button' },
 )
 
@@ -34,9 +34,9 @@ const given = computed(() => {
   min-height: var(--tap);
   padding: 8px 20px;
   border: 0;
-  border-radius: var(--round);
-  background: var(--raised);
-  color: var(--text);
+  border-radius: var(--r-2);
+  background: var(--color-surface-hi);
+  color: var(--color-fg);
   font-weight: 620;
   line-height: 1.2;
   text-align: center;
@@ -45,7 +45,7 @@ const given = computed(() => {
 }
 
 .push:hover:not(:disabled) {
-  background: var(--line);
+  background: var(--color-border);
 }
 
 .push:active:not(:disabled) {
@@ -61,34 +61,34 @@ const given = computed(() => {
   opacity: 1;
 }
 
-.honey {
-  background: var(--honey);
-  color: var(--on-honey);
+.main {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
-.honey:hover:not(:disabled) {
-  background: var(--honey-hi);
+.main:hover:not(:disabled) {
+  background: var(--color-accent-hi);
 }
 
 .quiet {
   padding-inline: 14px;
   background: none;
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 
 .quiet:hover:not(:disabled) {
-  background: var(--raised);
-  color: var(--text);
+  background: var(--color-surface-hi);
+  color: var(--color-fg);
 }
 
-.rose {
-  background: var(--soft-rose);
-  color: var(--rose);
+.danger {
+  background: var(--soft-danger);
+  color: var(--color-danger);
 }
 
-.rose:hover:not(:disabled) {
-  background: var(--rose);
-  color: var(--ground);
+.danger:hover:not(:disabled) {
+  background: var(--color-danger);
+  color: var(--color-bg);
 }
 
 .dots {

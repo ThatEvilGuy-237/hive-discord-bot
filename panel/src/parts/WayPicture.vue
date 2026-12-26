@@ -37,15 +37,15 @@ svg {
 }
 
 .person {
-  fill: var(--way-person, #5a4b8a);
+  fill: var(--color-border-hi);
 }
 
 .agent,
 .call {
-  fill: var(--agent);
+  fill: var(--color-accent-text);
 }
 
 .pause {
-  fill: var(--text-3);
+  fill: var(--color-muted);
 }
 </style>

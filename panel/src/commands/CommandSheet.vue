@@ -28,8 +28,8 @@ const save = computed(() => (props.command.isAlwaysThere ? undefined : (changes:
 <style scoped>
 .note {
   padding: 14px 18px;
-  border-radius: var(--round);
-  background: var(--raised);
-  color: var(--text-2);
+  border-radius: var(--r-2);
+  background: var(--color-surface-hi);
+  color: var(--color-text-dim);
 }
 </style>

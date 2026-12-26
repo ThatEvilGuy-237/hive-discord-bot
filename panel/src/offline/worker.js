@@ -1,6 +1,7 @@
 const OFFLINE = 'bot-offline-__NAME__'
 const PAGE = '/offline.html'
 const PARTS = __PARTS__
+const CHANGING = ['/icons/icon.svg', '/design.css']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(OFFLINE).then((cache) => cache.addAll(PARTS.map((part) => new Request(part, { cache: 'reload' })))))
@@ -19,7 +20,9 @@ async function clean() {
 
 async function fromNetworkOr(request, fallback) {
   try {
-    return await fetch(request)
+    const fresh = await fetch(request)
+    if (fresh.ok && CHANGING.includes(fallback)) await (await caches.open(OFFLINE)).put(fallback, fresh.clone())
+    return fresh
   } catch {
     return (await caches.match(fallback)) ?? Response.error()
   }

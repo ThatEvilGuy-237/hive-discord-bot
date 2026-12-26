@@ -15,8 +15,8 @@ input {
   width: 56px;
   height: 34px;
   margin: 0;
-  border-radius: 17px;
-  background: var(--line);
+  border-radius: var(--r-pill);
+  background: var(--color-border);
   cursor: pointer;
   transition: background-color 160ms;
 }
@@ -28,8 +28,8 @@ input::before {
   left: 5px;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
-  background: var(--text);
+  border-radius: var(--r-pill);
+  background: var(--color-fg);
   transition: translate 200ms var(--ease);
 }
 
@@ -40,11 +40,11 @@ input::after {
 }
 
 input:checked {
-  background: var(--mint);
+  background: var(--color-ok);
 }
 
 input:checked::before {
-  background: var(--ground);
+  background: var(--color-bg);
   translate: 22px 0;
 }
 

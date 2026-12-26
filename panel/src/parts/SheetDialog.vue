@@ -36,10 +36,10 @@ dialog {
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 0;
-  border-radius: var(--round-l);
-  background: var(--card);
-  color: var(--text);
-  box-shadow: var(--lift);
+  border-radius: var(--r-4);
+  background: var(--color-surface);
+  color: var(--color-fg);
+  box-shadow: var(--shadow-2);
 }
 
 dialog[open] {
@@ -49,7 +49,7 @@ dialog[open] {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: #0b0713b8;
+  background: var(--color-scrim);
   animation: show 200ms;
 }
 
@@ -61,7 +61,7 @@ header {
   align-items: center;
   gap: 12px;
   padding: 18px 14px 14px 24px;
-  background: var(--card);
+  background: var(--color-surface);
 }
 
 h1 {
@@ -79,14 +79,14 @@ h1 {
   width: var(--tap);
   height: var(--tap);
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--r-pill);
   background: none;
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 
 .shut:hover {
-  background: var(--raised);
-  color: var(--text);
+  background: var(--color-surface-hi);
+  color: var(--color-fg);
 }
 
 .inside {
@@ -103,8 +103,8 @@ footer {
   flex-wrap: wrap;
   gap: 10px;
   padding: 14px 24px 19px;
-  background: var(--card);
-  box-shadow: 0 -10px 18px var(--card);
+  background: var(--color-surface);
+  box-shadow: 0 -10px 18px var(--color-surface);
 }
 
 @media (max-width: 699px) {
@@ -112,7 +112,7 @@ footer {
     width: 100vw;
     max-height: calc(100dvh - 28px);
     margin: auto 0 0;
-    border-radius: var(--round-l) var(--round-l) 0 0;
+    border-radius: var(--r-4) var(--r-4) 0 0;
   }
 
   header {

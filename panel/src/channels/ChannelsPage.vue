@@ -53,17 +53,17 @@ watch(
 <template>
   <div class="page">
     <PageHead title="Channels" line="Where your agents talk, and when.">
-      <PushButton v-if="isOnAServer && places.length > 0" look="honey" icon="plus" @click="open = ''">Add a channel</PushButton>
+      <PushButton v-if="isOnAServer && places.length > 0" look="main" icon="plus" @click="open = ''">Add a channel</PushButton>
     </PageHead>
     <TroubleNote v-if="trouble ?? turning" :words="(trouble ?? turning)!" />
 
     <template v-if="view">
       <EmptyNote v-if="!isOnAServer && places.length === 0" title="Your bot is on no server yet" words="Connect it to Discord and invite it. Until then you can try everything in the practice room.">
-        <PushButton look="honey" to="/setup">Go on</PushButton>
+        <PushButton look="main" to="/setup">Go on</PushButton>
         <PushButton to="/practice" icon="bubble">Practice room</PushButton>
       </EmptyNote>
       <EmptyNote v-else-if="places.length === 0" title="Choose its first channel" words="Until then it is quiet everywhere.">
-        <PushButton look="honey" icon="plus" @click="open = ''">Add a channel</PushButton>
+        <PushButton look="main" icon="plus" @click="open = ''">Add a channel</PushButton>
       </EmptyNote>
 
       <section v-for="server in servers" :key="server.name">
@@ -96,7 +96,7 @@ watch(
 
 h2 {
   margin-bottom: 12px;
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 
 ul {
@@ -111,8 +111,8 @@ ul {
   justify-content: space-between;
   gap: 12px 20px;
   padding: 16px 18px;
-  border: 2px dashed var(--line);
-  border-radius: 20px;
-  color: var(--text-2);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--r-3);
+  color: var(--color-text-dim);
 }
 </style>

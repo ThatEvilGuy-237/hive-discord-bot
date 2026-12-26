@@ -16,6 +16,7 @@ The start of your own Discord bot. The bot is the mouth. The agents live in [the
 | You want to | Read |
 | --- | --- |
 | add a tool, a command or your own words | [[Make It Yours]] |
+| give it other colours, letters or your own mark | [[Change The Look]] |
 | know when an agent speaks, and when it keeps quiet | [[When It Speaks]] |
 | know who hears what, and what is kept | [[Who Hears What]] |
 | put it on a server, update it, save it | [[Run It]] |

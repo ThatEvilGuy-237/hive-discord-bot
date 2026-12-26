@@ -143,9 +143,9 @@ async function showMore() {
     width: var(--tap);
     height: var(--tap);
     margin-block: -6px;
-    border-radius: 50%;
-    background: var(--card);
-    color: var(--text-2);
+    border-radius: var(--r-pill);
+    background: var(--color-surface);
+    color: var(--color-text-dim);
   }
 }
 
@@ -158,22 +158,22 @@ async function showMore() {
 
 .ready {
   padding: 18px 22px;
-  border-radius: var(--round-l);
-  background: var(--soft-mint);
-  box-shadow: inset 0 0 0 2px var(--mint);
+  border-radius: var(--r-4);
+  background: var(--soft-ok);
+  box-shadow: inset 0 0 0 2px var(--color-ok);
 }
 
 .ready b {
   padding: 2px 9px;
-  border-radius: 9px;
-  background: var(--raised);
+  border-radius: var(--r-1);
+  background: var(--color-surface-hi);
   font-weight: 600;
 }
 
 .when {
   margin-bottom: 6px;
-  color: var(--text-3);
-  font-size: var(--small);
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
   font-weight: 500;
 }
 
@@ -181,12 +181,12 @@ async function showMore() {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, max-content));
   gap: 0 clamp(26px, 8vw, 64px);
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 
 .numbers strong {
   display: block;
-  color: var(--text);
+  color: var(--color-fg);
   font-size: 2.6rem;
   font-weight: 720;
   font-variant-numeric: tabular-nums;
@@ -196,7 +196,7 @@ async function showMore() {
 
 .numbers .bad,
 .bad strong {
-  color: var(--rose);
+  color: var(--color-danger);
 }
 
 .columns {
@@ -220,8 +220,8 @@ async function showMore() {
   align-items: center;
   min-height: var(--tap);
   margin-block: -12px;
-  color: var(--text-2);
-  font-size: var(--small);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
   text-underline-offset: 3px;
 }
 
@@ -237,14 +237,14 @@ async function showMore() {
   align-items: center;
   height: 100%;
   padding: 14px 16px;
-  border-radius: 18px;
-  background: var(--raised);
+  border-radius: var(--r-3);
+  background: var(--color-surface-hi);
   text-decoration: none;
   transition: background-color 140ms;
 }
 
 .places a:hover {
-  background: var(--line);
+  background: var(--color-border);
 }
 
 .place {
@@ -263,12 +263,12 @@ async function showMore() {
 }
 
 .place span {
-  color: var(--text-2);
-  font-size: var(--small);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
 }
 
 .place .way {
-  color: var(--text-3);
+  color: var(--color-muted);
   line-height: 1.35;
   white-space: normal;
 }

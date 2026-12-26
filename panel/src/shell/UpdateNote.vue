@@ -10,11 +10,11 @@ const { asks, install, notNow } = useInstall()
 <template>
   <aside v-if="isThere" class="note" aria-label="New version">
     <p>There is a new version.</p>
-    <PushButton look="honey" :busy="isBusy" @click="update">Update</PushButton>
+    <PushButton look="main" :busy="isBusy" @click="update">Update</PushButton>
   </aside>
   <aside v-else-if="asks" class="note" aria-label="Install the panel">
     <p>Keep the panel at hand?</p>
-    <PushButton look="honey" icon="install" @click="install">Install</PushButton>
+    <PushButton look="main" icon="install" @click="install">Install</PushButton>
     <PushButton look="quiet" @click="notNow">Not now</PushButton>
   </aside>
 </template>
@@ -31,9 +31,9 @@ const { asks, install, notNow } = useInstall()
   gap: 8px;
   max-width: 420px;
   padding: 12px 12px 12px 20px;
-  border-radius: var(--round-l);
-  background: var(--raised);
-  box-shadow: var(--lift);
+  border-radius: var(--r-4);
+  background: var(--color-surface-hi);
+  box-shadow: var(--shadow-2);
 }
 
 p {

@@ -75,7 +75,7 @@ watch(
       </FirstChannel>
       <template v-else>
         <p>Your bot is on no server yet, so there is no channel to choose. The practice room works already.</p>
-        <PushButton look="honey" icon="bubble" to="/practice">To the practice room</PushButton>
+        <PushButton look="main" icon="bubble" to="/practice">To the practice room</PushButton>
         <PushButton look="quiet" to="/">Later</PushButton>
       </template>
     </template>
@@ -85,6 +85,6 @@ watch(
 
 <style scoped>
 p {
-  color: var(--text-2);
+  color: var(--color-text-dim);
 }
 </style>

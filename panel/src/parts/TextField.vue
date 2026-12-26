@@ -76,14 +76,14 @@ defineExpose({ insert })
   bottom: 4px;
   min-width: 68px;
   border: 0;
-  border-radius: 12px;
+  border-radius: calc(var(--r-2) - 4px);
   background: none;
-  color: var(--text-2);
-  font-size: var(--small);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
   font-weight: 620;
 }
 
 .line button:hover {
-  background: var(--raised);
+  background: var(--color-surface-hi);
 }
 </style>

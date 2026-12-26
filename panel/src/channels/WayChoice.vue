@@ -39,23 +39,23 @@ label {
   align-items: center;
   gap: 18px;
   padding: 16px 18px;
-  border-radius: 18px;
-  background: var(--raised);
+  border-radius: var(--r-3);
+  background: var(--color-surface-hi);
   cursor: pointer;
   transition: background-color 140ms, box-shadow 140ms;
 }
 
 label:hover {
-  background: var(--line);
+  background: var(--color-border);
 }
 
 label:has(:checked) {
-  background: var(--soft-honey);
-  box-shadow: inset 0 0 0 2.5px var(--honey);
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 2.5px var(--color-accent-text);
 }
 
 label:has(:focus-visible) {
-  outline: 3px solid var(--honey-hi);
+  outline: 3px solid var(--color-accent-text);
   outline-offset: 3px;
 }
 
@@ -71,8 +71,8 @@ strong {
 
 .about {
   display: block;
-  color: var(--text-2);
-  font-size: var(--small);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
 }
 
 @media (max-width: 480px) {
