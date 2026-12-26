@@ -45,7 +45,7 @@ export interface Agent {
   careful: boolean
   problem?: string
   page?: string
-  picture?: number
+  picture?: string
   channels: string[]
 }
 
@@ -115,6 +115,7 @@ export interface NewAgent {
   remembers?: Remembers
   knowsPeople: boolean
   careful: boolean
+  face?: string
 }
 
 export interface PracticeLine {

@@ -16,10 +16,10 @@ public sealed partial class FaceBook
         Directory.CreateDirectory(folder);
     }
 
-    public Stream? Open(string agent)
+    public async Task<byte[]?> ReadAsync(string agent, CancellationToken stop)
     {
         string path = PathOf(agent);
-        return File.Exists(path) ? File.OpenRead(path) : null;
+        return File.Exists(path) ? await File.ReadAllBytesAsync(path, stop) : null;
     }
 
     public long? ChangedAt(string agent)

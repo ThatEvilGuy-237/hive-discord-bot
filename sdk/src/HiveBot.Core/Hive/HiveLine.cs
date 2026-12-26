@@ -116,6 +116,11 @@ public sealed class HiveLine(ToolKit tools, QuestionWriter writer, Manners manne
         return Client.ListAgentsAsync(stop);
     }
 
+    public Task<byte[]?> ReadPictureAsync(string agent, CancellationToken stop)
+    {
+        return Client.ReadPictureAsync(agent, stop);
+    }
+
     public Task<AgentView> AddAgentAsync(NewAgentRequest wish, CancellationToken stop)
     {
         return Client.AddAgentAsync(wish, stop);

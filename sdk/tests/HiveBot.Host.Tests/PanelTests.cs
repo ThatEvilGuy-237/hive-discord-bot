@@ -98,10 +98,18 @@ public sealed class PanelTests
     {
         await using PanelStage stage = await PanelStage.StartAsync();
         await stage.ConnectAsync();
-        JsonNode made = await stage.PostAsync("api/agents", new JsonObject { ["displayName"] = "Quiz master", ["instructions"] = "You run a quiz.", ["remembers"] = "personal", ["knowsPeople"] = true });
+        JsonNode made = await stage.PostAsync("api/agents", new JsonObject { ["displayName"] = "Quiz master", ["instructions"] = "You run a quiz.", ["remembers"] = "personal", ["knowsPeople"] = true, ["face"] = "owl" });
         Assert.Equal(("quiz-master", "Quiz master"), ((string)made["name"]!, (string)made["displayName"]!));
         Assert.Contains(stage.Hive.Asked, (string one) => one.StartsWith("POST /api/v1/agents {", StringComparison.Ordinal) && one.Contains("\"remembers\":\"personal\"", StringComparison.Ordinal));
+        Assert.Contains(stage.Hive.Asked, (string one) => one.Contains("\"face\":\"owl\"", StringComparison.Ordinal));
         Assert.Equal(3, (await stage.GetAsync("api/agents"))["agents"]!.AsArray().Count);
+        for (int number = 0; number < 2; number += 1)
+        {
+            HttpResponseMessage fromTheHive = await stage.Client.GetAsync("api/agents/raven/picture");
+            Assert.Equal("image/jpeg", fromTheHive.Content.Headers.ContentType?.MediaType);
+        }
+
+        Assert.Single(stage.Hive.Asked, (string one) => one.EndsWith("/agents/raven/picture", StringComparison.Ordinal));
         Assert.Equal(HttpStatusCode.NotFound, (await stage.Client.GetAsync("api/agents/quiz-master/picture")).StatusCode);
         Assert.Contains("PNG", await stage.RefusedAsync(PictureAsync(stage, [1, 2, 3])));
         Assert.Equal(HttpStatusCode.NoContent, (await PictureAsync(stage, Convert.FromBase64String(OnePixel))).StatusCode);

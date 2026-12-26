@@ -78,6 +78,19 @@ public sealed class QuestionTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task StartingOverDropsTheQuestion()
+    {
+        await AskAsync();
+        bot.Say(TestBot.Jeff, "me first", true);
+        await bot.SaysAsync("? May I do this?", "[m2] I first need an answer to my question up there. Then it is your turn.");
+        bot.Get<DeskRoom>().Of(TestBot.Attic).StartOver();
+        bot.Say(TestBot.Jeff, "raven?", true);
+        await bot.SaysAsync("? May I do this?", "[m2] I first need an answer to my question up there. Then it is your turn.", "[m3] Kraa.");
+        await bot.HappensAsync("Mira asks raven: put crisps on the list", "withdraw", "Jeff asks raven: raven?");
+        Assert.Empty(bot.Get<QuestionBook>().All);
+    }
+
+    [Fact]
     public async Task AnAnswerInTheHiveCountsToo()
     {
         await AskAsync();

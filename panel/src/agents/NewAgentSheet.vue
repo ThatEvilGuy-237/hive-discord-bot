@@ -8,6 +8,7 @@ import TextField from '~/parts/TextField.vue'
 import TroubleNote from '~/parts/TroubleNote.vue'
 import { useWork } from '~/remote.ts'
 import type { Agent } from '~/shapes.ts'
+import FaceChoice from './FaceChoice.vue'
 import { emptyWish, IDEAS, WAYS_TO_REMEMBER, type Idea } from './ideas.ts'
 
 const emit = defineEmits<{ close: []; made: [agent: Agent] }>()
@@ -38,8 +39,9 @@ async function make() {
         </div>
       </div>
       <TextField v-model="wish.displayName" label="What is it called?" :maxlength="80" required />
+      <FaceChoice v-model="wish.face" />
       <TextField v-model="wish.instructions" label="What does it do, and how?" long required />
-      <fieldset>
+      <fieldset class="like">
         <legend>What is it like?</legend>
         <label v-for="way in WAYS_TO_REMEMBER" :key="way.title">
           <input v-model="wish.remembers" type="radio" :name="name" :value="way.value">
@@ -58,6 +60,7 @@ async function make() {
 <style scoped>
 form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
 }
 
@@ -91,18 +94,10 @@ legend {
   color: var(--on-honey);
 }
 
-fieldset {
+.like {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-}
-
-legend {
-  display: contents;
-}
-
-legend + label {
-  grid-column: 1;
 }
 
 label:has([type="radio"]) {
@@ -143,7 +138,7 @@ label span {
 }
 
 @media (max-width: 599px) {
-  fieldset {
+  .like {
     grid-template-columns: minmax(0, 1fr);
   }
 }

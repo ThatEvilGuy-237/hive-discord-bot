@@ -10,12 +10,12 @@ using Microsoft.Extensions.Logging;
 
 namespace HiveBot.DiscordNet.Rooms;
 
-public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, FaceBook pictures, [FromKeyedServices(CoreServices.Engine)] BotShelf shelf, ILogger<OwnFaces> log)
+public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, IAgentPictures pictures, [FromKeyedServices(CoreServices.Engine)] BotShelf shelf, ILogger<OwnFaces> log)
 {
     private const string Name = "faces";
     private const int LongestName = 80;
 
-    private readonly ConcurrentDictionary<(ulong Channel, string Agent), DiscordWebhookClient?> faces = new ConcurrentDictionary<(ulong Channel, string Agent), DiscordWebhookClient?>();
+    private readonly ConcurrentDictionary<(ulong Channel, string Agent), Face> faces = new ConcurrentDictionary<(ulong Channel, string Agent), Face>();
     private IReadOnlySet<ulong> ours = new HashSet<ulong>();
 
     public bool AreOn { get; set; }
@@ -30,11 +30,6 @@ public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, FaceBook 
         return ours.Contains(webhook);
     }
 
-    public void LookAgain()
-    {
-        faces.Clear();
-    }
-
     public async Task<DiscordWebhookClient?> InAsync(IMessageChannel channel, string agent, CancellationToken stop)
     {
         if (!AreOn || HomeOf(channel) is not IIntegrationChannel home)
@@ -42,13 +37,15 @@ public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, FaceBook 
             return null;
         }
 
-        if (!faces.TryGetValue((home.Id, agent), out DiscordWebhookClient? face))
+        string name = NameOf(agent);
+        string? mark = pictures.MarkOf(agent);
+        if (!faces.TryGetValue((home.Id, agent), out Face? face) || face.Name != name || face.Mark != mark)
         {
-            face = await MakeAsync(home, agent, stop);
+            face = new Face(name, mark, await MakeAsync(home, agent, name, stop));
             faces[(home.Id, agent)] = face;
         }
 
-        return face;
+        return face.Client;
     }
 
     public void Lose(IMessageChannel channel, string agent)
@@ -64,13 +61,18 @@ public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, FaceBook 
         return channel is SocketThreadChannel thread ? thread.ParentChannel as IIntegrationChannel : channel as IIntegrationChannel;
     }
 
-    private async Task<DiscordWebhookClient?> MakeAsync(IIntegrationChannel home, string agent, CancellationToken stop)
+    private string NameOf(string agent)
     {
         string name = agents.NameOf(agent);
-        name = name.Length <= LongestName ? name : name[..LongestName];
+        return name.Length <= LongestName ? name : name[..LongestName];
+    }
+
+    private async Task<DiscordWebhookClient?> MakeAsync(IIntegrationChannel home, string agent, string name, CancellationToken stop)
+    {
         try
         {
-            using Stream? picture = pictures.Open(agent);
+            byte[]? bytes = await pictures.ReadAsync(agent, stop);
+            using MemoryStream? picture = bytes is null ? null : new MemoryStream(bytes);
             IWebhook? face = (await home.GetWebhooksAsync()).FirstOrDefault((IWebhook one) => ours.Contains(one.Id) && one.Name == name);
             if (face is null)
             {
@@ -90,4 +92,6 @@ public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, FaceBook 
             return null;
         }
     }
+
+    private sealed record Face(string Name, string? Mark, DiscordWebhookClient? Client);
 }

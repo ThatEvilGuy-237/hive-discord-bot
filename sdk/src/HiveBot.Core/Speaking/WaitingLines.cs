@@ -13,6 +13,11 @@ public sealed class WaitingLines
         lines.Add(line);
     }
 
+    public void Clear()
+    {
+        lines.Clear();
+    }
+
     public Turn? TakeEverything()
     {
         return lines.Count == 0 ? null : TakeUpTo(lines.Count - 1);

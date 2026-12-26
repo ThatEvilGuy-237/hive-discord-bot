@@ -31,7 +31,7 @@ public sealed class KnownAgents
         return end < 0 ? null : $"{page![..end]}/runs/{run}";
     }
 
-    private AgentView? Find(string agent)
+    public AgentView? Find(string agent)
     {
         return All.FirstOrDefault((AgentView one) => one.Name == agent);
     }

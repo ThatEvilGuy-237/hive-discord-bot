@@ -52,8 +52,8 @@
       },
       "Evil.Hive.Contracts": {
         "type": "Transitive",
-        "resolved": "0.1.0",
-        "contentHash": "4yF73ilqOZSoQgtWz2qSGv3Vhpsf1+qt1kw3m6PEgPTaVPhMU0Pm/t1qZG/xpuCLiApEf5mhzbt4MxQbknuReQ=="
+        "resolved": "0.1.1",
+        "contentHash": "VeL+MXF0HSiU2JQBRffRdDf0d/coCdo26KNiZOHiSa7lV+XvenJIdk9KDoPeZKLN18dtj1T7XDEw0tuKIDYfGw=="
       },
       "Microsoft.CodeCoverage": {
         "type": "Transitive",
@@ -122,7 +122,7 @@
       "hivebot.core": {
         "type": "Project",
         "dependencies": {
-          "Evil.Hive.Client": "[0.1.0, )"
+          "Evil.Hive.Client": "[0.1.1, )"
         }
       },
       "hivebot.core.tests": {
@@ -175,11 +175,11 @@
       },
       "Evil.Hive.Client": {
         "type": "CentralTransitive",
-        "requested": "[0.1.0, )",
-        "resolved": "0.1.0",
-        "contentHash": "Jc+1ZJy9X+sjEY/QmBlSLPhtfg4az8bWnA939DHCoVIQH8JHCJbrZZ2YBl7HbqvcGoalXtE4uWDvC9vpfoi2hw==",
+        "requested": "[0.1.1, )",
+        "resolved": "0.1.1",
+        "contentHash": "tp/aICLDF+lUUej0fcjaAe54nPbRu6jUJX7FyvV9TLwp+H8mz4PQyM7+IwbP60e/pUotbVbfHzevQOG6RxF8tw==",
         "dependencies": {
-          "Evil.Hive.Contracts": "0.1.0"
+          "Evil.Hive.Contracts": "0.1.1"
         }
       }
     }

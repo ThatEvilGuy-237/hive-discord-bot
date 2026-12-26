@@ -5,15 +5,17 @@ using HiveBot.Hive;
 using HiveBot.Host.Panel;
 using HiveBot.Listening;
 using HiveBot.Questions;
+using HiveBot.Speaking;
 
 namespace HiveBot.Host.Practice;
 
-public sealed class PracticeStage(PracticeRoom room, Listener listener, CommandBook commands, QuestionDesk questions, IHive hive, TimeProvider time)
+public sealed class PracticeStage(PracticeRoom room, DeskRoom desks, Listener listener, CommandBook commands, QuestionDesk questions, IHive hive, TimeProvider time)
 {
     private const int LongestText = 2000;
 
     public void Begin(string agent, SpeakWay way)
     {
+        desks.Of(PracticeRoom.Place).StartOver();
         room.Begin(agent, way);
     }
 
@@ -24,7 +26,7 @@ public sealed class PracticeStage(PracticeRoom room, Listener listener, CommandB
             return;
         }
 
-        room.Begin(settings.Agent, settings.Way);
+        Begin(settings.Agent, settings.Way);
         foreach (Person person in PracticeRoom.People)
         {
             try

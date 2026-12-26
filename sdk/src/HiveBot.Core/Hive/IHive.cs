@@ -24,5 +24,7 @@ public interface IHive
 
     Task<IReadOnlyList<AgentView>> ListAgentsAsync(CancellationToken stop);
 
+    Task<byte[]?> ReadPictureAsync(string agent, CancellationToken stop);
+
     Task<AgentView> AddAgentAsync(NewAgentRequest wish, CancellationToken stop);
 }

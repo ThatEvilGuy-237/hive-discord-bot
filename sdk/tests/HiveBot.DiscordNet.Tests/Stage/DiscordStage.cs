@@ -28,6 +28,7 @@ public sealed class DiscordStage : IAsyncDisposable
         services.AddSingleton<TimeProvider>(Time);
         services.AddSingleton<IHive>(Hive);
         services.AddSingleton<IPlaces, DiscordPlaces>();
+        services.AddSingleton<IAgentPictures, OwnPictures>();
         Services = services.BuildServiceProvider(true);
     }
 

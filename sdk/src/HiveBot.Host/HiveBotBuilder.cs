@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using HiveBot.DiscordNet;
 using HiveBot.DiscordNet.Lines;
+using HiveBot.DiscordNet.Rooms;
 using HiveBot.Host;
 using HiveBot.Host.Connections;
 using HiveBot.Host.Entrance;
@@ -102,6 +103,7 @@ public sealed class HiveBotBuilder
         Services.AddSingleton<PracticeStage>();
         Services.AddSingleton<IPlaces, AllPlaces>();
         Services.AddSingleton<AgentCards>();
+        Services.AddSingleton<IAgentPictures, AgentPictures>();
         Services.AddSingleton<ChannelViews>();
         Services.AddSingleton(settings);
         Services.AddSingleton<BotConnections>();

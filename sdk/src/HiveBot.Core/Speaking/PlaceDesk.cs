@@ -68,6 +68,17 @@ public sealed class PlaceDesk
         inbox.Writer.TryWrite(() => voice.PickUp(question));
     }
 
+    public void StartOver()
+    {
+        inbox.Writer.TryWrite(() =>
+        {
+            lines.Clear();
+            looks.BeginAgain();
+            handOverAt = null;
+            voice.StartOver();
+        });
+    }
+
     private void Take(HeardMessage message, ChannelSettings settings, IRoom room)
     {
         diary.Agent = settings.Agent;

@@ -102,6 +102,11 @@ public sealed class PretendHive : IHive
         return Task.FromResult<IReadOnlyList<AgentView>>([new AgentView("raven", "Old raven", "personal", true)]);
     }
 
+    public Task<byte[]?> ReadPictureAsync(string agent, CancellationToken stop)
+    {
+        return Task.FromResult<byte[]?>(null);
+    }
+
     public Task<AgentView> AddAgentAsync(NewAgentRequest wish, CancellationToken stop)
     {
         return Task.FromResult(new AgentView("new", wish.DisplayName ?? string.Empty));

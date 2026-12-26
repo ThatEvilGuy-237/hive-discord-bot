@@ -114,10 +114,10 @@ public sealed class TalkTests : IAsyncLifetime
         Assert.Equal((face.Id, stage.RoomCalled("snacks").Id), (first.Author, first.Room));
         await stage.Town.SayAsync(stage.Jeff, stage.RoomCalled("snacks"), "well said", first.Id);
         await stage.BotSaysAsync(2);
-        faces.LookAgain();
+        stage.Get<FaceBook>().Remove("raven");
         await stage.Town.SayAsync(stage.Jeff, stage.Kitchen, $"{Raven} hi");
         await stage.BotSaysAsync(3);
-        Assert.Single(stage.Town.Hooks);
+        Assert.False(Assert.Single(stage.Town.Hooks).HasPicture);
         stage.Town.RemoveHook(face.Id);
         await stage.Town.SayAsync(stage.Jeff, stage.Kitchen, $"{Raven} still there?");
         Assert.Equal(stage.Town.Bot.Id, (await stage.BotSaysAsync(4))[3].Author);

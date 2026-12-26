@@ -24,7 +24,7 @@ public sealed class PretendHiveServer : IAsyncDisposable
 
     public List<JsonObject> Agents { get; } =
     [
-        new JsonObject { ["name"] = "raven", ["displayName"] = "Old raven", ["remembers"] = "personal", ["knowsPeople"] = true, ["careful"] = false, ["page"] = "https://hive.test/c/shift/agents/raven" },
+        new JsonObject { ["name"] = "raven", ["displayName"] = "Old raven", ["remembers"] = "personal", ["knowsPeople"] = true, ["careful"] = false, ["page"] = "https://hive.test/c/shift/agents/raven", ["picture"] = "01a2b1d1-438d-769a-a751-2e86c6fe4de0" },
         new JsonObject { ["name"] = "mine", ["displayName"] = "Mine", ["knowsPeople"] = false, ["careful"] = false, ["problem"] = "This agent runs on the Claude plan of the owner of this Hive, so it only answers them." },
     ];
 
@@ -70,6 +70,13 @@ public sealed class PretendHiveServer : IAsyncDisposable
         if (path == "/api/v1/agents")
         {
             await http.Response.WriteAsJsonAsync(new JsonObject { ["items"] = new JsonArray([.. Agents.Select((JsonObject one) => one.DeepClone())]) });
+            return;
+        }
+
+        if (path.EndsWith("/picture", StringComparison.Ordinal))
+        {
+            http.Response.ContentType = "image/jpeg";
+            await http.Response.Body.WriteAsync(new byte[] { 0xFF, 0xD8, 0xFF, 1, 2 });
             return;
         }
 

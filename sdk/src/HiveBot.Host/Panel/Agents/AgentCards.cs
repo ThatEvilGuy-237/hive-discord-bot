@@ -5,7 +5,7 @@ using HiveBot.Hive;
 
 namespace HiveBot.Host.Panel.Agents;
 
-public sealed class AgentCards(KnownAgents agents, ChannelBook channels, FaceBook faces)
+public sealed class AgentCards(KnownAgents agents, ChannelBook channels, IAgentPictures pictures)
 {
     public IReadOnlyList<AgentCard> Read()
     {
@@ -15,6 +15,6 @@ public sealed class AgentCards(KnownAgents agents, ChannelBook channels, FaceBoo
     public AgentCard Describe(AgentView agent)
     {
         IReadOnlyList<string> places = [.. channels.All.Where((ChannelSettings one) => one.Agent == agent.Name && one.IsOn).Select((ChannelSettings one) => one.Name)];
-        return new AgentCard(agent.Name, agent.DisplayName, agent.Remembers, agent.KnowsPeople, agent.Careful, agent.Problem, agent.Page, faces.ChangedAt(agent.Name), places);
+        return new AgentCard(agent.Name, agent.DisplayName, agent.Remembers, agent.KnowsPeople, agent.Careful, agent.Problem, agent.Page, pictures.MarkOf(agent.Name), places);
     }
 }

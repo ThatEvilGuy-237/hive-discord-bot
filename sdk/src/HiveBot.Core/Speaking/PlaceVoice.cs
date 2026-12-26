@@ -55,6 +55,14 @@ public sealed class PlaceVoice(Place place, Manners manners, DeskHelp help, Plac
         Open ??= new OpenMatter(question, null, false);
     }
 
+    public void StartOver()
+    {
+        if (Open is not null)
+        {
+            Open.IsDropped = true;
+        }
+    }
+
     public async Task SpeakAsync(WaitingLine asked, WhyItSpeaks why, CancellationToken stop)
     {
         try
@@ -84,7 +92,13 @@ public sealed class PlaceVoice(Place place, Manners manners, DeskHelp help, Plac
         }
 
         OpenQuestion question = matter.Question;
-        if (matter.Reply is QuestionReply reply)
+        if (matter.IsDropped)
+        {
+            Open = null;
+            await help.Questions.RemoveAsync(question, stop);
+            await help.Hive.WithdrawAsync(question, stop);
+        }
+        else if (matter.Reply is QuestionReply reply)
         {
             await GoOnAsync(matter, OutcomeOf(question, reply), () => help.Hive.AnswerAsync(question, reply, stop), stop);
         }

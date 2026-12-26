@@ -2,9 +2,9 @@
 import { computed } from 'vue'
 import { colourOf, initialOf } from '~/words.ts'
 
-const props = defineProps<{ name: string; title?: string; picture?: number; size?: number }>()
+const props = defineProps<{ name: string; title?: string; picture?: string; size?: number }>()
 
-const address = computed(() => (props.picture ? `/api/agents/${encodeURIComponent(props.name)}/picture?${props.picture}` : null))
+const address = computed(() => (props.picture ? `/api/agents/${encodeURIComponent(props.name)}/picture?${encodeURIComponent(props.picture)}` : null))
 </script>
 
 <template>

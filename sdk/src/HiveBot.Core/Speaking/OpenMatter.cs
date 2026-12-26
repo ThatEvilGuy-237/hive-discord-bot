@@ -14,6 +14,8 @@ public sealed class OpenMatter(OpenQuestion question, WaitingLine? asked, bool b
 
     public QuestionReply? Reply { get; set; }
 
+    public bool IsDropped { get; set; }
+
     public DateTimeOffset LooksElsewhereAt { get; set; }
 
     public bool TellsFirstTime(WaitingLine line)

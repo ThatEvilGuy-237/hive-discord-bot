@@ -10,9 +10,10 @@ namespace HiveBot.Host.Panel.Agents;
 
 [ApiController]
 [Route("api/agents")]
-public sealed class AgentsController(IHive hive, AgentCards cards, BotConnections connections, FaceBook faces, OwnFaces ownFaces, ToolKit tools, CommandBook commands) : ControllerBase
+public sealed class AgentsController(IHive hive, AgentCards cards, BotConnections connections, FaceBook own, IAgentPictures pictures, ToolKit tools, CommandBook commands) : ControllerBase
 {
     private const int BiggestPicture = 2_000_000;
+    private const byte JpegBegins = 0xFF;
 
     [HttpGet]
     public async Task<AgentsView> List(CancellationToken stop)
@@ -31,15 +32,17 @@ public sealed class AgentsController(IHive hive, AgentCards cards, BotConnection
         wish.Remembers = body.Remembers;
         wish.KnowsPeople = body.KnowsPeople;
         wish.Careful = body.Careful;
+        wish.Face = body.Face;
         AgentView made = await hive.AddAgentAsync(wish, stop);
         await connections.TryReadingAgentsAsync(stop);
         return cards.Describe(made);
     }
 
     [HttpGet("{name}/picture")]
-    public IActionResult Picture(string name)
+    public async Task<IActionResult> Picture(string name, CancellationToken stop)
     {
-        return faces.Open(name) is Stream picture ? File(picture, "image/png") : NotFound();
+        byte[]? picture = await pictures.ReadAsync(name, stop);
+        return picture is null ? NotFound() : File(picture, picture[0] == JpegBegins ? "image/jpeg" : "image/png");
     }
 
     [HttpPut("{name}/picture")]
@@ -48,16 +51,14 @@ public sealed class AgentsController(IHive hive, AgentCards cards, BotConnection
     {
         using MemoryStream picture = new MemoryStream();
         await Request.Body.CopyToAsync(picture, stop);
-        await faces.SaveAsync(name, picture.ToArray(), stop);
-        ownFaces.LookAgain();
+        await own.SaveAsync(name, picture.ToArray(), stop);
         return NoContent();
     }
 
     [HttpDelete("{name}/picture")]
     public IActionResult RemovePicture(string name)
     {
-        faces.Remove(name);
-        ownFaces.LookAgain();
+        own.Remove(name);
         return NoContent();
     }
 }
