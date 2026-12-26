@@ -1,0 +1,38 @@
+{
+  "$schema": "../evil-dash/schemas/evil-app.v2.schema.json",
+  "spec": 2,
+  "id": "hive-discord-bot",
+  "name": "Hive Discord Bot",
+  "tagline": "Start of your own Discord bot on the Hive",
+  "logo": "panel/public/icons/icon-512.png",
+  "accent": "#ffb53e",
+  "description": "Template for a Discord bot whose agents live in the Hive. bot/ is your bot, sdk/ the engine: when an agent speaks, its questions, tools and commands. A web panel connects channels and agents, and a practice room tries everything without Discord.",
+  "kind": "tool",
+  "lifecycle": "building",
+  "owner": "Thatevilguy",
+  "envs": {
+    "dev": {
+      "local": "http://127.0.0.1:8223",
+      "ports": {
+        "web": "127.0.0.1:8223",
+        "panel": "127.0.0.1:8224",
+        "pretend-discord": "127.0.0.1:8226"
+      },
+      "branch": "main",
+      "start": "./start.sh, or ./scripts/pretend.sh for a bot on a pretend Discord",
+      "db": "JSON files in data/ (made at the first start, never in git)",
+      "notes": "Runs only while somebody works on it. The first start prints a link with a code. The panel port is Vite's (npm run dev in panel/). Look at it from the browser container with --Http http://172.17.0.1:8223."
+    }
+  },
+  "flow": {
+    "branch": "main",
+    "promote": "Nothing deploys: dotnet test, npm test and npm run check in panel/, a walk through the panel with scripts/pretend.sh, then push main. A new bot is a copy of main with its own evil-app.json and prod port.",
+    "rules": [
+      "bot/ stays small enough to read in five minutes. What every bot needs goes into sdk/.",
+      "HiveBot.Core never knows Discord or the web.",
+      "No code comments, explicit types, controllers only, texts for a model in markdown.",
+      "Every colour of the panel stands in panel/src/theme.css.",
+      "A test never asks a real model and never needs a real token: PretendDiscord and the rehearsal of the Hive stand in."
+    ]
+  }
+}

@@ -24,20 +24,13 @@ await builder.Build().RunAsync();
 
 ## What it does
 
-1. The panel walks somebody through it the first time: a password, the token of the bot, the address and a key of the Hive, one channel.
-2. Every channel has one agent and one way to speak:
-
-| Way | It speaks when |
-| --- | --- |
-| Only when asked | somebody names it with @ or answers it |
-| Always | anybody writes something |
-| When it has something to add | also by itself, after a pause in the talk, and never twice in ten minutes |
-
-3. **Listens along** hands the lines people say to each other to the Hive, so the agent knows what they talked about.
-4. A careful agent asks "may I do this?" with two buttons. Only people with the role you chose can press them.
-5. `/ask`, `/forget-me` and `/about` in Discord.
-6. The panel can make a new agent in the Hive.
-7. The practice room is a pretend channel in the panel. It runs the same code as Discord, so everything can be tried without a token.
+1. The panel walks somebody through it the first time: a password, the address and a key of the Hive, the token of the bot, one channel.
+2. Every channel has one agent and one way to speak. See [[When It Speaks]].
+3. A careful agent asks "may I do this?" with two buttons.
+4. `/about`, `/forget-me` and `/listen-again` are always there. `/ask` and `/roll` stand in `bot/` as examples.
+5. The panel can make a new agent in the Hive. The Hive got `POST /v1/agents` for it.
+6. The practice room is a pretend channel in the panel. It runs the same code as Discord, so everything can be tried without a token.
+7. Each agent can speak with its own name and picture, through a webhook of the channel.
 
 ## Layers in the SDK
 
@@ -48,6 +41,20 @@ await builder.Build().RunAsync();
 | `HiveBot.Host` | the panel's addresses, sign-in, the practice room, the builder | how a decision is made |
 
 Everything the bot remembers stands in small JSON files in `data/`. A bot has tens of channels and some hundred lines of diary, and files need no tools, no migrations and no server. Your own tools can put things on the same shelf.
+
+## How a message goes
+
+```mermaid
+flowchart LR
+  ears[Ears] --> listener[Listener]
+  practice[Practice room] --> listener
+  listener --> desk[PlaceDesk: whose turn is it]
+  desk --> voice[PlaceVoice: ask, answer, wait for a yes]
+  voice --> hive[HiveLine]
+  voice --> room[IRoom: Discord, practice, a command]
+```
+
+Every channel has one desk, and a desk does one thing at a time. So answers never cross each other, and nothing needs a lock.
 
 ## Taken over from Airy, as ideas
 

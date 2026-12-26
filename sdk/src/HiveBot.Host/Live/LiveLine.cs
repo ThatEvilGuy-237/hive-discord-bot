@@ -10,6 +10,8 @@ public sealed class LiveLine
     public const string Practice = "practice";
     public const string Still = "still";
 
+    private const int NewsAtMost = 100;
+
     private static readonly TimeSpan Breath = TimeSpan.FromSeconds(20);
 
     private readonly ConcurrentDictionary<Guid, Channel<string>> listeners = new ConcurrentDictionary<Guid, Channel<string>>();
@@ -25,7 +27,9 @@ public sealed class LiveLine
     public async IAsyncEnumerable<string> ListenAsync([EnumeratorCancellation] CancellationToken stop)
     {
         Guid me = Guid.NewGuid();
-        Channel<string> news = Channel.CreateBounded<string>(new BoundedChannelOptions(100) { FullMode = BoundedChannelFullMode.DropOldest });
+        BoundedChannelOptions options = new BoundedChannelOptions(NewsAtMost);
+        options.FullMode = BoundedChannelFullMode.DropOldest;
+        Channel<string> news = Channel.CreateBounded<string>(options);
         listeners[me] = news;
         try
         {

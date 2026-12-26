@@ -14,6 +14,7 @@ using HiveBot.Host.Practice;
 using HiveBot.Host.Settings;
 using HiveBot.Host.Web;
 using HiveBot.Talking;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
@@ -142,7 +143,7 @@ public sealed class HiveBotBuilder
         options.ExpireTimeSpan = TimeSpan.FromDays(30);
         options.SlidingExpiration = true;
         options.Events.OnValidatePrincipal = (CookieValidatePrincipalContext visit) => visit.HttpContext.RequestServices.GetRequiredService<PasswordDoor>().CheckAsync(visit);
-        options.Events.OnRedirectToLogin = (redirect) =>
+        options.Events.OnRedirectToLogin = (RedirectContext<CookieAuthenticationOptions> redirect) =>
         {
             redirect.Response.StatusCode = StatusCodes.Status401Unauthorized;
             return Task.CompletedTask;
