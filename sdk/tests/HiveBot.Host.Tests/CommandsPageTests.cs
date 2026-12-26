@@ -1,6 +1,5 @@
 using System.Text.Json;
 using HiveBot.Channels;
-using HiveBot.Commands;
 using HiveBot.Host.Panel.Commands;
 using HiveBot.Host.Panel.Fields;
 using HiveBot.Host.Panel.Practice;

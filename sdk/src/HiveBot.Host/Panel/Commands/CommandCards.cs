@@ -5,7 +5,12 @@ using HiveBot.Tools;
 
 namespace HiveBot.Host.Panel.Commands;
 
-public sealed class CommandCards(CommandBook commands, CommandRuleBook rules, ToolKit tools, ToolSwitches switches, OwnSettingsBook settings)
+public sealed class CommandCards(
+    CommandBook commands,
+    CommandRuleBook rules,
+    ToolKit tools,
+    ToolSwitches switches,
+    OwnSettingsBook settings)
 {
     public IReadOnlyList<CommandCard> ReadCommands()
     {

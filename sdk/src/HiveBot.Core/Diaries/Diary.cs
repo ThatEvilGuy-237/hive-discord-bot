@@ -5,7 +5,7 @@ namespace HiveBot.Diaries;
 public sealed class Diary(EngineShelf shelf, TimeProvider time, ILogger<Diary> log) : IBook, IChanges
 {
     private const string Name = "diary";
-    private const int EntriesAtMost = 1000;
+    private const int MostEntries = 1000;
     private const int LongestText = 300;
 
     private static readonly TimeSpan AtTheSameTime = TimeSpan.FromMinutes(10);
@@ -35,7 +35,7 @@ public sealed class Diary(EngineShelf shelf, TimeProvider time, ILogger<Diary> l
 
     private static List<DiaryEntry> Add(List<DiaryEntry> known, DiaryEntry entry)
     {
-        List<DiaryEntry> next = [.. known.TakeLast(EntriesAtMost - 1)];
+        List<DiaryEntry> next = [.. known.TakeLast(MostEntries - 1)];
         DiaryEntry? last = next.LastOrDefault();
         if (last is not null && last.IsTheSameAs(entry) && entry.At - last.At < AtTheSameTime)
         {

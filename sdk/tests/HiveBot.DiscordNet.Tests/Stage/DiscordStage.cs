@@ -18,7 +18,7 @@ public sealed class DiscordStage : IAsyncDisposable
     private readonly TestFolder folder = new TestFolder();
     private readonly PretendServer server;
 
-    private DiscordStage(PretendServer server, bool begins)
+    private DiscordStage(PretendServer server)
     {
         this.server = server;
         ServiceCollection services = new ServiceCollection();
@@ -56,7 +56,7 @@ public sealed class DiscordStage : IAsyncDisposable
 
     public static async Task<DiscordStage> StartAsync(bool connects = true)
     {
-        DiscordStage stage = new DiscordStage(await PretendServer.StartAsync(MadeUpTown.Build()), connects);
+        DiscordStage stage = new DiscordStage(await PretendServer.StartAsync(MadeUpTown.Build()));
         await stage.Services.OpenBooksAsync(CancellationToken.None);
         if (connects)
         {

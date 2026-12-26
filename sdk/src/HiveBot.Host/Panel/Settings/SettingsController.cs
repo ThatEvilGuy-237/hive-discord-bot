@@ -32,7 +32,12 @@ public sealed class SettingsController(SettingsViews views, SettingsBook setting
 
     private AnswerRule RuleForRole(string? id)
     {
-        RoleCard role = servers.FindRole(id ?? string.Empty) ?? throw new PanelRefusedException("Choose the role first.");
+        RoleCard? role = id is null ? null : servers.FindRole(id);
+        if (role is null)
+        {
+            throw new PanelRefusedException("Choose the role first.");
+        }
+
         return new AnswerRule(WhoAnswers.OneRole, role.Id, role.Name);
     }
 }

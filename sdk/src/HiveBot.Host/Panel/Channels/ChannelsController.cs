@@ -8,7 +8,12 @@ namespace HiveBot.Host.Panel.Channels;
 
 [ApiController]
 [Route("api/channels")]
-public sealed class ChannelsController(ChannelBook channels, ChannelViews views, ServerMap servers, AroundReader around, DiscordConnection discord) : ControllerBase
+public sealed class ChannelsController(
+    ChannelBook channels,
+    ChannelViews views,
+    ServerMap servers,
+    AroundReader around,
+    DiscordConnection discord) : ControllerBase
 {
     private const string PrivateName = "Private messages";
 

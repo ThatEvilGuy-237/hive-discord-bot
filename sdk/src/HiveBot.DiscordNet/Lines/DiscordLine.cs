@@ -5,7 +5,11 @@ using Microsoft.Extensions.Logging;
 
 namespace HiveBot.DiscordNet.Lines;
 
-public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> hands, Diary diary, ILogger<DiscordLine> log)
+public sealed class DiscordLine(
+    WhereDiscordIs where,
+    IEnumerable<IOnDiscord> hands,
+    Diary diary,
+    ILogger<DiscordLine> log)
     : IChanges, IAsyncDisposable
 {
     private static readonly TimeSpan[] Pauses = [TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(60)];
@@ -63,6 +67,12 @@ public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> ha
         gate.Dispose();
     }
 
+    private static async Task PauseAsync(int tries, CancellationToken stop)
+    {
+        int pause = Math.Min(tries, Pauses.Length - 1);
+        await Task.Delay(Pauses[pause], stop).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+    }
+
     private async Task ConnectAsync(string token, CancellationToken stop)
     {
         for (int tries = 0; !stop.IsCancellationRequested; tries += 1)
@@ -86,12 +96,6 @@ public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> ha
 
             await PauseAsync(tries, stop);
         }
-    }
-
-    private static async Task PauseAsync(int tries, CancellationToken stop)
-    {
-        int pause = Math.Min(tries, Pauses.Length - 1);
-        await Task.Delay(Pauses[pause], stop).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
     }
 
     private DiscordSocketClient Prepare()

@@ -71,13 +71,22 @@ public sealed partial class OwnCommand
 
     private static string CheckName(string name)
     {
-        return Allowed().IsMatch(name) ? name : throw new InvalidOperationException($"\"{name}\" cannot be a command. Use 1 to 32 small letters, digits and dashes.");
+        if (!Allowed().IsMatch(name))
+        {
+            throw new InvalidOperationException($"\"{name}\" cannot be a command. Use 1 to 32 small letters, digits and dashes.");
+        }
+
+        return name;
     }
 
     private static string CheckAbout(CommandAttribute attribute)
     {
-        bool fits = attribute.About.Length is > 0 and <= DiscordLimits.CommandAbout;
-        return fits ? attribute.About : throw new InvalidOperationException($"Say what /{attribute.Name} does in 1 to {DiscordLimits.CommandAbout} characters.");
+        if (attribute.About.Length is 0 or > DiscordLimits.CommandAbout)
+        {
+            throw new InvalidOperationException($"Say what /{attribute.Name} does in 1 to {DiscordLimits.CommandAbout} characters.");
+        }
+
+        return attribute.About;
     }
 
     private object?[] ReadValues(IReadOnlyDictionary<string, object> given, CancellationToken stop)

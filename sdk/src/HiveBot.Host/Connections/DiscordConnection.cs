@@ -4,7 +4,13 @@ using HiveBot.Host.Settings;
 
 namespace HiveBot.Host.Connections;
 
-public sealed class DiscordConnection(SettingsBook settings, SecretBox secrets, DiscordLine line, TokenCheck check, LiveLine live, TimeProvider time)
+public sealed class DiscordConnection(
+    SettingsBook settings,
+    SecretBox secrets,
+    DiscordLine line,
+    TokenCheck check,
+    LiveLine live,
+    TimeProvider time)
 {
     private static readonly TimeSpan AsksAgainAfter = TimeSpan.FromSeconds(30);
 

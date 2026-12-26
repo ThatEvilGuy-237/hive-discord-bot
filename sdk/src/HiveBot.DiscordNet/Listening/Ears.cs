@@ -7,7 +7,12 @@ using Microsoft.Extensions.Logging;
 
 namespace HiveBot.DiscordNet.Listening;
 
-public sealed class Ears(MessageReader reader, ChannelBook channels, Listener listener, DiscordRooms rooms, ILogger<Ears> log) : IOnDiscord
+public sealed class Ears(
+    MessageReader reader,
+    ChannelBook channels,
+    Listener listener,
+    DiscordRooms rooms,
+    ILogger<Ears> log) : IOnDiscord
 {
     public void Attach(DiscordSocketClient client)
     {

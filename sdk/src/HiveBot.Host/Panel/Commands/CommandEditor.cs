@@ -6,7 +6,13 @@ using HiveBot.Tools;
 
 namespace HiveBot.Host.Panel.Commands;
 
-public sealed class CommandEditor(CommandBook commands, CommandRuleBook rules, ToolKit tools, ToolSwitches switches, OwnSettingsBook settings, Picks picks)
+public sealed class CommandEditor(
+    CommandBook commands,
+    CommandRuleBook rules,
+    ToolKit tools,
+    ToolSwitches switches,
+    OwnSettingsBook settings,
+    Picks picks)
 {
     public async Task<OwnCommand> SaveCommandAsync(string name, CommandBody body, CancellationToken stop)
     {

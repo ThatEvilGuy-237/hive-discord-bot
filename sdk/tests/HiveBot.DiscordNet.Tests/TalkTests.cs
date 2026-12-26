@@ -2,7 +2,6 @@ using HiveBot.Channels;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.DiscordNet.Tests.Stage;
 using HiveBot.Hive;
-using HiveBot.Tests.Stage;
 using PretendDiscord.World;
 
 namespace HiveBot.DiscordNet.Tests;

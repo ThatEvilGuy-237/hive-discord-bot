@@ -5,7 +5,12 @@ using HiveBot.Host.Settings;
 
 namespace HiveBot.Host.Panel.Settings;
 
-public sealed class SettingsViews(SettingsBook settings, HiveConnection hive, DiscordConnection discord, DiscordLine line, ServerMap servers)
+public sealed class SettingsViews(
+    SettingsBook settings,
+    HiveConnection hive,
+    DiscordConnection discord,
+    DiscordLine line,
+    ServerMap servers)
 {
     public async Task<SettingsView> ReadAsync(CancellationToken stop)
     {

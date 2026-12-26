@@ -7,7 +7,13 @@ using HiveBot.Speaking;
 
 namespace HiveBot.Host.Practice;
 
-public sealed class PracticeStage(PracticeRoom room, PracticeCommands commands, DeskRoom desks, Listener listener, IHive hive, TimeProvider time)
+public sealed class PracticeStage(
+    PracticeRoom room,
+    PracticeCommands commands,
+    DeskRoom desks,
+    Listener listener,
+    IHive hive,
+    TimeProvider time)
 {
     public void Begin(string agent, SpeakWay way)
     {

@@ -5,7 +5,12 @@ using Microsoft.Extensions.Logging;
 
 namespace HiveBot.Host.Connections;
 
-public sealed class BotWorker(HiveConnection hive, DiscordConnection discord, DiscordLine line, DeskRoom desks, ILogger<BotWorker> log) : BackgroundService
+public sealed class BotWorker(
+    HiveConnection hive,
+    DiscordConnection discord,
+    DiscordLine line,
+    DeskRoom desks,
+    ILogger<BotWorker> log) : BackgroundService
 {
     public override async Task StopAsync(CancellationToken stop)
     {

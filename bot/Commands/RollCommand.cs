@@ -9,10 +9,31 @@ public sealed class RollCommand(Talk talk, RollSettings settings)
     public string Roll([Description("How many sides one die has")] int sides = 20, [Description("How many dice")] int dice = 1)
     {
         int highest = Math.Clamp(sides, 2, settings.MostSides);
-        int[] thrown = [.. Enumerable.Range(0, Math.Clamp(dice, 1, settings.MostDice)).Select((int _) => Random.Shared.Next(1, highest + 1))];
-        string sum = thrown.Length > 1 ? $" = **{thrown.Sum()}**" : string.Empty;
-        bool cheers = settings.Cheer.Length > 0 && thrown.All((int one) => one == highest);
-        string cheer = cheers ? $"\n{settings.Cheer.Replace("{name}", talk.Person.Name)}" : string.Empty;
-        return $"{talk.Person.Name} rolls {string.Join(" + ", thrown)}{sum}{cheer}";
+        int count = Math.Clamp(dice, 1, settings.MostDice);
+        IReadOnlyList<int> thrown = Throw(count, highest);
+        string text = $"{talk.Person.Name} rolls {string.Join(" + ", thrown)}";
+        if (count > 1)
+        {
+            text += $" = **{thrown.Sum()}**";
+        }
+
+        bool isTheHighest = thrown.All((int number) => number == highest);
+        if (isTheHighest && settings.Cheer.Length > 0)
+        {
+            text += $"\n{settings.Cheer.Fill("name", talk.Person.Name)}";
+        }
+
+        return text;
+    }
+
+    private static IReadOnlyList<int> Throw(int count, int highest)
+    {
+        List<int> thrown = [];
+        for (int die = 0; die < count; die += 1)
+        {
+            thrown.Add(Random.Shared.Next(1, highest + 1));
+        }
+
+        return thrown;
     }
 }

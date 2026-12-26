@@ -58,8 +58,9 @@ public sealed class ServerMap(DiscordLine line)
     private static ChannelCard Describe(SocketGuildChannel channel)
     {
         ChannelPermissions mine = channel.Guild.CurrentUser.GetPermissions(channel);
-        bool mayWrite = channel is SocketForumChannel ? mine.SendMessagesInThreads : mine.SendMessages;
-        return new ChannelCard(channel.Id.ToString(), channel.Name, GroupOf(channel)?.Name, mine.ViewChannel, mine.ViewChannel && mayWrite, PlaceMaker.IsOpen(channel));
+        bool mayRead = mine.ViewChannel;
+        bool mayWrite = mayRead && (channel is SocketForumChannel ? mine.SendMessagesInThreads : mine.SendMessages);
+        return new ChannelCard(channel.Id.ToString(), channel.Name, GroupOf(channel)?.Name, mayRead, mayWrite, PlaceMaker.IsOpen(channel));
     }
 
     private static bool IsForTexts(SocketGuildChannel channel)

@@ -9,7 +9,12 @@ using Microsoft.Extensions.Logging;
 
 namespace HiveBot.DiscordNet.Rooms;
 
-public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, IAgentPictures pictures, EngineShelf shelf, ILogger<OwnFaces> log) : IBook
+public sealed class OwnFaces(
+    WhereDiscordIs where,
+    KnownAgents agents,
+    IAgentPictures pictures,
+    EngineShelf shelf,
+    ILogger<OwnFaces> log) : IBook
 {
     private const string Name = "faces";
 

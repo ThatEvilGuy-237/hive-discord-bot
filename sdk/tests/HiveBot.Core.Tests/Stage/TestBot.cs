@@ -2,12 +2,10 @@ using HiveBot.Channels;
 using HiveBot.Diaries;
 using HiveBot.Hive;
 using HiveBot.Listening;
-using HiveBot.Questions;
 using HiveBot.Settings;
 using HiveBot.Speaking;
 using HiveBot.Talking;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 namespace HiveBot.Tests.Stage;
 

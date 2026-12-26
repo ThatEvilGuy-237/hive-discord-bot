@@ -1,4 +1,5 @@
 using HiveBot.Commands;
+using HiveBot.Talking;
 
 namespace HiveBot.Host.Practice;
 
@@ -19,10 +20,11 @@ public sealed class PracticeCommands(PracticeRoom room, CommandBook commands)
 
     private async Task RunAsync(TypedCommand command, Person person)
     {
+        Caller caller = PracticeCast.CallerOf(person);
         CommandAnswer answer;
         using (room.ShowTyping())
         {
-            answer = await commands.RunAsync(command.Name, ReadPeople(command), PracticeCast.CallerOf(person), PracticeRoom.Place, CancellationToken.None);
+            answer = await commands.RunAsync(command.Name, ReadPeople(command), caller, PracticeRoom.Place, CancellationToken.None);
         }
 
         room.Add(new PracticeLine($"/{command.Name}", answer.Text) with { IsAgent = true, IsOnlyForYou = answer.IsOnlyForYou });

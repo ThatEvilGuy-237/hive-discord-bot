@@ -27,14 +27,15 @@ public sealed class QuestionBook(EngineShelf shelf) : IBook
         return questions.RemoveAsync((OpenQuestion known) => known.Id == question.Id, stop);
     }
 
+    private static bool IsPractice(OpenQuestion question)
+    {
+        return question.Place.Kind == PlaceKind.Practice;
+    }
+
     private Task ForgetPracticeAsync(CancellationToken stop)
     {
         bool hasPractice = All.Any(IsPractice);
         return hasPractice ? questions.RemoveAsync(IsPractice, stop) : Task.CompletedTask;
     }
 
-    private static bool IsPractice(OpenQuestion question)
-    {
-        return question.Place.Kind == PlaceKind.Practice;
-    }
 }

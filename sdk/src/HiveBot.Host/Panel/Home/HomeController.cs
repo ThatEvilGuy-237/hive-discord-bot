@@ -8,7 +8,13 @@ namespace HiveBot.Host.Panel.Home;
 
 [ApiController]
 [Route("api")]
-public sealed class HomeController(DiscordViews discord, HiveConnection hive, DiaryPages diary, QuestionBook questions, ChannelViews channels, AgentCards agents) : ControllerBase
+public sealed class HomeController(
+    DiscordViews discord,
+    HiveConnection hive,
+    DiaryPages diary,
+    QuestionBook questions,
+    ChannelViews channels,
+    AgentCards agents) : ControllerBase
 {
     private const int EntriesOnHome = 12;
     private const int EntriesAtOnce = 50;

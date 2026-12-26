@@ -21,7 +21,8 @@ public sealed class HiveBotApp(WebApplication app, HostSettings settings) : IAsy
         using FolderHold? folder = FolderHold.Take(settings.Data);
         if (folder is null)
         {
-            GiveUp($"Your bot runs already, on the folder {settings.Data}. Stop it there first. A second bot needs its own folder and address: ./start.sh --Data data-2 --Http {AnotherAddress}");
+            GiveUp($"Your bot runs already, on the folder {settings.Data}. Stop it there first. "
+                + $"A second bot needs its own folder and address: ./start.sh --Data data-2 --Http {AnotherAddress}");
             return;
         }
 

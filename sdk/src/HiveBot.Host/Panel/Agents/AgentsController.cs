@@ -10,9 +10,13 @@ namespace HiveBot.Host.Panel.Agents;
 
 [ApiController]
 [Route("api/agents")]
-public sealed class AgentsController(IHive hive, AgentCards cards, HiveConnection connection, PictureBook own, IAgentPictures pictures) : ControllerBase
+public sealed class AgentsController(
+    IHive hive,
+    AgentCards cards,
+    HiveConnection connection,
+    PictureBook own,
+    IAgentPictures pictures) : ControllerBase
 {
-    private const int BiggestPicture = 2_000_000;
     private const byte JpegBegins = 0xFF;
 
     [HttpGet]
@@ -38,7 +42,7 @@ public sealed class AgentsController(IHive hive, AgentCards cards, HiveConnectio
     }
 
     [HttpPut("{name}/picture")]
-    [RequestSizeLimit(BiggestPicture)]
+    [RequestSizeLimit(PictureBook.BiggestPicture)]
     public async Task<IActionResult> ChangePicture(string name, CancellationToken stop)
     {
         byte[] picture = await Request.ReadBytesAsync(stop);

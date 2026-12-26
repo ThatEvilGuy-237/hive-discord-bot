@@ -5,7 +5,13 @@ using HiveBot.Listening;
 
 namespace HiveBot.Commands.Standard;
 
-public sealed class ForgetMeCommand(Talk talk, ChannelBook channels, IHive hive, KnownAgents agents, LeftOutBook leftOut, BotWords words)
+public sealed class ForgetMeCommand(
+    Talk talk,
+    ChannelBook channels,
+    IHive hive,
+    KnownAgents agents,
+    LeftOutBook leftOut,
+    BotWords words)
 {
     [Command("forget-me", "Forget everything about me, and stop listening to me", OnlyForYou = true)]
     public async Task<string> ForgetMe(CancellationToken stop)

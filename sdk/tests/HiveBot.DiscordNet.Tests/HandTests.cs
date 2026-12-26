@@ -1,7 +1,6 @@
 using HiveBot.Channels;
 using HiveBot.Commands;
 using HiveBot.DiscordNet.Tests.Stage;
-using HiveBot.Questions;
 using PretendDiscord.Payloads;
 using PretendDiscord.World;
 

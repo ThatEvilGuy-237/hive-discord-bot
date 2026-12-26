@@ -35,7 +35,9 @@ public sealed class PracticeController(PracticeRoom room, PracticeStage stage, P
     [HttpPost("lines")]
     public PracticeView Say(PracticeWords words)
     {
-        stage.Say(words.Person ?? string.Empty, words.Text ?? string.Empty, words.IsForTheAgent);
+        string person = words.Person ?? string.Empty;
+        string text = words.Text ?? string.Empty;
+        stage.Say(person, text, words.IsForTheAgent);
         return room.Show();
     }
 
