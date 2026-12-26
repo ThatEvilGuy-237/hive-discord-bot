@@ -12,9 +12,6 @@ namespace HiveBot.DiscordNet.Rooms;
 
 public sealed class DiscordRoom(IMessageChannel channel, OwnFaces faces, KnownAgents agents, BotWords words) : IRoom
 {
-    private const int LongestMessage = 2000;
-    private const int LongestButton = 80;
-
     public IDisposable ShowTyping()
     {
         return channel.EnterTypingState();
@@ -59,11 +56,6 @@ public sealed class DiscordRoom(IMessageChannel channel, OwnFaces faces, KnownAg
         return new ButtonName(kind, question.Id, number).ToString();
     }
 
-    private static string Shorten(string text)
-    {
-        return text.Length <= LongestButton ? text : text[..(LongestButton - 1)] + "…";
-    }
-
     private async Task TryAsync(Func<Task> speak)
     {
         try
@@ -82,7 +74,7 @@ public sealed class DiscordRoom(IMessageChannel channel, OwnFaces faces, KnownAg
 
     private async Task SpeakAsync(Speech speech, CancellationToken stop)
     {
-        IReadOnlyList<string> parts = LongText.Split(speech.Text, LongestMessage);
+        IReadOnlyList<string> parts = LongText.Split(speech.Text, DiscordLimits.Message);
         DiscordWebhookClient? face = await faces.InAsync(channel, speech.Agent, stop);
         if (face is not null && await SpeaksAsync(face, parts, speech.Agent))
         {
@@ -118,7 +110,7 @@ public sealed class DiscordRoom(IMessageChannel channel, OwnFaces faces, KnownAg
     private string TextOf(OpenQuestion question)
     {
         string text = faces.AreOn ? $"**{agents.NameOf(question.Agent)}**\n{question.Text}" : question.Text;
-        return LongText.Split(text, LongestMessage / 2)[0];
+        return LongText.Split(text, DiscordLimits.Message / 2)[0];
     }
 
     private MessageComponent ButtonsOf(OpenQuestion question)
@@ -133,7 +125,7 @@ public sealed class DiscordRoom(IMessageChannel channel, OwnFaces faces, KnownAg
 
         for (int number = 0; number < question.Choices.Count; number += 1)
         {
-            buttons.WithButton(Shorten(question.Choices[number]), NameOf(ButtonKind.Pick, question, number), ButtonStyle.Primary);
+            buttons.WithButton(question.Choices[number].Shorten(DiscordLimits.Button), NameOf(ButtonKind.Pick, question, number), ButtonStyle.Primary);
         }
 
         string own = question.Choices.Count == 0 ? words.Answer : words.SomethingElse;

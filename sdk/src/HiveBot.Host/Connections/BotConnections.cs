@@ -36,7 +36,7 @@ public sealed class BotConnections(
         {
             await discord.UseAsync(token);
             Bot = await TryAskingAsync(token, stop);
-            live.Tell(LiveLine.Home);
+            live.Tell(LiveNews.Home);
         }
     }
 
@@ -60,7 +60,7 @@ public sealed class BotConnections(
         await book.ChangeAsync((BotSettings before) => before with { HiveAddress = null, HiveKey = null }, stop);
         hive.HangUp();
         Hive = new HiveState(false, null, null);
-        live.Tell(LiveLine.Home);
+        live.Tell(LiveNews.Home);
     }
 
     public async Task<IReadOnlyList<AgentView>> ReadAgentsAsync(CancellationToken stop)
@@ -86,7 +86,7 @@ public sealed class BotConnections(
             Hive = now;
             if (isNews)
             {
-                live.Tell(LiveLine.Home);
+                live.Tell(LiveNews.Home);
             }
 
             return agents.All;
@@ -163,7 +163,7 @@ public sealed class BotConnections(
         Hive = now;
         if (isNews)
         {
-            live.Tell(LiveLine.Home);
+            live.Tell(LiveNews.Home);
         }
     }
 }

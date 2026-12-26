@@ -1,3 +1,4 @@
+using System.Net.Mime;
 using Hive.Contracts.Agents;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Hive;
@@ -26,7 +27,7 @@ public sealed class AgentsController(IHive hive, AgentCards cards, BotConnection
         NewAgentRequest wish = new NewAgentRequest();
         wish.DisplayName = body.DisplayName;
         wish.Instructions = body.Instructions;
-        wish.Remembers = body.Remembers;
+        wish.Remembers = body.Remembers?.ToWord();
         wish.KnowsPeople = body.KnowsPeople;
         wish.Careful = body.Careful;
         wish.Face = body.Face;
@@ -39,7 +40,7 @@ public sealed class AgentsController(IHive hive, AgentCards cards, BotConnection
     public async Task<IActionResult> Picture(string name, CancellationToken stop)
     {
         byte[]? picture = await pictures.ReadAsync(name, stop);
-        return picture is null ? NotFound() : File(picture, picture[0] == JpegBegins ? "image/jpeg" : "image/png");
+        return picture is null ? NotFound() : File(picture, picture[0] == JpegBegins ? MediaTypeNames.Image.Jpeg : MediaTypeNames.Image.Png);
     }
 
     [HttpPut("{name}/picture")]

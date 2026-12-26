@@ -12,7 +12,6 @@ namespace HiveBot.DiscordNet.Hands;
 public sealed class Buttons(QuestionDesk questions, QuestionBook book, BotWords words, ILogger<Buttons> log) : IOnDiscord
 {
     private const string Words = "words";
-    private const int LongestTitle = 45;
     private const int LongestAnswer = 1000;
 
     public void Attach(DiscordSocketClient client)
@@ -102,7 +101,7 @@ public sealed class Buttons(QuestionDesk questions, QuestionBook book, BotWords 
     private Modal FormFor(Guid id)
     {
         OpenQuestion? question = book.Find(id);
-        string title = question is null || question.Text.Length > LongestTitle ? words.Answer : question.Text;
+        string title = question is null || question.Text.Length > DiscordLimits.FormTitle ? words.Answer : question.Text;
         ModalBuilder form = new ModalBuilder(title, new ButtonName(ButtonKind.Say, id).ToString());
         form.AddTextInput(words.Answer, Words, TextInputStyle.Paragraph, minLength: 1, maxLength: LongestAnswer, required: true);
         return form.Build();

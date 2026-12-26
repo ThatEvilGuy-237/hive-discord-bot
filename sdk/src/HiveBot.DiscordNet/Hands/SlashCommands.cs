@@ -15,7 +15,6 @@ namespace HiveBot.DiscordNet.Hands;
 public sealed class SlashCommands : IOnDiscord
 {
     private const string Sent = "commands-sent";
-    private const int LongestAnswer = 2000;
 
     private static readonly TimeSpan AtOnce = TimeSpan.FromSeconds(1.5);
 
@@ -168,7 +167,7 @@ public sealed class SlashCommands : IOnDiscord
     private static async Task SayAsync(SocketSlashCommand call, CommandAnswer answer, bool isLate)
     {
         bool isFirst = !isLate;
-        foreach (string part in LongText.Split(answer.Text, LongestAnswer))
+        foreach (string part in LongText.Split(answer.Text, DiscordLimits.Message))
         {
             if (isFirst)
             {

@@ -9,8 +9,6 @@ internal static class PanelSite
 {
     private const string FirstPage = "index.html";
     private const string NamedByContent = "/assets";
-    private const string KeepForever = "public, max-age=31536000, immutable";
-    private const string AskEveryTime = "no-cache";
     private const string NotBuilt = "The panel is not built yet. Run \"npm ci\" and \"npm run build\" in the folder panel, and start the bot again.";
     private const string OnlyOwnParts =
         "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://cdn.discordapp.com; font-src 'self'; connect-src 'self'; "
@@ -57,7 +55,7 @@ internal static class PanelSite
 
     private static void SetKeeping(StaticFileResponseContext context)
     {
-        context.Context.Response.Headers.CacheControl = context.Context.Request.Path.StartsWithSegments(NamedByContent) ? KeepForever : AskEveryTime;
+        context.Context.Response.Headers.CacheControl = context.Context.Request.Path.StartsWithSegments(NamedByContent) ? Caching.Forever : Caching.AskEveryTime;
     }
 
     private static async Task SendFirstPageAsync(HttpContext http, PhysicalFileProvider files)
@@ -70,7 +68,7 @@ internal static class PanelSite
         }
 
         http.Response.ContentType = "text/html; charset=utf-8";
-        http.Response.Headers.CacheControl = AskEveryTime;
+        http.Response.Headers.CacheControl = Caching.AskEveryTime;
         await http.Response.SendFileAsync(files.GetFileInfo(FirstPage), http.RequestAborted);
     }
 }

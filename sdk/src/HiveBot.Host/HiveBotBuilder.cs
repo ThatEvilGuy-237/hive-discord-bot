@@ -134,7 +134,7 @@ public sealed class HiveBotBuilder
     internal static void SetJson(JsonSerializerOptions options)
     {
         options.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
-        options.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.KebabCaseLower));
+        options.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.KebabCaseLower, false));
     }
 
     private static void SetKnocking(RateLimiterOptions options)

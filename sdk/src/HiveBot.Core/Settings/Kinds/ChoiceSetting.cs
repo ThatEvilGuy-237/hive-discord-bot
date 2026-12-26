@@ -22,7 +22,7 @@ public sealed class ChoiceSetting(PropertyInfo property, SettingAttribute mark, 
     private static SettingChoice Describe(FieldInfo one)
     {
         string value = JsonNamingPolicy.KebabCaseLower.ConvertName(one.Name);
-        string words = value.Replace('-', ' ');
-        return new SettingChoice(value, one.GetCustomAttribute<DescriptionAttribute>()?.Description ?? char.ToUpperInvariant(words[0]) + words[1..]);
+        string? title = one.GetCustomAttribute<DescriptionAttribute>()?.Description;
+        return new SettingChoice(value, title ?? value.ToSentence());
     }
 }

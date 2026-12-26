@@ -17,7 +17,7 @@ public sealed partial class LookBook(BotShelf shelf, PictureBook icons)
 
     public string? IconsFrom { get; private set; }
 
-    public string Styles => Now is null ? string.Empty : $":root:root{{color-scheme:{Now.Design.Mode};{string.Concat(Now.Tokens.Select((KeyValuePair<string, string> one) => $"{one.Key}:{one.Value};"))}}}";
+    public string Styles => Now is null ? string.Empty : $":root:root{{color-scheme:{Now.Design.Mode.ToWord()};{string.Concat(Now.Tokens.Select((KeyValuePair<string, string> one) => $"{one.Key}:{one.Value};"))}}}";
 
     public async Task OpenAsync(CancellationToken stop)
     {
@@ -77,7 +77,7 @@ public sealed partial class LookBook(BotShelf shelf, PictureBook icons)
     private static bool IsRight(SavedLook look)
     {
         Design design = look.Design;
-        bool isDesign = design.Mode is "dark" or "light" && Colour().IsMatch(design.Accent) && Colour().IsMatch(design.Surface) && Words().IsMatch(design.Font);
+        bool isDesign = Colour().IsMatch(design.Accent) && Colour().IsMatch(design.Surface) && Words().IsMatch(design.Font);
         return isDesign && look.Tokens.Count is > 0 and <= MostTokens
             && look.Tokens.All((KeyValuePair<string, string> one) => TokenName().IsMatch(one.Key) && Words().IsMatch(one.Value) && !one.Value.Contains("url(", StringComparison.OrdinalIgnoreCase));
     }

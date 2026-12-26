@@ -5,8 +5,6 @@ namespace HiveBot.Commands;
 
 public sealed partial class OwnCommand
 {
-    private const int LongestAbout = 100;
-
     private readonly MethodInfo method;
 
     private OwnCommand(CommandSet set, MethodInfo method, CommandAttribute mark)
@@ -17,9 +15,9 @@ public sealed partial class OwnCommand
         Name = Allowed().IsMatch(mark.Name)
             ? mark.Name
             : throw new InvalidOperationException($"\"{mark.Name}\" cannot be a command. Use 1 to 32 small letters, digits and dashes.");
-        About = mark.About.Length is > 0 and <= LongestAbout
+        About = mark.About.Length is > 0 and <= DiscordLimits.CommandAbout
             ? mark.About
-            : throw new InvalidOperationException($"Say what /{Name} does in 1 to {LongestAbout} characters.");
+            : throw new InvalidOperationException($"Say what /{Name} does in 1 to {DiscordLimits.CommandAbout} characters.");
         IsOnlyForYou = mark.OnlyForYou;
         Who = mark.Who;
         Options = [.. method.GetParameters().Where((ParameterInfo one) => one.ParameterType != typeof(CancellationToken)).Select((ParameterInfo one) => new OwnOption(one))];

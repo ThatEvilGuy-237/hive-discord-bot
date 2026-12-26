@@ -13,7 +13,6 @@ namespace HiveBot.DiscordNet.Rooms;
 public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, IAgentPictures pictures, [FromKeyedServices(CoreServices.Engine)] BotShelf shelf, ILogger<OwnFaces> log)
 {
     private const string Name = "faces";
-    private const int LongestName = 80;
 
     private readonly ConcurrentDictionary<FaceSpot, Face> faces = new ConcurrentDictionary<FaceSpot, Face>();
     private IReadOnlySet<ulong> ours = new HashSet<ulong>();
@@ -37,7 +36,7 @@ public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, IAgentPic
             return null;
         }
 
-        string name = NameOf(agent);
+        string name = agents.NameOf(agent).Shorten(DiscordLimits.WebhookName);
         string? mark = pictures.MarkOf(agent);
         FaceSpot spot = new FaceSpot(home.Id, agent);
         if (!faces.TryGetValue(spot, out Face? face) || face.Name != name || face.Mark != mark)
@@ -60,12 +59,6 @@ public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, IAgentPic
     private static IIntegrationChannel? HomeOf(IMessageChannel channel)
     {
         return channel is SocketThreadChannel thread ? thread.ParentChannel as IIntegrationChannel : channel as IIntegrationChannel;
-    }
-
-    private string NameOf(string agent)
-    {
-        string name = agents.NameOf(agent);
-        return name.Length <= LongestName ? name : name[..LongestName];
     }
 
     private async Task<DiscordWebhookClient?> MakeAsync(IIntegrationChannel home, string agent, string name, CancellationToken stop)

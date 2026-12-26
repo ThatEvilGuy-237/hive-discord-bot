@@ -13,7 +13,7 @@ public sealed class LookTests
     private const string Mark = """<svg><path fill="var(--color-accent, #ffb53e)" stroke="var(--color-on-accent, #2b1703)"/></svg>""";
     private const string Manifest = """{ "theme_color": "var(--color-bg, #1a1428)" }""";
 
-    private static readonly Design Morning = new Design("light", "#2f5fe0", "#ffffff", "Space Grotesk", 12, 1);
+    private static readonly Design Morning = new Design(DesignMode.Light, "#2f5fe0", "#ffffff", "Space Grotesk", 12, 1);
     private static readonly byte[] Drawn = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1];
 
     [Fact]
@@ -52,7 +52,6 @@ public sealed class LookTests
         tokens[name] = value;
         Assert.Contains("cannot wear this", await stage.RefusedAsync(HttpMethod.Put, Look, new SavedLook(Morning, "0.1.0", tokens)));
         Assert.Contains("cannot wear this", await stage.RefusedAsync(HttpMethod.Put, Look, new SavedLook(Morning with { Accent = value + name }, "0.1.0", Tokens())));
-        Assert.Contains("cannot wear this", await stage.RefusedAsync(HttpMethod.Put, Look, new SavedLook(Morning with { Mode = "sepia" }, "0.1.0", Tokens())));
         Assert.Empty((await SeenByAVisitorAsync(stage))[0]);
     }
 

@@ -16,7 +16,7 @@ public static class PersonMaker
     {
         string?[] names = [(user as IGuildUser)?.DisplayName, user.GlobalName, user.Username];
         string name = names.FirstOrDefault((string? one) => one is not null && one.Any(char.IsLetterOrDigit)) ?? user.Username;
-        return name.Length <= LongestName ? name : name[..LongestName];
+        return name.Shorten(LongestName);
     }
 
     public static Caller CallerOf(IUser user)

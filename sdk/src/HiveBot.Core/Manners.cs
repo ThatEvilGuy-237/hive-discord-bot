@@ -4,38 +4,35 @@ namespace HiveBot;
 
 public sealed class Manners
 {
-    private const string Joining = "When it has something to add";
-    private const string Asking = "When it asks first";
-
-    [Setting("Joins in after a pause of", Group = Joining)]
+    [Setting("Joins in after a pause of", Group = SettingGroups.JoiningIn)]
     [Range(typeof(TimeSpan), "00:00:03", "00:10:00")]
     public TimeSpan Pause { get; set; } = TimeSpan.FromSeconds(20);
 
-    [Setting("When nobody pauses, looks after", Group = Joining)]
+    [Setting("When nobody pauses, looks after", Group = SettingGroups.JoiningIn)]
     [Range(typeof(TimeSpan), "00:00:10", "01:00:00")]
     public TimeSpan LongestPause { get; set; } = TimeSpan.FromSeconds(60);
 
-    [Setting("Or after this many messages", Group = Joining)]
+    [Setting("Or after this many messages", Group = SettingGroups.JoiningIn)]
     [Range(2, 100)]
     public int LinesWithoutPause { get; set; } = 8;
 
-    [Setting("Then keeps quiet for", Group = Joining)]
+    [Setting("Then keeps quiet for", Group = SettingGroups.JoiningIn)]
     [Range(typeof(TimeSpan), "00:00:00", "1.00:00:00")]
     public TimeSpan QuietAfterJoining { get; set; } = TimeSpan.FromMinutes(10);
 
-    [Setting("Had nothing to add? Looks again after", Group = Joining)]
+    [Setting("Had nothing to add? Looks again after", Group = SettingGroups.JoiningIn)]
     [Range(typeof(TimeSpan), "00:00:00", "1.00:00:00")]
     public TimeSpan QuietAfterNothing { get; set; } = TimeSpan.FromMinutes(3);
 
-    [Setting("Stays in a talk with somebody for", "In that time nobody has to type @ again.", Group = Joining)]
+    [Setting("Stays in a talk with somebody for", "In that time nobody has to type @ again.", Group = SettingGroups.JoiningIn)]
     [Range(typeof(TimeSpan), "00:00:00", "01:00:00")]
     public TimeSpan StillInTalk { get; set; } = TimeSpan.FromMinutes(3);
 
-    [Setting("In such a talk, answers after a pause of", Group = Joining)]
+    [Setting("In such a talk, answers after a pause of", Group = SettingGroups.JoiningIn)]
     [Range(typeof(TimeSpan), "00:00:01", "00:05:00")]
     public TimeSpan ShortPause { get; set; } = TimeSpan.FromSeconds(6);
 
-    [Setting("Waits for a yes or no for", "After that it leaves it.", Group = Asking)]
+    [Setting("Waits for a yes or no for", "After that it leaves it.", Group = SettingGroups.AskingFirst)]
     [Range(typeof(TimeSpan), "00:00:30", "1.00:00:00")]
     public TimeSpan WaitForAnAnswer { get; set; } = TimeSpan.FromMinutes(10);
 

@@ -7,12 +7,10 @@ namespace HiveBot.Settings.Kinds;
 
 public sealed partial class TextSetting : OwnSetting
 {
-    private const int LongestOfDiscord = 2000;
-
     public TextSetting(PropertyInfo property, SettingAttribute mark, string? usual) : base(property, mark)
     {
         Lines = mark.Lines;
-        Longest = property.GetCustomAttribute<MaxLengthAttribute>()?.Length ?? LongestOfDiscord;
+        Longest = property.GetCustomAttribute<MaxLengthAttribute>()?.Length ?? DiscordLimits.Message;
         MayBeEmpty = property.GetCustomAttribute<RequiredAttribute>() is null;
         Marks = [.. Mark().Matches(usual ?? string.Empty).Select((Match one) => one.Value).Distinct()];
     }

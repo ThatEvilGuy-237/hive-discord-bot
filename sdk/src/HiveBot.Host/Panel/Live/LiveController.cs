@@ -10,6 +10,8 @@ namespace HiveBot.Host.Panel.Live;
 [Route("api/live")]
 public sealed class LiveController(LiveLine live) : ControllerBase
 {
+    private const string EventName = "news";
+
     [HttpGet]
     public IResult Listen(CancellationToken stop)
     {
@@ -18,9 +20,9 @@ public sealed class LiveController(LiveLine live) : ControllerBase
 
     private async IAsyncEnumerable<SseItem<string>> ReadAsync([EnumeratorCancellation] CancellationToken stop)
     {
-        await foreach (string what in live.ListenAsync(stop))
+        await foreach (LiveNews news in live.ListenAsync(stop))
         {
-            yield return new SseItem<string>(what, "news");
+            yield return new SseItem<string>(news.ToWord(), EventName);
         }
     }
 }

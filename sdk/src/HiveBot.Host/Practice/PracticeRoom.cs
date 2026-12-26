@@ -37,7 +37,7 @@ public sealed class PracticeRoom(LiveLine live) : IRoom
             lines.Clear();
         }
 
-        live.Tell(LiveLine.Practice);
+        live.Tell(LiveNews.Practice);
     }
 
     public void Add(string name, string text, bool isAgent, bool isOnlyForYou = false, PracticeQuestion? question = null)
@@ -48,7 +48,7 @@ public sealed class PracticeRoom(LiveLine live) : IRoom
             lines.RemoveRange(0, Math.Max(0, lines.Count - LinesAtMost));
         }
 
-        live.Tell(LiveLine.Practice);
+        live.Tell(LiveNews.Practice);
     }
 
     public IDisposable ShowTyping()
@@ -79,14 +79,14 @@ public sealed class PracticeRoom(LiveLine live) : IRoom
             }
         }
 
-        live.Tell(LiveLine.Practice);
+        live.Tell(LiveNews.Practice);
         return Task.CompletedTask;
     }
 
     private void Type(int change)
     {
         Interlocked.Add(ref typing, change);
-        live.Tell(LiveLine.Practice);
+        live.Tell(LiveNews.Practice);
     }
 
     private sealed class Typing : IDisposable

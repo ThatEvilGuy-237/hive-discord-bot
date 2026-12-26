@@ -27,7 +27,7 @@ public sealed class MessageReader(OwnFaces faces)
         if (said.ReferencedMessage is IUserMessage quoted && !answersTheBot)
         {
             string words = MentionWords.Read(quoted.Content, me, server, []).ReplaceLineEndings(" ");
-            parts.Add($"(to {PersonMaker.NameOf(quoted.Author)}: \"{Shorten(words, LongestQuote)}\")");
+            parts.Add($"(to {PersonMaker.NameOf(quoted.Author)}: \"{words.Shorten(LongestQuote)}\")");
         }
 
         parts.Add(MentionWords.Read(said.Content, me, server, said.MentionedUsers));
@@ -39,7 +39,7 @@ public sealed class MessageReader(OwnFaces faces)
             text = isForTheAgent ? OnlyNamed : string.Empty;
         }
 
-        return text.Length == 0 ? null : new HeardMessage(said.Id.ToString(), place, PersonMaker.Of(said.Author), Shorten(text, LongestText), isForTheAgent, said.Timestamp);
+        return text.Length == 0 ? null : new HeardMessage(said.Id.ToString(), place, PersonMaker.Of(said.Author), text.Shorten(LongestText), isForTheAgent, said.Timestamp);
     }
 
     private static string WordsOf(Attachment file)
@@ -52,11 +52,6 @@ public sealed class MessageReader(OwnFaces faces)
             _ => "file",
         };
         return $"({kind}: {file.Filename})";
-    }
-
-    private static string Shorten(string text, int longest)
-    {
-        return text.Length <= longest ? text : text[..longest] + "…";
     }
 
     private bool IsOurs(IUserMessage message, ulong me)

@@ -52,12 +52,12 @@ public sealed class BotWorker(
             await questions.RemoveAsync(old, stop);
         }
 
-        diary.Changed += () => live.Tell(LiveLine.Home);
-        channels.Changed += () => live.Tell(LiveLine.Home);
-        rules.Changed += () => live.Tell(LiveLine.Home);
-        switches.Changed += () => live.Tell(LiveLine.Home);
-        own.Changed += () => live.Tell(LiveLine.Home);
-        look.Changed += () => live.Tell(LiveLine.Look);
+        diary.Changed += () => live.Tell(LiveNews.Home);
+        channels.Changed += () => live.Tell(LiveNews.Home);
+        rules.Changed += () => live.Tell(LiveNews.Home);
+        switches.Changed += () => live.Tell(LiveNews.Home);
+        own.Changed += () => live.Tell(LiveNews.Home);
+        look.Changed += () => live.Tell(LiveNews.Look);
         discord.Changed += SeeDiscord;
     }
 
@@ -111,7 +111,7 @@ public sealed class BotWorker(
 
     private void SeeDiscord()
     {
-        live.Tell(LiveLine.Home);
+        live.Tell(LiveNews.Home);
         if (discord.State.Status == DiscordStatus.On && Interlocked.Exchange(ref pickedUp, 1) == 0)
         {
             desks.PickUp();

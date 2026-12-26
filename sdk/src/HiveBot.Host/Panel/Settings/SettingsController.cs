@@ -14,7 +14,6 @@ public sealed class SettingsController(
     SettingsBook book, BotConnections connections, DiscordLine discord, ServerMap servers, BotProfile profile, OwnFaces faces, QuestionDesk questions) : ControllerBase
 {
     private const int BiggestPicture = 8_000_000;
-    private const int LongestName = 32;
 
     [HttpGet]
     public async Task<SettingsView> Show(CancellationToken stop)
@@ -88,9 +87,9 @@ public sealed class SettingsController(
     public async Task<SettingsView> ChangeName(NameBody body, CancellationToken stop)
     {
         string name = (body.Name ?? string.Empty).Trim();
-        if (name.Length is < 2 or > LongestName)
+        if (name.Length is < 2 or > DiscordLimits.BotName)
         {
-            throw new PanelRefusedException($"A name on Discord has 2 to {LongestName} characters.");
+            throw new PanelRefusedException($"A name on Discord has 2 to {DiscordLimits.BotName} characters.");
         }
 
         await profile.ChangeNameAsync(name);

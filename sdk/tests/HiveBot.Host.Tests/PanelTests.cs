@@ -4,6 +4,7 @@ using HiveBot.Channels;
 using HiveBot.Diaries;
 using HiveBot.DiscordNet.Lines;
 using HiveBot.DiscordNet.Servers;
+using HiveBot.Hive;
 using HiveBot.Host.Connections;
 using HiveBot.Host.Panel.Agents;
 using HiveBot.Host.Panel.Channels;
@@ -101,7 +102,7 @@ public sealed class PanelTests
     {
         await using PanelStage stage = await PanelStage.StartAsync();
         await stage.ConnectToTheHiveAsync();
-        AgentCard made = await stage.AskAsync<AgentCard>(HttpMethod.Post, "api/agents", new NewAgentBody("Quiz master", "You run a quiz.", "personal", true, false, "owl"));
+        AgentCard made = await stage.AskAsync<AgentCard>(HttpMethod.Post, "api/agents", new NewAgentBody("Quiz master", "You run a quiz.", WayToRemember.Personal, true, false, "owl"));
         Assert.Equal("quiz-master", made.Name);
         string wish = Assert.Single(stage.Hive.Asked, (string one) => one.StartsWith("POST /api/v1/agents {", StringComparison.Ordinal));
         Assert.Contains("\"remembers\":\"personal\"", wish);
@@ -141,7 +142,7 @@ public sealed class PanelTests
         await stage.ConnectToTheHiveAsync();
         using StreamReader news = new StreamReader(await stage.Client.GetStreamAsync("api/live"));
         Assert.Equal("event: news", await news.ReadLineAsync());
-        Assert.Equal("data: still", await news.ReadLineAsync());
+        Assert.Equal("data: still-here", await news.ReadLineAsync());
         await stage.DoAsync(HttpMethod.Put, $"api/channels/{ChannelSettings.PrivateTalks}", new ChannelBody("raven", SpeakWay.WhenAsked, false, true));
         await news.ReadLineAsync();
         Assert.Equal("event: news", await news.ReadLineAsync());

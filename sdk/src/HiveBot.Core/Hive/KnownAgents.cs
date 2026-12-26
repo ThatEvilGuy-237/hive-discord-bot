@@ -19,9 +19,15 @@ public sealed class KnownAgents
         return Find(agent)?.DisplayName ?? agent;
     }
 
-    public bool KnowsPeople(string agent)
+    public bool KnowsPeople(string name)
     {
-        return Find(agent) is { KnowsPeople: true } or { Remembers: "personal" or "story" };
+        AgentView? agent = Find(name);
+        if (agent is null)
+        {
+            return false;
+        }
+
+        return agent.KnowsPeople || agent.Remembers == WayToRemember.Personal.ToWord() || agent.Remembers == WayToRemember.Story.ToWord();
     }
 
     public string? PageOf(string agent, Guid run)

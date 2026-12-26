@@ -28,8 +28,7 @@ public sealed class Diary(BotShelf shelf, TimeProvider time, ILogger<Diary> log)
             log.LogWarning("{Text} {Place}", entry.Text, entry.PlaceName);
         }
 
-        string text = entry.Text.Length <= LongestText ? entry.Text : entry.Text[..LongestText] + "…";
-        DiaryEntry written = entry with { At = time.GetUtcNow(), Text = text };
+        DiaryEntry written = entry with { At = time.GetUtcNow(), Text = entry.Text.Shorten(LongestText) };
         all = await shelf.ChangeAsync<List<DiaryEntry>>(Name, (List<DiaryEntry>? known) => Add(known ?? [], written));
         Changed?.Invoke();
     }
