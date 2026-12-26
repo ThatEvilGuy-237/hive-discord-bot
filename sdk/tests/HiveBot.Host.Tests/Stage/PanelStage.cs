@@ -20,6 +20,7 @@ public sealed class PanelStage : IAsyncDisposable
     private static readonly JsonSerializerOptions Json = CreateJson();
 
     private readonly PretendServer discord;
+    private readonly TestFolder folder = new TestFolder();
     private HiveBotApp app = null!;
 
     private PanelStage(PretendServer discord, PretendHiveServer hive)
@@ -32,7 +33,7 @@ public sealed class PanelStage : IAsyncDisposable
 
     public PretendHiveServer Hive { get; }
 
-    public string Folder { get; } = Directory.CreateTempSubdirectory("hive-bot-panel-").FullName;
+    public string Folder => folder.FullName;
 
     public HttpClient Client { get; private set; } = null!;
 
@@ -147,7 +148,7 @@ public sealed class PanelStage : IAsyncDisposable
         await app.DisposeAsync();
         await discord.DisposeAsync();
         await Hive.DisposeAsync();
-        Directory.Delete(Folder, true);
+        await folder.DisposeAsync();
     }
 
     private static JsonSerializerOptions CreateJson()

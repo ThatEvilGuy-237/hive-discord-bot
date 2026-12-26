@@ -14,7 +14,7 @@ namespace HiveBot.DiscordNet.Tests.Stage;
 
 public sealed class DiscordStage : IAsyncDisposable
 {
-    private readonly string folder = Directory.CreateTempSubdirectory("hive-bot-discord-").FullName;
+    private readonly TestFolder folder = new TestFolder();
     private readonly PretendServer server;
 
     private DiscordStage(PretendServer server, bool begins)
@@ -22,8 +22,8 @@ public sealed class DiscordStage : IAsyncDisposable
         this.server = server;
         ServiceCollection services = new ServiceCollection();
         services.AddLogging((ILoggingBuilder log) => log.SetMinimumLevel(LogLevel.Debug).AddProvider(Log));
-        services.AddBotCore(folder);
-        services.AddDiscord(folder, new WhereDiscordIs(server.Api, server.Live));
+        services.AddBotCore(folder.FullName);
+        services.AddDiscord(folder.FullName, new WhereDiscordIs(server.Api, server.Live));
         services.AddCommands<TestCommands>();
         services.AddSingleton<TimeProvider>(Time);
         services.AddSingleton<IHive>(new PatientHive(Hive, Time));
@@ -113,7 +113,7 @@ public sealed class DiscordStage : IAsyncDisposable
         await Get<DeskRoom>().CloseAsync();
         await Services.DisposeAsync();
         await server.DisposeAsync();
-        Directory.Delete(folder, true);
+        await folder.DisposeAsync();
     }
 
     private IReadOnlyList<Post> FromTheBot()

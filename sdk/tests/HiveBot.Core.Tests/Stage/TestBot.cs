@@ -16,17 +16,16 @@ public sealed class TestBot : IAsyncDisposable
     public static readonly Person Jeff = new Person("2", "Jeff");
     public static readonly Place Attic = new Place("77", "attic", PlaceKind.Channel);
 
-    private readonly string folder;
-    private readonly bool ownsFolder;
+    private readonly TestFolder? ownFolder;
     private int messages;
 
     private TestBot(string? folder, Action<IServiceCollection>? more)
     {
-        ownsFolder = folder is null;
-        this.folder = folder ?? Directory.CreateTempSubdirectory("hive-bot-test-").FullName;
+        ownFolder = folder is null ? new TestFolder() : null;
+        Folder = folder ?? ownFolder!.FullName;
         ServiceCollection services = new ServiceCollection();
         services.AddLogging();
-        services.AddBotCore(this.folder);
+        services.AddBotCore(Folder);
         services.AddSingleton<TimeProvider>(Time);
         services.AddSingleton<IHive>(new PatientHive(Hive, Time));
         services.AddSingleton(Room);
@@ -45,7 +44,7 @@ public sealed class TestBot : IAsyncDisposable
 
     public IReadOnlyList<DiaryEntry> Diary => Get<Diary>().All;
 
-    public string Folder => folder;
+    public string Folder { get; }
 
     public static async Task<TestBot> StartAsync(string? folder = null, Action<IServiceCollection>? more = null)
     {
@@ -110,9 +109,9 @@ public sealed class TestBot : IAsyncDisposable
     {
         await Get<DeskRoom>().CloseAsync();
         await Services.DisposeAsync();
-        if (ownsFolder)
+        if (ownFolder is not null)
         {
-            Directory.Delete(folder, true);
+            await ownFolder.DisposeAsync();
         }
     }
 
