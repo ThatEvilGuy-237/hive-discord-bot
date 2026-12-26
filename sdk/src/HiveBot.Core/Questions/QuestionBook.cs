@@ -2,51 +2,27 @@ namespace HiveBot.Questions;
 
 public sealed class QuestionBook(BotShelf shelf)
 {
-    private const string Name = "questions";
+    private readonly ShelfList<OpenQuestion> questions = new ShelfList<OpenQuestion>(shelf, "questions");
 
-    private IReadOnlyList<OpenQuestion> all = [];
+    public IReadOnlyList<OpenQuestion> All => questions.All;
 
-    public IReadOnlyList<OpenQuestion> All => all;
-
-    public async Task OpenAsync(CancellationToken stop)
+    public Task OpenAsync(CancellationToken stop)
     {
-        all = await shelf.ReadAsync<List<OpenQuestion>>(Name, stop) ?? [];
+        return questions.OpenAsync(stop);
     }
 
     public OpenQuestion? Find(Guid id)
     {
-        return all.FirstOrDefault((OpenQuestion one) => one.Id == id);
+        return All.FirstOrDefault((OpenQuestion one) => one.Id == id);
     }
 
-    public Task AddAsync(OpenQuestion question, CancellationToken stop)
+    public Task SaveAsync(OpenQuestion question, CancellationToken stop)
     {
-        return ChangeAsync((List<OpenQuestion> open) => open.Add(question), stop);
-    }
-
-    public Task ChangeAsync(OpenQuestion question, CancellationToken stop)
-    {
-        return ChangeAsync((List<OpenQuestion> open) =>
-        {
-            int at = open.FindIndex((OpenQuestion one) => one.Id == question.Id);
-            if (at >= 0)
-            {
-                open[at] = question;
-            }
-        }, stop);
+        return questions.PutAsync(question, (OpenQuestion one) => one.Id == question.Id, stop);
     }
 
     public Task RemoveAsync(OpenQuestion question, CancellationToken stop)
     {
-        return ChangeAsync((List<OpenQuestion> open) => open.RemoveAll((OpenQuestion one) => one.Id == question.Id), stop);
-    }
-
-    private async Task ChangeAsync(Action<List<OpenQuestion>> change, CancellationToken stop)
-    {
-        all = await shelf.ChangeAsync<List<OpenQuestion>>(Name, (List<OpenQuestion>? open) =>
-        {
-            List<OpenQuestion> next = [.. open ?? []];
-            change(next);
-            return next;
-        }, stop);
+        return questions.RemoveAsync((OpenQuestion one) => one.Id == question.Id, stop);
     }
 }

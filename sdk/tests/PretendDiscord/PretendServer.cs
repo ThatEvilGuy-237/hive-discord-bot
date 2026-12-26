@@ -1,4 +1,5 @@
-using PretendDiscord.World;
+using Microsoft.AspNetCore.Mvc;
+using PretendDiscord.Payloads;
 
 namespace PretendDiscord;
 
@@ -20,12 +21,11 @@ public sealed class PretendServer : IAsyncDisposable
 
     public static async Task<PretendServer> StartAsync(Town town, string address = "http://127.0.0.1:0")
     {
-        WebApplicationOptions options = new WebApplicationOptions { ApplicationName = typeof(PretendServer).Assembly.GetName().Name };
-        WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(options);
+        WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(["--applicationName", typeof(PretendServer).Assembly.GetName().Name!]);
         builder.Logging.ClearProviders();
         builder.WebHost.UseUrls(address);
         builder.Services.AddSingleton(town);
-        builder.Services.AddControllers();
+        builder.Services.AddControllers().AddJsonOptions((JsonOptions json) => Wording.Apply(json.JsonSerializerOptions));
         WebApplication app = builder.Build();
         app.UseWebSockets();
         app.MapControllers();

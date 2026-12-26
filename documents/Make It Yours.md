@@ -29,7 +29,7 @@ public sealed class DoorTools(Talk talk)
 
 * `ReadsOnly = true` says that nothing changes. A careful agent asks for a yes before every other tool.
 * `Talk` tells who speaks and where. Ask for it in the constructor when you need it.
-* `BotShelf` keeps things: `ReadAsync`, `WriteAsync` and `ChangeAsync`, each under a name of your own.
+* `BotShelf` keeps things under a name of your own: `AddAsync` and `ListAsync` for a list, `ReadAsync` and `WriteAsync` for one thing.
 * Your own services work too: `builder.Services.AddSingleton<Weather>();`.
 * `builder.AddTools<DoorTools>("old-raven");` gives the tool to one agent only.
 * Throw `ToolFailedException` to tell the agent what did not work.

@@ -5,6 +5,7 @@ using HiveBot.Diaries;
 using HiveBot.Hive;
 using HiveBot.Listening;
 using HiveBot.Questions;
+using HiveBot.Speaking.Desk;
 
 namespace HiveBot.Speaking;
 
@@ -14,7 +15,7 @@ public sealed class PlaceDesk
 
     private static readonly TimeSpan AfterTrouble = TimeSpan.FromSeconds(5);
 
-    private readonly Channel<Action> inbox = Channel.CreateUnbounded<Action>();
+    private readonly Channel<DeskNote> inbox = Channel.CreateUnbounded<DeskNote>();
     private readonly WaitingLines lines = new WaitingLines();
     private readonly Lock opening = new Lock();
     private readonly Place place;
@@ -55,44 +56,61 @@ public sealed class PlaceDesk
 
     public void Hear(HeardMessage message, ChannelSettings settings, IRoom room)
     {
-        inbox.Writer.TryWrite(() => Take(message, settings, room));
+        inbox.Writer.TryWrite(new MessageNote(message, settings, room, Now));
     }
 
     public bool TakesReply(QuestionReply reply)
     {
-        return voice.IsFirstReply() && inbox.Writer.TryWrite(() => voice.Take(reply));
+        return voice.IsFirstReply() && inbox.Writer.TryWrite(new ReplyNote(reply));
     }
 
     public void PickUp(OpenQuestion question)
     {
-        inbox.Writer.TryWrite(() => voice.PickUp(question));
+        inbox.Writer.TryWrite(new OldQuestionNote(question));
     }
 
     public void StartOver()
     {
-        inbox.Writer.TryWrite(() =>
-        {
-            lines.Clear();
-            looks.BeginAgain();
-            handOverAt = null;
-            voice.StartOver();
-        });
+        inbox.Writer.TryWrite(new StartOverNote());
     }
 
-    private void Take(HeardMessage message, ChannelSettings settings, IRoom room)
+    private void Take(DeskNote note)
     {
-        diary.Agent = settings.Agent;
-        if (message.IsForTheAgent || settings.Way == SpeakWay.Always)
+        switch (note)
         {
-            lines.Add(new WaitingLine(message, message.IsForTheAgent ? Wants.AnAnswer : Wants.OneAnswerForAll, room));
+            case MessageNote heard:
+                Take(heard);
+                break;
+            case ReplyNote given:
+                voice.Take(given.Reply);
+                break;
+            case OldQuestionNote old:
+                voice.PickUp(old.Question);
+                break;
+            case StartOverNote:
+                lines.Clear();
+                looks.BeginAgain();
+                handOverAt = null;
+                voice.StartOver();
+                break;
+        }
+    }
+
+    private void Take(MessageNote heard)
+    {
+        HeardMessage message = heard.Message;
+        diary.Agent = heard.Settings.Agent;
+        if (message.IsForTheAgent || heard.Settings.Way == SpeakWay.Always)
+        {
+            lines.Add(new WaitingLine(message, message.IsForTheAgent ? Wants.AnAnswer : Wants.OneAnswerForAll, heard.Room));
             return;
         }
 
-        lines.Add(new WaitingLine(message, Wants.Nothing, room));
-        handOverAt ??= Now + manners.HandOver;
-        if (settings.Way == SpeakWay.SomethingToAdd)
+        lines.Add(new WaitingLine(message, Wants.Nothing, heard.Room));
+        handOverAt ??= heard.HeardAt + manners.HandOver;
+        if (heard.Settings.Way == SpeakWay.SomethingToAdd)
         {
-            looks.Hears(message, Now);
+            looks.Hears(message.From.Id, heard.HeardAt);
         }
     }
 
@@ -145,9 +163,9 @@ public sealed class PlaceDesk
 
     private void ReadInbox()
     {
-        while (inbox.Reader.TryRead(out Action? take))
+        while (inbox.Reader.TryRead(out DeskNote? note))
         {
-            take();
+            Take(note);
         }
     }
 

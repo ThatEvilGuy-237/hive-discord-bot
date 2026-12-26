@@ -1,10 +1,11 @@
-using System.Text.Json.Nodes;
+using PretendDiscord.Payloads;
 
 namespace PretendDiscord.World;
 
 public sealed record Server(string Id, string Name)
 {
     private const string UsualRights = "1071698660929";
+    private const string BotRights = "536939520";
 
     public List<Room> Rooms { get; } = [];
 
@@ -14,80 +15,18 @@ public sealed record Server(string Id, string Name)
 
     public string BotRole { get; } = Ids.Next();
 
-    public string EverybodysRights { get; set; } = UsualRights;
-
-    public JsonObject Describe(Member bot)
+    public ServerPayload Describe(Member bot)
     {
-        JsonArray roles = [Role(Id, "@everyone", 0, EverybodysRights), Role(BotRole, bot.Name, 1, "536939520", bot.Id)];
-        int height = 2;
-        foreach ((string id, string name) in Roles)
-        {
-            roles.Add((JsonNode)Role(id, name, height++, EverybodysRights));
-        }
-
-        JsonArray rooms = [];
-        JsonArray threads = [];
-        foreach (Room room in Rooms)
-        {
-            (room.Type == Room.PublicThread ? threads : rooms).Add((JsonNode)room.Describe(Id, bot.Id, rooms.Count));
-        }
-
-        JsonObject me = bot.Describe(true);
-        me["roles"] = new JsonArray(BotRole);
-        return new JsonObject
-        {
-            ["id"] = Id,
-            ["name"] = Name,
-            ["icon"] = null,
-            ["owner_id"] = Members.FirstOrDefault((Member one) => one.ManagesTheServer)?.Id ?? bot.Id,
-            ["afk_timeout"] = 300,
-            ["verification_level"] = 1,
-            ["default_message_notifications"] = 1,
-            ["explicit_content_filter"] = 0,
-            ["mfa_level"] = 0,
-            ["system_channel_flags"] = 0,
-            ["premium_tier"] = 0,
-            ["preferred_locale"] = "en-US",
-            ["nsfw_level"] = 0,
-            ["premium_progress_bar_enabled"] = false,
-            ["joined_at"] = "2026-12-01T10:00:00+00:00",
-            ["large"] = false,
-            ["unavailable"] = false,
-            ["member_count"] = Members.Count + 1,
-            ["roles"] = roles,
-            ["channels"] = rooms,
-            ["threads"] = threads,
-            ["members"] = new JsonArray(me),
-            ["emojis"] = new JsonArray(),
-            ["features"] = new JsonArray(),
-            ["stickers"] = new JsonArray(),
-            ["voice_states"] = new JsonArray(),
-            ["presences"] = new JsonArray(),
-            ["stage_instances"] = new JsonArray(),
-            ["guild_scheduled_events"] = new JsonArray(),
-        };
+        List<RolePayload> roles = [Role(Id, "@everyone", 0, UsualRights, null), Role(BotRole, bot.Name, 1, BotRights, new RoleTagsPayload(bot.Id))];
+        roles.AddRange(Roles.Select((KeyValuePair<string, string> role, int at) => Role(role.Key, role.Value, at + 2, UsualRights, null)));
+        IReadOnlyList<RoomPayload> rooms = [.. Rooms.Where((Room room) => room.Type != Room.PublicThread).Select((Room room, int at) => room.Describe(Id, bot.Id, at))];
+        IReadOnlyList<RoomPayload> threads = [.. Rooms.Where((Room room) => room.Type == Room.PublicThread).Select((Room room) => room.Describe(Id, bot.Id, 0))];
+        string owner = Members.FirstOrDefault((Member one) => one.ManagesTheServer)?.Id ?? bot.Id;
+        return new ServerPayload(Id, Name, owner, Members.Count + 1, roles, rooms, threads, [bot.Describe([BotRole])]);
     }
 
-    private static JsonObject Role(string id, string name, int position, string rights, string? bot = null)
+    private static RolePayload Role(string id, string name, int position, string rights, RoleTagsPayload? tags)
     {
-        JsonObject role = new JsonObject
-        {
-            ["id"] = id,
-            ["name"] = name,
-            ["color"] = 0,
-            ["colors"] = new JsonObject { ["primary_color"] = 0 },
-            ["hoist"] = false,
-            ["position"] = position,
-            ["permissions"] = rights,
-            ["managed"] = bot is not null,
-            ["mentionable"] = false,
-            ["flags"] = 0,
-        };
-        if (bot is not null)
-        {
-            role["tags"] = new JsonObject { ["bot_id"] = bot };
-        }
-
-        return role;
+        return new RolePayload(id, name, 0, new RoleColorsPayload(0), false, position, rights, tags is not null, false, 0, tags);
     }
 }

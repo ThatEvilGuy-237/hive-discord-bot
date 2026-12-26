@@ -26,7 +26,7 @@ public sealed class DiscordStage : IAsyncDisposable
         services.AddDiscord(folder, new WhereDiscordIs(server.Api, server.Live));
         services.AddCommands<TestCommands>();
         services.AddSingleton<TimeProvider>(Time);
-        services.AddSingleton<IHive>(Hive);
+        services.AddSingleton<IHive>(new PatientHive(Hive, Time));
         services.AddSingleton<IPlaces, DiscordPlaces>();
         services.AddSingleton<IAgentPictures, OwnPictures>();
         Services = services.BuildServiceProvider(true);

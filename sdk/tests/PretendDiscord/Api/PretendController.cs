@@ -1,10 +1,13 @@
-using System.Text.Json.Nodes;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using PretendDiscord.Payloads;
 
 namespace PretendDiscord.Api;
 
 public abstract class PretendController(Town town) : ControllerBase
 {
+    private const int MissingRights = 50013;
+
     protected Town Town { get; } = town;
 
     protected bool IsTheBot => Request.Headers.Authorization == $"Bot {Town.Token}";
@@ -13,22 +16,22 @@ public abstract class PretendController(Town town) : ControllerBase
 
     protected IActionResult NotKnown()
     {
-        return StatusCode(StatusCodes.Status401Unauthorized, new JsonObject { ["message"] = "401: Unauthorized", ["code"] = 0 });
+        return StatusCode(StatusCodes.Status401Unauthorized, new ProblemPayload("401: Unauthorized", 0));
     }
 
-    protected IActionResult NotAllowed(string why, int code)
+    protected IActionResult NotAllowed()
     {
-        return StatusCode(StatusCodes.Status403Forbidden, new JsonObject { ["message"] = why, ["code"] = code });
+        return StatusCode(StatusCodes.Status403Forbidden, new ProblemPayload("Missing Permissions", MissingRights));
     }
 
-    protected static async Task<JsonObject> ReadAsync(HttpRequest request)
+    protected async Task<TPayload> ReadAsync<TPayload>()
     {
-        if (!request.HasFormContentType)
+        if (!Request.HasFormContentType)
         {
-            return (await request.ReadFromJsonAsync<JsonObject>())!;
+            return (await Request.ReadFromJsonAsync<TPayload>(Wording.Options))!;
         }
 
-        IFormCollection form = await request.ReadFormAsync();
-        return JsonNode.Parse(form["payload_json"].ToString())!.AsObject();
+        IFormCollection form = await Request.ReadFormAsync();
+        return JsonSerializer.Deserialize<TPayload>(form["payload_json"].ToString(), Wording.Options)!;
     }
 }

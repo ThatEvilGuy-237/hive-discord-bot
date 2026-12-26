@@ -2,37 +2,25 @@ namespace HiveBot.Listening;
 
 public sealed class LeftOutBook(BotShelf shelf)
 {
-    private const string Name = "left-out";
+    private readonly ShelfList<string> people = new ShelfList<string>(shelf, "left-out");
 
-    private IReadOnlySet<string> people = new HashSet<string>();
-
-    public async Task OpenAsync(CancellationToken stop)
+    public Task OpenAsync(CancellationToken stop)
     {
-        people = await shelf.ReadAsync<HashSet<string>>(Name, stop) ?? [];
+        return people.OpenAsync(stop);
     }
 
     public bool Has(string person)
     {
-        return people.Contains(person);
+        return people.All.Contains(person);
     }
 
     public Task AddAsync(string person, CancellationToken stop)
     {
-        return ChangeAsync((HashSet<string> known) => known.Add(person), stop);
+        return people.PutAsync(person, (string one) => one == person, stop);
     }
 
     public Task RemoveAsync(string person, CancellationToken stop)
     {
-        return ChangeAsync((HashSet<string> known) => known.Remove(person), stop);
-    }
-
-    private async Task ChangeAsync(Action<HashSet<string>> change, CancellationToken stop)
-    {
-        people = await shelf.ChangeAsync<HashSet<string>>(Name, (HashSet<string>? known) =>
-        {
-            HashSet<string> next = [.. known ?? []];
-            change(next);
-            return next;
-        }, stop);
+        return people.RemoveAsync((string one) => one == person, stop);
     }
 }

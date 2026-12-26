@@ -1,6 +1,7 @@
 using HiveBot.Channels;
 using HiveBot.Diaries;
 using HiveBot.Listening;
+using HiveBot.Speaking;
 using HiveBot.Tests.Stage;
 
 namespace HiveBot.Tests;
@@ -125,6 +126,18 @@ public sealed class ListeningTests : IAsyncLifetime
         await bot.PassAsync(7);
         await bot.SaysAsync("[m1] Kraa.", "Kraa.");
         Assert.Contains("a moment ago", bot.Hive.Asked.Last().Note);
+    }
+
+    [Fact]
+    public void APauseCountsFromWhenALineWasSaidButNeverFromBeforeItsOwnAnswer()
+    {
+        DateTimeOffset evening = new DateTimeOffset(2026, 12, 26, 20, 0, 0, TimeSpan.Zero);
+        LookTimes looks = new LookTimes(new Manners());
+        looks.Hears(TestBot.Mira.Id, evening);
+        Assert.Equal(evening.AddSeconds(20), looks.Next);
+        looks.Speaks(TestBot.Mira.Id, false, evening.AddSeconds(30));
+        looks.Hears(TestBot.Mira.Id, evening.AddSeconds(25));
+        Assert.Equal(evening.AddSeconds(36), looks.Next);
     }
 
     [Fact]

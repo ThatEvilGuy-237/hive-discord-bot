@@ -1,67 +1,62 @@
 using System.Net.WebSockets;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using PretendDiscord.Payloads;
+using PretendDiscord.World;
 
 namespace PretendDiscord;
 
 public sealed class Wire
 {
+    private const int Event = 0;
+    private const int Heartbeat = 1;
+    private const int Identify = 2;
+    private const int Resume = 6;
+    private const int Hello = 10;
+    private const int HeartbeatHeard = 11;
+    private const int UnknownToken = 4004;
+
     private readonly SemaphoreSlim gate = new SemaphoreSlim(1, 1);
     private WebSocket? socket;
     private int sequence;
 
-    public bool IsReady { get; private set; }
-
     public int? RefusesWith { get; set; }
-
-    public int Identified { get; private set; }
 
     public async Task ServeAsync(WebSocket fresh, Town town, string address, CancellationToken stop)
     {
         socket = fresh;
-        IsReady = false;
-        await SendAsync(new JsonObject { ["op"] = 10, ["d"] = new JsonObject { ["heartbeat_interval"] = 41_250 } });
+        await SendAsync(new LivePayload(Hello, new HelloPayload(41_250)));
         while (await ReadAsync(fresh, stop) is JsonNode said)
         {
-            switch ((int)said["op"]!)
+            int kind = (int)said["op"]!;
+            if (kind == Heartbeat)
             {
-                case 1:
-                    await SendAsync(new JsonObject { ["op"] = 11 });
-                    break;
-                case 2 when RefusesWith is int code:
-                    await fresh.CloseAsync((WebSocketCloseStatus)code, "Not allowed", stop);
-                    return;
-                case 2 when !Knows(said, town):
-                    await fresh.CloseAsync((WebSocketCloseStatus)4004, "Authentication failed.", stop);
-                    return;
-                case 2:
-                    Identified += 1;
-                    await WelcomeAsync(town, address);
-                    break;
-                case 6:
-                    await SendAsync("RESUMED", new JsonObject());
-                    IsReady = true;
-                    break;
+                await SendAsync(new LivePayload(HeartbeatHeard));
+            }
+            else if (kind == Resume)
+            {
+                await SendAsync("RESUMED", new Dictionary<string, string>());
+            }
+            else if (kind == Identify && RefusalOf(said, town) is int code)
+            {
+                await fresh.CloseAsync((WebSocketCloseStatus)code, "Not allowed", stop);
+                return;
+            }
+            else if (kind == Identify)
+            {
+                await WelcomeAsync(town, address);
             }
         }
     }
 
-    public Task SendAsync(string type, JsonObject data)
+    public Task SendAsync(string type, object data)
     {
-        return SendAsync(new JsonObject { ["op"] = 0, ["s"] = Interlocked.Increment(ref sequence), ["t"] = type, ["d"] = data });
+        return SendAsync(new LivePayload(Event, data, Interlocked.Increment(ref sequence), type));
     }
 
     public void Cut()
     {
-        IsReady = false;
         socket?.Abort();
-    }
-
-    private static bool Knows(JsonNode said, Town town)
-    {
-        JsonNode? token = said["d"]!["token"];
-        return token is not null && (string?)token == town.Token;
     }
 
     private static async Task<JsonNode?> ReadAsync(WebSocket from, CancellationToken stop)
@@ -92,28 +87,23 @@ public sealed class Wire
         }
     }
 
+    private int? RefusalOf(JsonNode said, Town town)
+    {
+        string? token = (string?)said["d"]!["token"];
+        return token == town.Token ? RefusesWith : UnknownToken;
+    }
+
     private async Task WelcomeAsync(Town town, string address)
     {
-        JsonArray servers = [.. town.Servers.Select((World.Server server) => (JsonNode)new JsonObject { ["id"] = server.Id, ["unavailable"] = true })];
-        await SendAsync("READY", new JsonObject
-        {
-            ["v"] = 10,
-            ["user"] = town.Bot.User,
-            ["guilds"] = servers,
-            ["session_id"] = "pretend-session",
-            ["resume_gateway_url"] = address,
-            ["application"] = new JsonObject { ["id"] = town.Bot.Id, ["flags"] = town.Flags },
-            ["private_channels"] = new JsonArray(),
-        });
-        foreach (World.Server server in town.Servers)
+        IReadOnlyList<SleepingServerPayload> sleeping = [.. town.Servers.Select((Server server) => new SleepingServerPayload(server.Id, true))];
+        await SendAsync("READY", new ReadyPayload(10, town.Bot.User, sleeping, "pretend-session", address, town.Application, []));
+        foreach (Server server in town.Servers)
         {
             await SendAsync("GUILD_CREATE", server.Describe(town.Bot));
         }
-
-        IsReady = true;
     }
 
-    private async Task SendAsync(JsonObject message)
+    private async Task SendAsync(LivePayload message)
     {
         if (socket is not { State: WebSocketState.Open } line)
         {
@@ -123,7 +113,7 @@ public sealed class Wire
         await gate.WaitAsync();
         try
         {
-            await line.SendAsync(Encoding.UTF8.GetBytes(message.ToJsonString(JsonSerializerOptions.Web)), WebSocketMessageType.Text, true, CancellationToken.None);
+            await line.SendAsync(JsonSerializer.SerializeToUtf8Bytes(message, Wording.Options), WebSocketMessageType.Text, true, CancellationToken.None);
         }
         finally
         {

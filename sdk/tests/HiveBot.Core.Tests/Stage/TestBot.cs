@@ -28,7 +28,7 @@ public sealed class TestBot : IAsyncDisposable
         services.AddLogging();
         services.AddBotCore(this.folder);
         services.AddSingleton<TimeProvider>(Time);
-        services.AddSingleton<IHive>(Hive);
+        services.AddSingleton<IHive>(new PatientHive(Hive, Time));
         services.AddSingleton(Room);
         services.AddSingleton<IPlaces, PretendPlaces>();
         more?.Invoke(services);
@@ -116,8 +116,9 @@ public sealed class TestBot : IAsyncDisposable
         }
     }
 
-    private static Task SettleAsync()
+    private static async Task SettleAsync()
     {
-        return Task.Delay(40);
+        await Task.Delay(40);
+        await UntilAsync(() => ThreadPool.PendingWorkItemCount == 0);
     }
 }

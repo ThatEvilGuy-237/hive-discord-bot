@@ -32,7 +32,8 @@ public sealed class TalkTests : IAsyncLifetime
         stage.Hive.NextSays("@everyone Only a little.");
         Post answer = Assert.Single(await stage.BotSaysAsync(1));
         Assert.Equal(("@everyone Only a little.", asked.Id, stage.Kitchen.Id), (answer.Content, answer.AnswerTo, answer.Room));
-        Assert.Equal("""{"parse":[],"roles":[],"users":[],"replied_user":false}""", answer.Mentions!.ToJsonString());
+        Assert.Empty(answer.Mentions!.Parse!);
+        Assert.False(answer.Mentions.RepliedUser);
         Assert.Equal(["raven hears Mira: @Jeff is late again :sigh:", "Jeff asks raven: am I #kitchen late? (picture: clock.png)"], stage.Hive.Happened);
         AgentAsk ask = stage.Hive.Asked.Single();
         Assert.Equal((stage.Kitchen.Id, "kitchen", PlaceKind.Channel), (ask.Message.Place.Id, ask.Message.Place.Name, ask.Message.Place.Kind));

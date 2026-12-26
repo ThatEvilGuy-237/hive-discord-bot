@@ -117,7 +117,7 @@ public sealed class HiveBotBuilder
         Services.ConfigureHttpJsonOptions((Microsoft.AspNetCore.Http.Json.JsonOptions options) => SetJson(options.SerializerOptions));
     }
 
-    private static void SetJson(JsonSerializerOptions options)
+    internal static void SetJson(JsonSerializerOptions options)
     {
         options.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
         options.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.KebabCaseLower));

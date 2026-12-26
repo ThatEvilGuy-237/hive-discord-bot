@@ -35,7 +35,7 @@ public static class CoreServices
         services.AddSingleton<CommandBook>();
         services.AddSingleton<QuestionWriter>();
         services.AddSingleton<HiveLine>();
-        services.AddSingleton<IHive>((IServiceProvider all) => all.GetRequiredService<HiveLine>());
+        services.AddSingleton<IHive>((IServiceProvider all) => new PatientHive(all.GetRequiredService<HiveLine>(), all.GetRequiredService<TimeProvider>()));
         services.AddSingleton((IServiceProvider all) => new Lazy<IPlaces>(all.GetRequiredService<IPlaces>));
         services.AddSingleton<DeskHelp>();
         services.AddSingleton<DeskRoom>();

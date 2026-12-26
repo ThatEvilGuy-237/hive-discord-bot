@@ -1,9 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using HiveBot.DiscordNet.Lines;
 using HiveBot.Host.Entrance;
+using HiveBot.Host.Panel;
+using HiveBot.Host.Panel.Settings;
+using HiveBot.Host.Panel.Start;
 using HiveBot.Tests.Stage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -15,22 +17,22 @@ public sealed class PanelStage : IAsyncDisposable
 {
     public const string Password = "a long enough password";
 
-    private readonly string folder = Directory.CreateTempSubdirectory("hive-bot-panel-").FullName;
+    private static readonly JsonSerializerOptions Json = CreateJson();
+
     private readonly PretendServer discord;
-    private readonly PretendHiveServer hive;
     private HiveBotApp app = null!;
 
     private PanelStage(PretendServer discord, PretendHiveServer hive)
     {
         this.discord = discord;
-        this.hive = hive;
+        Hive = hive;
     }
 
     public Town Town => discord.Town;
 
-    public PretendHiveServer Hive => hive;
+    public PretendHiveServer Hive { get; }
 
-    public string Folder => folder;
+    public string Folder { get; } = Directory.CreateTempSubdirectory("hive-bot-panel-").FullName;
 
     public HttpClient Client { get; private set; } = null!;
 
@@ -40,7 +42,7 @@ public sealed class PanelStage : IAsyncDisposable
         await stage.BeginAsync();
         if (isSetUp)
         {
-            await stage.PostAsync("api/start", new JsonObject { ["code"] = stage.Get<StartCode>().Text, ["password"] = Password });
+            await stage.DoAsync(HttpMethod.Post, "api/start", new FirstPassword(stage.Get<StartCode>().Text, Password));
         }
 
         return stage;
@@ -55,46 +57,79 @@ public sealed class PanelStage : IAsyncDisposable
     {
         await app.DisposeAsync();
         await BeginAsync();
+        await DoAsync(HttpMethod.Post, "api/sign-in", new PasswordBody(Password));
     }
 
     public HttpClient Visit()
     {
-        return new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = new Uri(app.Address) };
+        HttpClient client = new HttpClient();
+        client.BaseAddress = new Uri(app.Address);
+        return client;
     }
 
-    public async Task<JsonNode> GetAsync(string path)
+    public Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body = null, HttpClient? visitor = null)
     {
-        return await ReadAsync(await Client.GetAsync(path));
+        HttpRequestMessage request = new HttpRequestMessage(method, path);
+        request.Content = body is null ? null : JsonContent.Create(body, body.GetType(), null, Json);
+        return (visitor ?? Client).SendAsync(request);
     }
 
-    public async Task<JsonNode> PutAsync(string path, JsonNode body)
+    public async Task DoAsync(HttpMethod method, string path, object? body = null)
     {
-        return await ReadAsync(await Client.PutAsJsonAsync(path, body));
+        await CheckAsync(await SendAsync(method, path, body));
     }
 
-    public async Task<JsonNode> PostAsync(string path, JsonNode body)
+    public async Task<TView> AskAsync<TView>(HttpMethod method, string path, object? body = null)
     {
-        return await ReadAsync(await Client.PostAsJsonAsync(path, body));
+        HttpResponseMessage answer = await SendAsync(method, path, body);
+        await CheckAsync(answer);
+        return (await answer.Content.ReadFromJsonAsync<TView>(Json))!;
     }
 
-    public async Task<JsonNode> DeleteAsync(string path)
+    public Task<TView> ReadAsync<TView>(string path)
     {
-        return await ReadAsync(await Client.DeleteAsync(path));
+        return AskAsync<TView>(HttpMethod.Get, path);
     }
 
-    public async Task<string> RefusedAsync(Task<HttpResponseMessage> call, HttpStatusCode expected = HttpStatusCode.BadRequest)
+    public async Task<TView> ReadUntilAsync<TView>(string path, Predicate<TView> isRight)
     {
-        HttpResponseMessage answer = await call;
+        for (int tries = 0; tries < 400; tries += 1)
+        {
+            TView view = await ReadAsync<TView>(path);
+            if (isRight(view))
+            {
+                return view;
+            }
+
+            await Task.Delay(20);
+        }
+
+        throw new TimeoutException($"{path} never said so.");
+    }
+
+    public async Task<string> RefusedAsync(HttpMethod method, string path, object? body = null, HttpClient? visitor = null, HttpStatusCode expected = HttpStatusCode.BadRequest)
+    {
+        HttpResponseMessage answer = await SendAsync(method, path, body, visitor);
         string text = await answer.Content.ReadAsStringAsync();
         Assert.True(answer.StatusCode == expected, $"{answer.StatusCode}: {text}");
-        return text.Length == 0 ? string.Empty : (string?)JsonNode.Parse(text)!["title"] ?? string.Empty;
+        return text.Length == 0 ? string.Empty : JsonSerializer.Deserialize<ProblemCard>(text, Json)!.Title;
+    }
+
+    public Task ConnectToTheHiveAsync()
+    {
+        return DoAsync(HttpMethod.Put, "api/settings/hive", new HiveBody(Hive.Address, PretendHiveServer.Key));
     }
 
     public async Task ConnectAsync()
     {
-        await PutAsync("api/settings/hive", new JsonObject { ["address"] = hive.Address, ["key"] = PretendHiveServer.Key });
-        await PutAsync("api/settings/discord", new JsonObject { ["token"] = Town.Token });
-        await UntilAsync(() => Get<DiscordLine>().State.Status == DiscordStatus.On);
+        await ConnectToTheHiveAsync();
+        await DoAsync(HttpMethod.Put, "api/settings/discord", new TokenBody(Town.Token));
+        await UntilConnectedAsync();
+    }
+
+    public Task UntilConnectedAsync()
+    {
+        return UntilAsync(() => Get<DiscordLine>().State.Status == DiscordStatus.On);
     }
 
     public static async Task UntilAsync(Func<bool> isTrue)
@@ -111,20 +146,25 @@ public sealed class PanelStage : IAsyncDisposable
         Client.Dispose();
         await app.DisposeAsync();
         await discord.DisposeAsync();
-        await hive.DisposeAsync();
-        Directory.Delete(folder, true);
+        await Hive.DisposeAsync();
+        Directory.Delete(Folder, true);
     }
 
-    private static async Task<JsonNode> ReadAsync(HttpResponseMessage answer)
+    private static JsonSerializerOptions CreateJson()
     {
-        string text = await answer.Content.ReadAsStringAsync();
-        Assert.True(answer.IsSuccessStatusCode, $"{answer.StatusCode}: {text}");
-        return text.Length == 0 ? new JsonObject() : JsonNode.Parse(text)!;
+        JsonSerializerOptions options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        HiveBotBuilder.SetJson(options);
+        return options;
+    }
+
+    private static async Task CheckAsync(HttpResponseMessage answer)
+    {
+        Assert.True(answer.IsSuccessStatusCode, $"{answer.StatusCode}: {await answer.Content.ReadAsStringAsync()}");
     }
 
     private async Task BeginAsync()
     {
-        HiveBotBuilder builder = HiveBotBuilder.Create(["--Http", "http://127.0.0.1:0", "--Data", folder, "--DiscordApi", discord.Api.AbsoluteUri, "--DiscordLive", discord.Live]);
+        HiveBotBuilder builder = HiveBotBuilder.Create(["--Http", "http://127.0.0.1:0", "--Data", Folder, "--DiscordApi", discord.Api.AbsoluteUri, "--DiscordLive", discord.Live]);
         builder.Services.AddLogging((ILoggingBuilder log) => log.ClearProviders());
         builder.AddTools<PartyTools>();
         builder.AddCommands<TestCommands>();

@@ -1,5 +1,6 @@
-using System.Text.Json.Nodes;
+using System.Net.WebSockets;
 using Microsoft.AspNetCore.Mvc;
+using PretendDiscord.Payloads;
 
 namespace PretendDiscord.Api;
 
@@ -14,64 +15,38 @@ public sealed class BotController(Town town) : PretendController(town)
     }
 
     [HttpPatch("users/@me")]
-    public IActionResult Change(JsonObject change)
+    public UserPayload Change(NameWish wish)
     {
-        Town.Calls.Enqueue(change);
-        JsonObject user = Town.Bot.User;
-        user["username"] = change["username"]?.DeepClone() ?? user["username"]!.DeepClone();
-        return Ok(user);
+        Town.Names.Enqueue(wish.Username ?? string.Empty);
+        return Town.Bot.User with { Username = wish.Username ?? Town.Bot.Name };
     }
 
     [HttpGet("oauth2/applications/@me")]
     [HttpGet("applications/@me")]
     public IActionResult Application()
     {
-        JsonObject application = new JsonObject
-        {
-            ["id"] = Town.Bot.Id,
-            ["name"] = Town.Bot.Name,
-            ["icon"] = null,
-            ["description"] = string.Empty,
-            ["bot_public"] = true,
-            ["bot_require_code_grant"] = false,
-            ["verify_key"] = "none",
-            ["flags"] = Town.Flags,
-            ["owner"] = Town.Bot.User,
-        };
-        return IsTheBot ? Ok(application) : NotKnown();
+        return IsTheBot ? Ok(Town.Application) : NotKnown();
     }
 
     [HttpGet("gateway")]
     [HttpGet("gateway/bot")]
-    public IActionResult Gateway()
+    public GatewayPayload Gateway()
     {
-        JsonObject limits = new JsonObject { ["total"] = 1000, ["remaining"] = 999, ["reset_after"] = 0, ["max_concurrency"] = 1 };
-        return Ok(new JsonObject { ["url"] = LiveAddress, ["shards"] = 1, ["session_start_limit"] = limits });
+        return new GatewayPayload(LiveAddress, 1, new SessionLimitPayload(1000, 999, 0, 1));
     }
 
     [HttpPut("applications/{id}/commands")]
-    public IActionResult Commands(string id, JsonArray commands)
+    public IReadOnlyList<CommandPayload> Commands(string id, IReadOnlyList<CommandPayload> commands)
     {
         Town.Commands = commands;
         Town.CommandsSent += 1;
-        JsonArray made = [.. commands.Select((JsonNode? one) => Made(one!.AsObject(), id))];
-        return Ok(made);
+        return [.. commands.Select((CommandPayload one) => one with { Id = Ids.Next(), ApplicationId = id, Version = Ids.Next(), Type = 1 })];
     }
 
     [Route("/live")]
     public async Task Live()
     {
-        using System.Net.WebSockets.WebSocket socket = await HttpContext.WebSockets.AcceptWebSocketAsync();
+        using WebSocket socket = await HttpContext.WebSockets.AcceptWebSocketAsync();
         await Town.Wire.ServeAsync(socket, Town, LiveAddress, HttpContext.RequestAborted);
-    }
-
-    private static JsonNode Made(JsonObject command, string application)
-    {
-        JsonObject made = command.DeepClone().AsObject();
-        made["id"] = Ids.Next();
-        made["application_id"] = application;
-        made["version"] = Ids.Next();
-        made["type"] = 1;
-        return made;
     }
 }

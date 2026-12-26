@@ -26,13 +26,13 @@ public sealed partial record TypedCommand(string Name, IReadOnlyDictionary<strin
             return given;
         }
 
-        List<(int At, int Begin, string Name)> marks = [];
+        List<OptionMark> marks = [];
         foreach (OwnOption option in options)
         {
             Match mark = Regex.Match(rest, $@"(?<=^|\s){Regex.Escape(option.Name)}:", RegexOptions.CultureInvariant);
             if (mark.Success)
             {
-                marks.Add((mark.Index, mark.Index + mark.Length, option.Name));
+                marks.Add(new OptionMark(option.Name, mark.Index, mark.Index + mark.Length));
             }
         }
 
@@ -42,11 +42,11 @@ public sealed partial record TypedCommand(string Name, IReadOnlyDictionary<strin
             return given;
         }
 
-        marks.Sort();
-        for (int number = 0; number < marks.Count; number += 1)
+        int end = rest.Length;
+        foreach (OptionMark mark in marks.OrderByDescending((OptionMark one) => one.At))
         {
-            int end = number + 1 < marks.Count ? marks[number + 1].At : rest.Length;
-            given[marks[number].Name] = rest[marks[number].Begin..end].Trim();
+            given[mark.Name] = rest[mark.Begin..end].Trim();
+            end = mark.At;
         }
 
         return given;

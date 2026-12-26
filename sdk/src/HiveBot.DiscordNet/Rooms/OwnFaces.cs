@@ -15,7 +15,7 @@ public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, IAgentPic
     private const string Name = "faces";
     private const int LongestName = 80;
 
-    private readonly ConcurrentDictionary<(ulong Channel, string Agent), Face> faces = new ConcurrentDictionary<(ulong Channel, string Agent), Face>();
+    private readonly ConcurrentDictionary<FaceSpot, Face> faces = new ConcurrentDictionary<FaceSpot, Face>();
     private IReadOnlySet<ulong> ours = new HashSet<ulong>();
 
     public bool AreOn { get; set; }
@@ -39,10 +39,11 @@ public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, IAgentPic
 
         string name = NameOf(agent);
         string? mark = pictures.MarkOf(agent);
-        if (!faces.TryGetValue((home.Id, agent), out Face? face) || face.Name != name || face.Mark != mark)
+        FaceSpot spot = new FaceSpot(home.Id, agent);
+        if (!faces.TryGetValue(spot, out Face? face) || face.Name != name || face.Mark != mark)
         {
             face = new Face(name, mark, await MakeAsync(home, agent, name, stop));
-            faces[(home.Id, agent)] = face;
+            faces[spot] = face;
         }
 
         return face.Client;
@@ -52,7 +53,7 @@ public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, IAgentPic
     {
         if (HomeOf(channel) is IIntegrationChannel home)
         {
-            faces.TryRemove((home.Id, agent), out _);
+            faces.TryRemove(new FaceSpot(home.Id, agent), out _);
         }
     }
 

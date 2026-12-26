@@ -54,6 +54,11 @@ public sealed class DiscordRoom(IMessageChannel channel, OwnFaces faces, KnownAg
         return quiet;
     }
 
+    private static string NameOf(ButtonKind kind, OpenQuestion question, int number = 0)
+    {
+        return new ButtonName(kind, question.Id, number).ToString();
+    }
+
     private static string Shorten(string text)
     {
         return text.Length <= LongestButton ? text : text[..(LongestButton - 1)] + "…";
@@ -121,18 +126,18 @@ public sealed class DiscordRoom(IMessageChannel channel, OwnFaces faces, KnownAg
         ComponentBuilder buttons = new ComponentBuilder();
         if (question.IsYesOrNo)
         {
-            buttons.WithButton(words.Yes, ButtonNames.Of(ButtonNames.Yes, question), ButtonStyle.Success);
-            buttons.WithButton(words.No, ButtonNames.Of(ButtonNames.No, question), ButtonStyle.Secondary);
+            buttons.WithButton(words.Yes, NameOf(ButtonKind.Yes, question), ButtonStyle.Success);
+            buttons.WithButton(words.No, NameOf(ButtonKind.No, question), ButtonStyle.Secondary);
             return buttons.Build();
         }
 
         for (int number = 0; number < question.Choices.Count; number += 1)
         {
-            buttons.WithButton(Shorten(question.Choices[number]), ButtonNames.Of(ButtonNames.Pick, question, number), ButtonStyle.Primary);
+            buttons.WithButton(Shorten(question.Choices[number]), NameOf(ButtonKind.Pick, question, number), ButtonStyle.Primary);
         }
 
         string own = question.Choices.Count == 0 ? words.Answer : words.SomethingElse;
-        buttons.WithButton(own, ButtonNames.Of(ButtonNames.Say, question), question.Choices.Count == 0 ? ButtonStyle.Primary : ButtonStyle.Secondary);
+        buttons.WithButton(own, NameOf(ButtonKind.Say, question), question.Choices.Count == 0 ? ButtonStyle.Primary : ButtonStyle.Secondary);
         return buttons.Build();
     }
 }

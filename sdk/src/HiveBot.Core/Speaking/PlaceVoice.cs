@@ -1,4 +1,3 @@
-using Hive.Client;
 using HiveBot.Diaries;
 using HiveBot.Hive;
 using HiveBot.Listening;
@@ -9,10 +8,6 @@ namespace HiveBot.Speaking;
 
 public sealed class PlaceVoice(Place place, Manners manners, DeskHelp help, PlaceDiary diary, LookTimes looks)
 {
-    private const string StillWorks = "busy";
-
-    private static readonly TimeSpan[] Patience = [TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10)];
-
     private readonly PlaceNotes notes = new PlaceNotes(place, manners);
     private int replies;
 
@@ -70,8 +65,7 @@ public sealed class PlaceVoice(Place place, Manners manners, DeskHelp help, Plac
             AgentReply reply;
             using (why == WhyItSpeaks.Asked ? asked.Room.ShowTyping() : NoTyping.Instance)
             {
-                AgentAsk ask = new AgentAsk(diary.Agent, asked.Message, notes.For(why, Now));
-                reply = await TryAsync(() => help.Hive.AskAsync(ask, stop), stop);
+                reply = await help.Hive.AskAsync(new AgentAsk(diary.Agent, asked.Message, notes.For(why, Now)), stop);
             }
 
             await TakeAsync(reply, asked, why != WhyItSpeaks.Asked, stop);
@@ -100,7 +94,7 @@ public sealed class PlaceVoice(Place place, Manners manners, DeskHelp help, Plac
         }
         else if (matter.Reply is QuestionReply reply)
         {
-            await GoOnAsync(matter, OutcomeOf(question, reply), () => help.Hive.AnswerAsync(question, reply, stop), stop);
+            await GoOnAsync(matter, OutcomeOf(question, reply), stop);
         }
         else if (question.AskedAt + manners.WaitForAnAnswer <= Now)
         {
@@ -112,7 +106,7 @@ public sealed class PlaceVoice(Place place, Manners manners, DeskHelp help, Plac
             matter.LooksElsewhereAt = Now + manners.LookElsewhere;
             if (!await help.Hive.StillWaitsAsync(question, stop))
             {
-                await GoOnAsync(matter, help.Words.AnsweredElsewhere, () => help.Hive.FollowAsync(question, stop), stop);
+                await GoOnAsync(matter, help.Words.AnsweredElsewhere, stop);
             }
         }
     }
@@ -159,23 +153,23 @@ public sealed class PlaceVoice(Place place, Manners manners, DeskHelp help, Plac
     private async Task AskFirstAsync(OpenQuestion question, WaitingLine asked, bool byItself, CancellationToken stop)
     {
         Interlocked.Exchange(ref replies, 0);
-        await help.Questions.AddAsync(question, stop);
+        await help.Questions.SaveAsync(question, stop);
         OpenQuestion shown = question with { MessageId = await asked.Room.AskAsync(question, stop) };
         Open = new OpenMatter(shown, asked, byItself);
         Open.LooksElsewhereAt = Now + manners.LookElsewhere;
         looks.BeginAgain();
-        await help.Questions.ChangeAsync(shown, stop);
+        await help.Questions.SaveAsync(shown, stop);
         await diary.WriteAsync(DiaryKind.AskedFirst, shown.Text, shown.Asker, shown.Run);
     }
 
-    private async Task GoOnAsync(OpenMatter matter, string outcome, Func<Task<AgentReply>> goOn, CancellationToken stop)
+    private async Task GoOnAsync(OpenMatter matter, string outcome, CancellationToken stop)
     {
         OpenQuestion question = matter.Question;
         IRoom room = await CloseAsync(matter, outcome, stop);
         AgentReply reply;
         using (room.ShowTyping())
         {
-            reply = await TryAsync(goOn, stop);
+            reply = matter.Reply is null ? await help.Hive.FollowAsync(question, stop) : await help.Hive.AnswerAsync(question, matter.Reply, stop);
         }
 
         HeardMessage before = new HeardMessage(string.Empty, place, question.Asker, question.Text, true, question.AskedAt);
@@ -220,25 +214,6 @@ public sealed class PlaceVoice(Place place, Manners manners, DeskHelp help, Plac
         catch (Exception problem) when (!stop.IsCancellationRequested)
         {
             help.Log.LogDebug(problem, "Nothing can be said in {Place}.", place.Name);
-        }
-    }
-
-    private async Task<AgentReply> TryAsync(Func<Task<AgentReply>> ask, CancellationToken stop)
-    {
-        for (int tries = 0; ; tries += 1)
-        {
-            try
-            {
-                return await ask();
-            }
-            catch (HiveRefusedException refused) when (refused.Reason == StillWorks && tries < Patience.Length)
-            {
-                await Task.Delay(Patience[tries], help.Time, stop);
-            }
-            catch (Exception problem) when (problem is HiveRefusedException or HiveUnreachableException or NoHiveException)
-            {
-                return AgentReply.Fails(problem.Message);
-            }
         }
     }
 }

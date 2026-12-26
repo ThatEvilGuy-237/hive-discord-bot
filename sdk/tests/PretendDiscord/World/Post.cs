@@ -1,4 +1,4 @@
-using System.Text.Json.Nodes;
+using PretendDiscord.Payloads;
 
 namespace PretendDiscord.World;
 
@@ -10,18 +10,26 @@ public sealed class Post(string id, string room, string author, string content)
 
     public string Author { get; } = author;
 
-    public string Content { get; set; } = content;
+    public string Content { get; private set; } = content;
 
     public string? AnswerTo { get; set; }
 
     public bool IsHidden { get; set; }
 
-    public JsonArray Components { get; set; } = [];
+    public IReadOnlyList<RowPayload> Components { get; private set; } = [];
 
-    public JsonNode? Mentions { get; set; }
+    public MentionRulesPayload? Mentions { get; private set; }
 
-    public IReadOnlyList<(string Label, string Name)> Buttons =>
+    public IReadOnlyList<Button> Buttons =>
     [
-        .. Components.SelectMany((JsonNode? row) => row!["components"]!.AsArray()).Select((JsonNode? button) => ((string)button!["label"]!, (string)button["custom_id"]!)),
+        .. Components.SelectMany((RowPayload row) => row.Components).Select((ButtonPayload one) => new Button(one.Label ?? string.Empty, one.CustomId ?? string.Empty)),
     ];
+
+    public void Take(SaidPayload said)
+    {
+        Content = said.Content ?? Content;
+        Components = said.Components ?? Components;
+        Mentions = said.AllowedMentions ?? Mentions;
+        AnswerTo = said.MessageReference?.MessageId ?? AnswerTo;
+    }
 }

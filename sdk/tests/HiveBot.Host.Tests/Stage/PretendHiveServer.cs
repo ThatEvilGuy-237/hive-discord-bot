@@ -1,5 +1,10 @@
 using System.Collections.Concurrent;
-using System.Text.Json.Nodes;
+using System.Net.Mime;
+using System.Text.Json;
+using Hive.Contracts.Agents;
+using Hive.Contracts.Channels;
+using Hive.Contracts.Runs.Events;
+using Hive.Contracts.Shared;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -11,7 +16,17 @@ public sealed class PretendHiveServer : IAsyncDisposable
 {
     public const string Key = "hive_made-up-key-for-everything";
 
+    private const string Agents = "/api/v1/agents";
+    private const string OnlyTheOwner = "This agent runs on the Claude plan of the owner of this Hive, so it only answers them.";
+
+    private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 1, 2];
+
     private readonly WebApplication app;
+    private readonly List<AgentView> agents =
+    [
+        new AgentView("raven", "Old raven", "personal", true, Page: "https://hive.test/c/shift/agents/raven", Picture: Guid.NewGuid()),
+        new AgentView("mine", "Mine", Problem: OnlyTheOwner),
+    ];
 
     private PretendHiveServer(WebApplication app)
     {
@@ -21,12 +36,6 @@ public sealed class PretendHiveServer : IAsyncDisposable
     public string Address => app.Urls.First();
 
     public ConcurrentQueue<string> Asked { get; } = [];
-
-    public List<JsonObject> Agents { get; } =
-    [
-        new JsonObject { ["name"] = "raven", ["displayName"] = "Old raven", ["remembers"] = "personal", ["knowsPeople"] = true, ["careful"] = false, ["page"] = "https://hive.test/c/shift/agents/raven", ["picture"] = "01a2b1d1-438d-769a-a751-2e86c6fe4de0" },
-        new JsonObject { ["name"] = "mine", ["displayName"] = "Mine", ["knowsPeople"] = false, ["careful"] = false, ["problem"] = "This agent runs on the Claude plan of the owner of this Hive, so it only answers them." },
-    ];
 
     public static async Task<PretendHiveServer> StartAsync()
     {
@@ -49,64 +58,66 @@ public sealed class PretendHiveServer : IAsyncDisposable
     private async Task AnswerAsync(HttpContext http)
     {
         HttpRequest request = http.Request;
-        string path = request.Path.Value ?? string.Empty;
         if (request.Headers.Authorization != $"Bearer {Key}")
         {
-            await RefuseAsync(http, StatusCodes.Status401Unauthorized, "no-key", "This key does not open anything.");
+            await RefuseAsync(http.Response);
             return;
         }
 
-        JsonObject? body = request.ContentLength > 0 ? await request.ReadFromJsonAsync<JsonObject>() : null;
-        Asked.Enqueue($"{request.Method} {path} {body?.ToJsonString()}".Trim());
-        if (path == "/api/v1/agents" && HttpMethods.IsPost(request.Method))
+        using StreamReader reader = new StreamReader(request.Body);
+        string body = await reader.ReadToEndAsync();
+        string path = request.Path.Value ?? string.Empty;
+        Asked.Enqueue($"{request.Method} {path} {body}".Trim());
+        if (path == Agents && HttpMethods.IsPost(request.Method))
         {
-            JsonObject made = new JsonObject { ["name"] = "quiz-master", ["displayName"] = body!["displayName"]!.DeepClone(), ["knowsPeople"] = false, ["careful"] = false };
-            Agents.Add(made);
+            NewAgentRequest wish = JsonSerializer.Deserialize<NewAgentRequest>(body, HiveJson.Options)!;
+            agents.Add(new AgentView("quiz-master", wish.DisplayName!));
             http.Response.StatusCode = StatusCodes.Status201Created;
-            await http.Response.WriteAsJsonAsync(made);
-            return;
+            await http.Response.WriteAsJsonAsync(agents[^1], HiveJson.Options);
         }
-
-        if (path == "/api/v1/agents")
+        else if (path == Agents)
         {
-            await http.Response.WriteAsJsonAsync(new JsonObject { ["items"] = new JsonArray([.. Agents.Select((JsonObject one) => one.DeepClone())]) });
-            return;
+            await http.Response.WriteAsJsonAsync(new Page<AgentView>(agents, null), HiveJson.Options);
         }
-
-        if (path.EndsWith("/picture", StringComparison.Ordinal))
+        else if (path.EndsWith("/picture", StringComparison.Ordinal))
         {
-            http.Response.ContentType = "image/jpeg";
-            await http.Response.Body.WriteAsync(new byte[] { 0xFF, 0xD8, 0xFF, 1, 2 });
-            return;
+            http.Response.ContentType = MediaTypeNames.Image.Jpeg;
+            await http.Response.Body.WriteAsync(Jpeg);
         }
-
-        if (path.EndsWith("/runs", StringComparison.Ordinal))
+        else if (path.EndsWith("/runs", StringComparison.Ordinal))
         {
-            await TellAsync(http);
-            return;
+            await TellAsync(http.Response);
         }
-
-        await http.Response.WriteAsJsonAsync(new JsonObject { ["kept"] = 1 });
+        else
+        {
+            await http.Response.WriteAsJsonAsync(new HeardView(1), HiveJson.Options);
+        }
     }
 
-    private static async Task TellAsync(HttpContext http)
+    private static async Task TellAsync(HttpResponse response)
     {
-        Guid run = Guid.NewGuid();
-        Guid talk = Guid.NewGuid();
-        http.Response.ContentType = "text/event-stream";
-        await WriteAsync(http, new JsonObject { ["type"] = "run.started", ["run"] = run, ["conversation"] = talk, ["at"] = DateTimeOffset.UtcNow, ["position"] = 1 });
-        await WriteAsync(http, new JsonObject { ["type"] = "run.completed", ["run"] = run, ["conversation"] = talk, ["at"] = DateTimeOffset.UtcNow, ["position"] = 2, ["answer"] = "Kraa.", ["ending"] = "answered" });
+        RunEventView started = new RunEventView();
+        started.Type = RunEventTypes.Started;
+        started.Run = Guid.NewGuid();
+        started.Conversation = Guid.NewGuid();
+        started.Position = 1;
+        RunEventView completed = new RunEventView();
+        completed.Type = RunEventTypes.Completed;
+        completed.Run = started.Run;
+        completed.Conversation = started.Conversation;
+        completed.Position = 2;
+        completed.Answer = "Kraa.";
+        response.ContentType = MediaTypeNames.Text.EventStream;
+        foreach (RunEventView happened in new RunEventView[] { started, completed })
+        {
+            await response.WriteAsync($"event: {happened.Type}\nid: {happened.Position}\ndata: {JsonSerializer.Serialize(happened, HiveJson.Options)}\n\n");
+        }
     }
 
-    private static Task WriteAsync(HttpContext http, JsonObject happened)
+    private static Task RefuseAsync(HttpResponse response)
     {
-        return http.Response.WriteAsync($"event: {(string)happened["type"]!}\nid: {(int)happened["position"]!}\ndata: {happened.ToJsonString()}\n\n");
-    }
-
-    private static Task RefuseAsync(HttpContext http, int status, string reason, string title)
-    {
-        http.Response.StatusCode = status;
-        http.Response.ContentType = "application/problem+json";
-        return http.Response.WriteAsync(new JsonObject { ["status"] = status, ["title"] = title, ["reason"] = reason }.ToJsonString());
+        ProblemView problem = new ProblemView("This key does not open anything.", StatusCodes.Status401Unauthorized, "no-key");
+        response.StatusCode = StatusCodes.Status401Unauthorized;
+        return response.WriteAsJsonAsync(problem, HiveJson.Options, MediaTypeNames.Application.ProblemJson);
     }
 }

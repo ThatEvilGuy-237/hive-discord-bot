@@ -1,5 +1,3 @@
-using HiveBot.Listening;
-
 namespace HiveBot.Speaking;
 
 public sealed class LookTimes(Manners manners)
@@ -38,12 +36,13 @@ public sealed class LookTimes(Manners manners)
         }
     }
 
-    public void Hears(HeardMessage message, DateTimeOffset now)
+    public void Hears(string from, DateTimeOffset heardAt)
     {
-        firstLine ??= now;
-        lastLine = now;
+        DateTimeOffset counted = heardAt < spoke ? spoke.Value : heardAt;
+        firstLine ??= counted;
+        lastLine = counted;
         lines += 1;
-        IsStillInTalk = IsStillInTalk || (message.From.Id == spokeWith && now - spoke < manners.StillInTalk);
+        IsStillInTalk = IsStillInTalk || (from == spokeWith && counted - spoke < manners.StillInTalk);
     }
 
     public void Speaks(string with, bool byItself, DateTimeOffset now)

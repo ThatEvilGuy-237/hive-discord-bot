@@ -37,7 +37,7 @@ public sealed class PartyTools(Talk talk, BotShelf shelf)
     [Description("Writes down what the person you talk with brings to the party.")]
     public async Task<string> BringToParty([Description("What they bring, like a bag of crisps.")] string thing)
     {
-        await shelf.ChangeAsync<List<string>>("party", (List<string>? things) => [.. things ?? [], $"{talk.Person.Name}: {thing}"]);
+        await shelf.AddAsync("party", $"{talk.Person.Name}: {thing}");
         return "It is on the list.";
     }
 }

@@ -39,6 +39,16 @@ public sealed partial class BotShelf
         }, stop);
     }
 
+    public async Task<IReadOnlyList<T>> ListAsync<T>(string name, CancellationToken stop = default)
+    {
+        return await ReadAsync<List<T>>(name, stop) ?? [];
+    }
+
+    public Task AddAsync<T>(string name, T thing, CancellationToken stop = default)
+    {
+        return ChangeAsync<List<T>>(name, (List<T>? known) => [.. known ?? [], thing], stop);
+    }
+
     private static JsonSerializerOptions CreateJson()
     {
         JsonSerializerOptions options = new JsonSerializerOptions(JsonSerializerDefaults.Web);

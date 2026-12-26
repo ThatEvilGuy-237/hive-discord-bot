@@ -24,7 +24,7 @@ A private message is always an answer away, when you switched private messages o
 
 Whoever it just spoke with is still in a talk with it for 3 minutes. Then a pause of 6 seconds is enough, so nobody has to type @ again.
 
-What the agent reads at that moment stands in `sdk/src/HiveBot.Core/Texts/something-to-add.md` and `still-in-talk.md`. We tried it on 23 made-up moments with the real Hive: a wrong city in a quiz, bleach with vinegar, "see you at six", two people who make up. Claude Haiku 5.5 was right 23 times, Claude Sonnet 5.6 was right 22 times. It said goodbye once when nobody needed it.
+What the agent reads at that moment stands in `sdk/src/HiveBot.Core/Texts/something-to-add.md` and `still-in-talk.md`. We tried it on 23 made-up moments with the real Hive: a wrong city in a quiz, bleach with vinegar, "see you at six", two people who make up. A small, cheap model was right 23 times. A bigger one was right 22 times: it said goodbye once when nobody needed it. So the smallest model is good enough for a channel.
 
 Every look is a question to the agent, so it costs a little. In a channel where people talk all day that is about 20 small questions an hour.
 

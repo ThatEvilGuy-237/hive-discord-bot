@@ -1,13 +1,13 @@
 using System.Collections.Concurrent;
 using System.Text;
-using System.Text.Json.Nodes;
+using PretendDiscord.Payloads;
 using PretendDiscord.World;
 
 namespace PretendDiscord;
 
 public sealed class Town
 {
-    public const int MessageContentFlag = 1 << 19;
+    private const int MessageContentFlag = 1 << 19;
 
     private readonly ConcurrentQueue<Post> posts = [];
     private readonly ConcurrentDictionary<string, Hook> hooks = [];
@@ -23,7 +23,7 @@ public sealed class Town
 
     public Wire Wire { get; } = new Wire();
 
-    public JsonArray Commands { get; set; } = [];
+    public IReadOnlyList<CommandPayload> Commands { get; set; } = [];
 
     public int CommandsSent { get; set; }
 
@@ -37,13 +37,20 @@ public sealed class Town
 
     public IReadOnlyCollection<Hook> Hooks => [.. hooks.Values];
 
-    public ConcurrentQueue<JsonObject> Calls { get; } = [];
+    public ConcurrentQueue<CallAnswerPayload> CallAnswers { get; } = [];
 
-    public int Flags => ReadsMessages ? MessageContentFlag : 0;
+    public ConcurrentQueue<string> Names { get; } = [];
+
+    public ApplicationPayload Application => new ApplicationPayload(Bot.Id, ReadsMessages ? MessageContentFlag : 0, Bot.Name, string.Empty, "none", Owner: Bot.User);
 
     public Server FindServerOf(string room)
     {
         return Servers.First((Server server) => server.Rooms.Any((Room one) => one.Id == room));
+    }
+
+    public Room FindRoom(string id)
+    {
+        return Servers.SelectMany((Server server) => server.Rooms).FirstOrDefault((Room one) => one.Id == id) ?? new Room(id, string.Empty, Room.Private);
     }
 
     public Hook AddHook(string room, string name, bool hasPicture)
@@ -74,9 +81,9 @@ public sealed class Town
         return posts.FirstOrDefault((Post post) => post.Id == id);
     }
 
-    public Room? RoomOfCall(string token)
+    public Room RoomOfCall(string token)
     {
-        return calls.GetValueOrDefault(token);
+        return calls[token];
     }
 
     public async Task<Post> SayAsync(Member who, Room room, string text, string? answerTo = null, params string[] files)
@@ -89,119 +96,65 @@ public sealed class Town
 
     public Task PressAsync(Member who, Room room, Post post, string label)
     {
-        string name = post.Buttons.First(((string Label, string Name) button) => button.Label == label).Name;
-        JsonObject data = new JsonObject { ["custom_id"] = name, ["component_type"] = 2 };
-        JsonObject call = Call(3, who, room, data);
-        call["message"] = Describe(post, Bot, room, []);
-        return Wire.SendAsync("INTERACTION_CREATE", call);
+        Button button = post.Buttons.First((Button one) => one.Label == label);
+        CallPayload call = Call(3, who, room, new CallDataPayload(button.Name, 2));
+        return Wire.SendAsync("INTERACTION_CREATE", call with { Message = Describe(post, Bot, room) });
     }
 
     public Task FillInAsync(Member who, Room room, string form, string field, string words)
     {
-        JsonObject input = new JsonObject { ["type"] = 4, ["id"] = 2, ["custom_id"] = field, ["value"] = words };
-        JsonObject row = new JsonObject { ["type"] = 1, ["id"] = 1, ["components"] = new JsonArray(input) };
-        return Wire.SendAsync("INTERACTION_CREATE", Call(5, who, room, new JsonObject { ["custom_id"] = form, ["components"] = new JsonArray(row) }));
+        RowPayload row = new RowPayload(1, [new ButtonPayload(4, field, Id: 2, Value: words)], 1);
+        return Wire.SendAsync("INTERACTION_CREATE", Call(5, who, room, new CallDataPayload(form, Components: [row])));
     }
 
-    public Task CommandAsync(Member who, Room room, string name, params (string Name, int Type, JsonNode Value)[] options)
+    public Task CommandAsync(Member who, Room room, string name, params OptionPayload[] options)
     {
-        JsonArray given = [];
-        foreach ((string option, int type, JsonNode value) in options)
-        {
-            given.Add((JsonNode)new JsonObject { ["name"] = option, ["type"] = type, ["value"] = value });
-        }
-
-        return Wire.SendAsync("INTERACTION_CREATE", Call(2, who, room, new JsonObject { ["id"] = Ids.Next(), ["name"] = name, ["type"] = 1, ["options"] = given }));
+        return Wire.SendAsync("INTERACTION_CREATE", Call(2, who, room, new CallDataPayload(Id: Ids.Next(), Name: name, Type: 1, Options: options)));
     }
 
-    public JsonObject Describe(Post post, Member author, Room room, string[] files)
+    public MessagePayload Describe(Post post, Member author, Room room, params string[] files)
     {
         Server? server = room.Type == Room.Private ? null : FindServerOf(room.Id);
-        JsonObject message = new JsonObject
-        {
-            ["id"] = post.Id,
-            ["channel_id"] = room.Id,
-            ["type"] = post.AnswerTo is null ? 0 : 19,
-            ["content"] = post.Content,
-            ["timestamp"] = DateTimeOffset.UtcNow.ToString("O"),
-            ["edited_timestamp"] = null,
-            ["tts"] = false,
-            ["pinned"] = false,
-            ["mention_everyone"] = false,
-            ["author"] = AuthorOf(post, author),
-            ["mentions"] = Mentioned(post.Content, server),
-            ["mention_roles"] = new JsonArray(),
-            ["attachments"] = new JsonArray([.. files.Select((string file) => (JsonNode)new JsonObject { ["id"] = Ids.Next(), ["filename"] = file, ["size"] = 100, ["url"] = $"https://cdn.test/{file}", ["proxy_url"] = $"https://cdn.test/{file}", ["content_type"] = file.EndsWith(".png", StringComparison.Ordinal) ? "image/png" : "application/pdf" })]),
-            ["embeds"] = new JsonArray(),
-            ["components"] = post.Components.DeepClone(),
-            ["flags"] = 0,
-        };
-        if (server is not null)
-        {
-            message["guild_id"] = server.Id;
-            message["member"] = author.Describe(false);
-        }
-
-        if (hooks.TryGetValue(post.Author, out Hook? hook))
-        {
-            message["webhook_id"] = hook.Id;
-        }
-
-        if (post.AnswerTo is not null && Find(post.AnswerTo) is Post before)
-        {
-            message["message_reference"] = new JsonObject { ["message_id"] = before.Id, ["channel_id"] = room.Id };
-            Member writer = server?.Members.FirstOrDefault((Member one) => one.Id == before.Author) ?? Bot;
-            message["referenced_message"] = Describe(new Post(before.Id, before.Room, before.Author, before.Content), writer, room, []);
-        }
-
-        return message;
+        Hook? hook = hooks.GetValueOrDefault(post.Author);
+        Post? before = post.AnswerTo is null ? null : Find(post.AnswerTo);
+        return new MessagePayload(
+            post.Id,
+            room.Id,
+            before is null ? 0 : 19,
+            post.Content,
+            DateTimeOffset.UtcNow.ToString("O"),
+            hook is null ? author.User : new UserPayload(hook.Id, hook.Name, null, "0000", true),
+            [.. (server?.Members ?? []).Append(Bot).Where((Member one) => post.Content.Contains($"<@{one.Id}>", StringComparison.Ordinal)).Select((Member one) => one.User)],
+            [.. files.Select(FileOf)],
+            post.Components,
+            GuildId: server?.Id,
+            Member: server is null ? null : author.Describe(),
+            WebhookId: hook?.Id,
+            MessageReference: before is null ? null : new ReferencePayload(before.Id, room.Id),
+            ReferencedMessage: before is null ? null : Describe(new Post(before.Id, before.Room, before.Author, before.Content), WriterOf(before, server), room));
     }
 
-    private JsonObject AuthorOf(Post post, Member author)
+    private static FilePayload FileOf(string name)
     {
-        return hooks.TryGetValue(post.Author, out Hook? hook)
-            ? new JsonObject { ["id"] = hook.Id, ["username"] = hook.Name, ["discriminator"] = "0000", ["avatar"] = null, ["bot"] = true }
-            : author.User;
+        string address = $"https://cdn.test/{name}";
+        return new FilePayload(Ids.Next(), name, 100, address, address, name.EndsWith(".png", StringComparison.Ordinal) ? "image/png" : "application/pdf");
     }
 
-    private JsonArray Mentioned(string text, Server? server)
+    private Member WriterOf(Post post, Server? server)
     {
-        IEnumerable<Member> known = (server?.Members ?? []).Append(Bot);
-        return [.. known.Where((Member one) => text.Contains($"<@{one.Id}>", StringComparison.Ordinal)).Select((Member one) => (JsonNode)one.User)];
+        return server?.Members.FirstOrDefault((Member one) => one.Id == post.Author) ?? Bot;
     }
 
-    private JsonObject Call(int type, Member who, Room room, JsonObject data)
+    private CallPayload Call(int type, Member who, Room room, CallDataPayload data)
     {
         string token = $"call-token-{Ids.Next()}";
         calls[token] = room;
-        JsonObject call = new JsonObject
-        {
-            ["id"] = Ids.Next(),
-            ["application_id"] = Bot.Id,
-            ["type"] = type,
-            ["token"] = token,
-            ["version"] = 1,
-            ["channel_id"] = room.Id,
-            ["locale"] = "en-US",
-            ["entitlements"] = new JsonArray(),
-            ["authorizing_integration_owners"] = new JsonObject(),
-            ["app_permissions"] = "0",
-            ["data"] = data,
-        };
         if (room.Type == Room.Private)
         {
-            call["user"] = who.User;
-            call["channel"] = new JsonObject { ["id"] = room.Id, ["type"] = room.Type };
-            return call;
+            return new CallPayload(Ids.Next(), Bot.Id, type, token, room.Id, new RoomPayload(room.Id, room.Type), data, User: who.User);
         }
 
         Server server = FindServerOf(room.Id);
-        call["guild_id"] = server.Id;
-        call["guild_locale"] = "en-US";
-        call["channel"] = room.Describe(server.Id, Bot.Id, 0);
-        JsonObject member = who.Describe(true);
-        member["permissions"] = who.ManagesTheServer ? "2248473465835073" : "1071698660929";
-        call["member"] = member;
-        return call;
+        return new CallPayload(Ids.Next(), Bot.Id, type, token, room.Id, room.Describe(server.Id, Bot.Id, 0), data, server.Id, who.Describe());
     }
 }

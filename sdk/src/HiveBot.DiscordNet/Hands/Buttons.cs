@@ -10,6 +10,7 @@ namespace HiveBot.DiscordNet.Hands;
 
 public sealed class Buttons(QuestionDesk questions, QuestionBook book, BotWords words, ILogger<Buttons> log) : IOnDiscord
 {
+    private const string Words = "words";
     private const int LongestTitle = 45;
     private const int LongestAnswer = 1000;
 
@@ -42,43 +43,48 @@ public sealed class Buttons(QuestionDesk questions, QuestionBook book, BotWords 
 
     private async Task PressAsync(SocketMessageComponent press)
     {
-        if (ButtonNames.Read(press.Data.CustomId) is not (string what, int number, Guid id))
+        if (ButtonName.Read(press.Data.CustomId) is not ButtonName button)
         {
             return;
         }
 
         Presser presser = PersonMaker.PresserOf(press.User);
-        if (questions.Refuse(id, presser) is string refusal)
+        if (questions.Refuse(button.Question, presser) is string refusal)
         {
             await press.RespondAsync(refusal, ephemeral: true);
             return;
         }
 
-        if (what == ButtonNames.Say)
+        if (button.Kind == ButtonKind.Say)
         {
-            await press.RespondWithModalAsync(FormFor(id));
+            await press.RespondWithModalAsync(FormFor(button.Question));
             return;
         }
 
-        QuestionReply reply = what switch
+        QuestionReply reply = button.Kind switch
         {
-            ButtonNames.Yes => QuestionReply.Yes(id, presser.Person),
-            ButtonNames.Pick => QuestionReply.Say(id, presser.Person, book.Find(id)?.Choices.ElementAtOrDefault(number) ?? string.Empty),
-            _ => QuestionReply.No(id, presser.Person),
+            ButtonKind.Yes => QuestionReply.Yes(button.Question, presser.Person),
+            ButtonKind.Pick => QuestionReply.Say(button.Question, presser.Person, ChoiceOf(button)),
+            _ => QuestionReply.No(button.Question, presser.Person),
         };
         await FinishAsync(press, reply, presser);
     }
 
     private async Task SendAsync(SocketModal form)
     {
-        if (ButtonNames.Read(form.Data.CustomId) is not (_, _, Guid id))
+        if (ButtonName.Read(form.Data.CustomId) is not ButtonName button)
         {
             return;
         }
 
-        string said = form.Data.Components.FirstOrDefault((SocketMessageComponentData one) => one.CustomId == ButtonNames.Words)?.Value?.Trim() ?? string.Empty;
+        string said = form.Data.Components.FirstOrDefault((SocketMessageComponentData one) => one.CustomId == Words)?.Value?.Trim() ?? string.Empty;
         Presser presser = PersonMaker.PresserOf(form.User);
-        await FinishAsync(form, QuestionReply.Say(id, presser.Person, said), presser);
+        await FinishAsync(form, QuestionReply.Say(button.Question, presser.Person, said), presser);
+    }
+
+    private string ChoiceOf(ButtonName button)
+    {
+        return book.Find(button.Question)?.Choices.ElementAtOrDefault(button.Number) ?? string.Empty;
     }
 
     private async Task FinishAsync(IDiscordInteraction what, QuestionReply reply, Presser presser)
@@ -96,8 +102,8 @@ public sealed class Buttons(QuestionDesk questions, QuestionBook book, BotWords 
     {
         OpenQuestion? question = book.Find(id);
         string title = question is null || question.Text.Length > LongestTitle ? words.Answer : question.Text;
-        ModalBuilder form = new ModalBuilder(title, question is null ? "gone" : ButtonNames.Of(ButtonNames.Say, question));
-        form.AddTextInput(words.Answer, ButtonNames.Words, TextInputStyle.Paragraph, minLength: 1, maxLength: LongestAnswer, required: true);
+        ModalBuilder form = new ModalBuilder(title, new ButtonName(ButtonKind.Say, id).ToString());
+        form.AddTextInput(words.Answer, Words, TextInputStyle.Paragraph, minLength: 1, maxLength: LongestAnswer, required: true);
         return form.Build();
     }
 }
