@@ -88,12 +88,17 @@ public sealed class PlaceDesk
                 voice.PickUp(old.Question);
                 break;
             case StartOverNote:
-                lines.Clear();
-                looks.BeginAgain();
-                handOverAt = null;
-                voice.StartOver();
+                ForgetEverything();
                 break;
         }
+    }
+
+    private void ForgetEverything()
+    {
+        lines.Clear();
+        looks.BeginAgain();
+        handOverAt = null;
+        voice.StartOver();
     }
 
     private void Take(MessageNote heard)
@@ -172,22 +177,48 @@ public sealed class PlaceDesk
     private async Task ActAsync(CancellationToken stop)
     {
         await voice.SettleAsync(stop);
-        while (IsFree && (place.IsPrivate ? lines.TakeEverything() : lines.TakeTurn()) is Turn turn)
-        {
-            await SpeakAsync(turn, WhyItSpeaks.Asked, stop);
-            ReadInbox();
-        }
-
+        await AnswerWhoAskedAsync(stop);
         await voice.TellToWaitAsync(lines.Asking, stop);
         DateTimeOffset? look = IsFree ? looks.Next : null;
-        if (look <= Now && lines.TakeEverything() is Turn unasked)
+        if (look <= Now)
         {
-            await SpeakAsync(unasked, looks.IsStillInTalk ? WhyItSpeaks.StillInTalk : WhyItSpeaks.HasSomethingToAdd, stop);
+            await LookWhetherToJoinAsync(stop);
         }
         else if (look is null && handOverAt <= Now)
         {
             looks.BeginAgain();
             await HandOverAsync(lines.TakePlain(), stop);
+        }
+    }
+
+    private async Task AnswerWhoAskedAsync(CancellationToken stop)
+    {
+        Turn? turn = TakeTurn();
+        while (turn is not null)
+        {
+            await SpeakAsync(turn, WhyItSpeaks.Asked, stop);
+            ReadInbox();
+            turn = TakeTurn();
+        }
+    }
+
+    private Turn? TakeTurn()
+    {
+        if (!IsFree)
+        {
+            return null;
+        }
+
+        return place.IsPrivate ? lines.TakeEverything() : lines.TakeTurn();
+    }
+
+    private async Task LookWhetherToJoinAsync(CancellationToken stop)
+    {
+        WhyItSpeaks why = looks.IsStillInTalk ? WhyItSpeaks.StillInTalk : WhyItSpeaks.HasSomethingToAdd;
+        Turn? turn = lines.TakeEverything();
+        if (turn is not null)
+        {
+            await SpeakAsync(turn, why, stop);
         }
     }
 

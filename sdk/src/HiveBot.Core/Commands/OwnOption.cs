@@ -1,21 +1,24 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Reflection;
+using System.Text.Json;
 
 namespace HiveBot.Commands;
 
 public sealed class OwnOption
 {
-    private readonly ParameterInfo parameter;
+    private readonly Type type;
+    private readonly object? usual;
 
     public OwnOption(ParameterInfo parameter)
     {
-        this.parameter = parameter;
-        Type type = Nullable.GetUnderlyingType(parameter.ParameterType) ?? parameter.ParameterType;
-        Name = NameOf(parameter.Name ?? string.Empty);
+        type = Nullable.GetUnderlyingType(parameter.ParameterType) ?? parameter.ParameterType;
+        usual = parameter.HasDefaultValue ? parameter.DefaultValue : null;
+        Name = JsonNamingPolicy.KebabCaseLower.ConvertName(parameter.Name ?? string.Empty);
         About = parameter.GetCustomAttribute<DescriptionAttribute>()?.Description ?? Name;
         IsNeeded = !parameter.HasDefaultValue;
         Choices = type.IsEnum ? [.. Enum.GetNames(type)] : [];
-        Kind = KindOf(type);
+        Kind = FindKind(type);
     }
 
     public string Name { get; }
@@ -28,16 +31,15 @@ public sealed class OwnOption
 
     public IReadOnlyList<string> Choices { get; }
 
-    public string? Usual => parameter is { HasDefaultValue: true, DefaultValue: object usual } ? Convert.ToString(usual, System.Globalization.CultureInfo.InvariantCulture) : null;
+    public string? Usual => usual is null ? null : Convert.ToString(usual, CultureInfo.InvariantCulture);
 
     public object? Read(object? given)
     {
         if (given is null)
         {
-            return IsNeeded ? throw new CommandRefusedException($"It still needs \"{Name}\".") : parameter.DefaultValue;
+            return IsNeeded ? throw new CommandRefusedException($"It still needs \"{Name}\".") : usual;
         }
 
-        Type type = Nullable.GetUnderlyingType(parameter.ParameterType) ?? parameter.ParameterType;
         if (type.IsInstanceOfType(given))
         {
             return given;
@@ -45,15 +47,15 @@ public sealed class OwnOption
 
         try
         {
-            return type.IsEnum ? Enum.Parse(type, given.ToString()!, true) : Convert.ChangeType(given, type, System.Globalization.CultureInfo.InvariantCulture);
+            return Change(given);
         }
-        catch (Exception wrong) when (wrong is FormatException or InvalidCastException or OverflowException or ArgumentException)
+        catch (Exception misfit) when (misfit is FormatException or InvalidCastException or OverflowException or ArgumentException)
         {
             throw new CommandRefusedException($"\"{given}\" does not fit \"{Name}\".");
         }
     }
 
-    private static OptionKind KindOf(Type type)
+    private static OptionKind FindKind(Type type)
     {
         if (type == typeof(string) || type.IsEnum)
         {
@@ -75,13 +77,21 @@ public sealed class OwnOption
             return OptionKind.YesOrNo;
         }
 
-        return type == typeof(Person)
-            ? OptionKind.Person
-            : throw new InvalidOperationException($"A command cannot ask for a {type.Name}. Use text, a number, yes or no, a Person or an enum.");
+        if (type == typeof(Person))
+        {
+            return OptionKind.Person;
+        }
+
+        throw new InvalidOperationException($"A command cannot ask for a {type.Name}. Use text, a number, yes or no, a Person or an enum.");
     }
 
-    private static string NameOf(string name)
+    private object Change(object given)
     {
-        return string.Concat(name.Select((char letter, int at) => char.IsUpper(letter) && at > 0 ? $"-{char.ToLowerInvariant(letter)}" : char.ToLowerInvariant(letter).ToString()));
+        if (type.IsEnum)
+        {
+            return Enum.Parse(type, given.ToString()!, true);
+        }
+
+        return Convert.ChangeType(given, type, CultureInfo.InvariantCulture);
     }
 }

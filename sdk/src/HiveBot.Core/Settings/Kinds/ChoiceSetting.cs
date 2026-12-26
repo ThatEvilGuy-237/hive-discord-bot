@@ -4,25 +4,36 @@ using System.Text.Json;
 
 namespace HiveBot.Settings.Kinds;
 
-public sealed class ChoiceSetting(PropertyInfo property, SettingAttribute mark, Type type, bool mayBeEmpty) : OwnSetting(property, mark)
+public sealed class ChoiceSetting(SettingProperty property) : OwnSetting(property)
 {
     public override SettingKind Kind => SettingKind.Choice;
 
-    public override bool MayBeEmpty => mayBeEmpty;
+    public override bool MayBeEmpty { get; } = property.MayBeEmpty;
 
-    public override IReadOnlyList<SettingChoice> Choices { get; } = [.. type.GetFields(BindingFlags.Public | BindingFlags.Static).Select(Describe)];
+    public override IReadOnlyList<SettingChoice> Choices { get; } = ReadChoices(property.Type);
 
     public override JsonElement Check(JsonElement given, JsonElement now, IPicks picks)
     {
-        bool isEmpty = given.ValueKind == JsonValueKind.Null && MayBeEmpty;
-        bool isKnown = given.ValueKind == JsonValueKind.String && Choices.Any((SettingChoice one) => one.Value == given.GetString());
-        return isEmpty || isKnown ? given : throw Refuse("choose one of the answers.");
+        if (given.ValueKind == JsonValueKind.Null && MayBeEmpty)
+        {
+            return given;
+        }
+
+        bool isText = given.ValueKind == JsonValueKind.String;
+        bool isKnown = isText && Choices.Any((SettingChoice choice) => choice.Value == given.GetString());
+        return isKnown ? given : throw Refuse("choose one of the answers.");
     }
 
-    private static SettingChoice Describe(FieldInfo one)
+    private static IReadOnlyList<SettingChoice> ReadChoices(Type type)
     {
-        string value = JsonNamingPolicy.KebabCaseLower.ConvertName(one.Name);
-        string? title = one.GetCustomAttribute<DescriptionAttribute>()?.Description;
-        return new SettingChoice(value, title ?? value.ToSentence());
+        FieldInfo[] values = type.GetFields(BindingFlags.Public | BindingFlags.Static);
+        return [.. values.Select(Describe)];
+    }
+
+    private static SettingChoice Describe(FieldInfo value)
+    {
+        string word = JsonNamingPolicy.KebabCaseLower.ConvertName(value.Name);
+        string? title = value.GetCustomAttribute<DescriptionAttribute>()?.Description;
+        return new SettingChoice(word, title ?? word.ToSentence());
     }
 }

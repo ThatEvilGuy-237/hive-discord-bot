@@ -66,8 +66,8 @@ public sealed class LookTimes(Manners manners)
         IsStillInTalk = false;
     }
 
-    private static DateTimeOffset Earliest(DateTimeOffset one, DateTimeOffset other)
+    private static DateTimeOffset Earliest(DateTimeOffset first, DateTimeOffset second)
     {
-        return one < other ? one : other;
+        return first < second ? first : second;
     }
 }

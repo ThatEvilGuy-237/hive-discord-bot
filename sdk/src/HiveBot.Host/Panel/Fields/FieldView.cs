@@ -27,23 +27,29 @@ public sealed record FieldView(string Name, string Title, SettingKind Kind, Json
 
     public static IReadOnlyList<FieldView> AllOf(OwnSettings? settings)
     {
-        return settings is null ? [] : [.. settings.All.Select((OwnSetting one) => Of(one, settings))];
+        if (settings is null)
+        {
+            return [];
+        }
+
+        return [.. settings.All.Select((OwnSetting setting) => Of(setting, settings))];
     }
 
-    private static FieldView Of(OwnSetting one, OwnSettings settings)
+    private static FieldView Of(OwnSetting setting, OwnSettings settings)
     {
-        return new FieldView(one.Name, one.Title, one.Kind, settings.NowOf(one), settings.UsualOf(one)) with
+        FieldView view = new FieldView(setting.Name, setting.Title, setting.Kind, settings.ShowNow(setting), settings.ShowUsual(setting));
+        return view with
         {
-            Hint = one.Hint,
-            Group = one.Group,
-            IsMany = one.IsMany,
-            MayBeEmpty = one.MayBeEmpty,
-            Least = one.Least,
-            Most = one.Most,
-            Longest = one.Longest,
-            Lines = one.Lines,
-            Choices = one.Choices,
-            Marks = one.Marks,
+            Hint = setting.Hint,
+            Group = setting.Group,
+            IsMany = setting.IsMany,
+            MayBeEmpty = setting.MayBeEmpty,
+            Least = setting.Least,
+            Most = setting.Most,
+            Longest = setting.Longest,
+            Lines = setting.Lines,
+            Choices = setting.Choices,
+            Marks = setting.Marks,
         };
     }
 }

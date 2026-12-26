@@ -5,7 +5,8 @@ using Microsoft.Extensions.Logging;
 
 namespace HiveBot.DiscordNet.Lines;
 
-public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> hands, Diary diary, ILogger<DiscordLine> log) : IChanges, IAsyncDisposable
+public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> hands, Diary diary, ILogger<DiscordLine> log)
+    : IChanges, IAsyncDisposable
 {
     private static readonly TimeSpan[] Pauses = [TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(60)];
 
@@ -27,7 +28,7 @@ public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> ha
         {
             await StopAsync();
             trying = new CancellationTokenSource();
-            Become(DiscordStatus.Connecting);
+            Change(DiscordStatus.Connecting);
             _ = ConnectAsync(token, trying.Token);
         }
         finally
@@ -42,7 +43,7 @@ public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> ha
         try
         {
             await StopAsync();
-            Become(DiscordStatus.Off);
+            Change(DiscordStatus.Off);
         }
         finally
         {
@@ -83,8 +84,14 @@ public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> ha
                 }
             }
 
-            await Task.Delay(Pauses[Math.Min(tries, Pauses.Length - 1)], stop).ContinueWith((Task _) => { }, TaskScheduler.Default);
+            await PauseAsync(tries, stop);
         }
+    }
+
+    private static async Task PauseAsync(int tries, CancellationToken stop)
+    {
+        int pause = Math.Min(tries, Pauses.Length - 1);
+        await Task.Delay(Pauses[pause], stop).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
     }
 
     private DiscordSocketClient Prepare()
@@ -111,27 +118,29 @@ public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> ha
         }
 
         bool isNew = State.Status != DiscordStatus.On;
-        Become(DiscordStatus.On);
-        _ = Task.Run(async () =>
-        {
-            if (isNew)
-            {
-                await diary.WriteAsync(new DiaryEntry(DiaryKind.Connected, ready.CurrentUser.Username));
-            }
-
-            foreach (IOnDiscord hand in hands)
-            {
-                await hand.BeginAsync(ready);
-            }
-        });
+        Change(DiscordStatus.On);
+        _ = Task.Run(() => BeginAsync(ready, isNew));
         return Task.CompletedTask;
+    }
+
+    private async Task BeginAsync(DiscordSocketClient ready, bool isNew)
+    {
+        if (isNew)
+        {
+            await diary.WriteAsync(new DiaryEntry(DiaryKind.Connected, ready.CurrentUser.Username));
+        }
+
+        foreach (IOnDiscord hand in hands)
+        {
+            await hand.BeginAsync(ready);
+        }
     }
 
     private Task BackAsync(DiscordSocketClient back)
     {
         if (back == client && State.Status == DiscordStatus.Away)
         {
-            Become(back.CurrentUser is null ? DiscordStatus.Connecting : DiscordStatus.On);
+            Change(back.CurrentUser is null ? DiscordStatus.Connecting : DiscordStatus.On);
         }
 
         return Task.CompletedTask;
@@ -139,7 +148,14 @@ public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> ha
 
     private async Task DisconnectedAsync(DiscordSocketClient gone, Exception problem)
     {
-        if (gone == client && trying is { IsCancellationRequested: false } && !await MayTryAgainAsync(problem))
+        bool isStopping = trying is null || trying.IsCancellationRequested;
+        if (gone != client || isStopping)
+        {
+            return;
+        }
+
+        bool mayTryAgain = await MayTryAgainAsync(problem);
+        if (!mayTryAgain)
         {
             _ = Task.Run(gone.StopAsync);
         }
@@ -147,13 +163,14 @@ public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> ha
 
     private async Task<bool> MayTryAgainAsync(Exception problem)
     {
-        if (DiscordTroubles.FinalWordOf(problem) is not string final)
+        string? final = DiscordTroubles.FindFinalWord(problem);
+        if (final is null)
         {
-            Become(DiscordStatus.Away, DiscordTroubles.NoAnswer);
+            Change(DiscordStatus.Away, DiscordTroubles.NoAnswer);
             return true;
         }
 
-        Become(DiscordStatus.Refused, final);
+        Change(DiscordStatus.Refused, final);
         await diary.WriteAsync(new DiaryEntry(DiaryKind.WentWrong, final));
         return false;
     }
@@ -165,15 +182,18 @@ public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> ha
             await trying.CancelAsync();
         }
 
-        if (client is DiscordSocketClient old)
+        if (client is null)
         {
-            client = null;
-            await old.StopAsync();
-            await old.DisposeAsync();
+            return;
         }
+
+        DiscordSocketClient old = client;
+        client = null;
+        await old.StopAsync();
+        await old.DisposeAsync();
     }
 
-    private void Become(DiscordStatus status, string? problem = null)
+    private void Change(DiscordStatus status, string? problem = null)
     {
         State = new DiscordState(status, problem);
         Changed?.Invoke();
@@ -181,7 +201,8 @@ public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> ha
 
     private Task WriteAsync(LogMessage line)
     {
-        LogLevel level = line.Severity is LogSeverity.Critical or LogSeverity.Error ? LogLevel.Warning : LogLevel.Debug;
+        bool isTrouble = line.Severity is LogSeverity.Critical or LogSeverity.Error;
+        LogLevel level = isTrouble ? LogLevel.Warning : LogLevel.Debug;
         log.Log(level, line.Exception, "{Source}: {Message}", line.Source, line.Message);
         return Task.CompletedTask;
     }

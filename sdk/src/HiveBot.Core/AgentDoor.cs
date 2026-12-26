@@ -9,20 +9,27 @@ public sealed class AgentDoor(Talk talk, IPlaces places, Listener listener, BotW
 {
     public async Task<string> AskAsync(string question, Agent? elsewhere = null, CancellationToken stop = default)
     {
-        ChannelSettings? settings = places.SettingsOf(talk.Place);
-        if (settings is not { IsOn: true })
-        {
-            settings = elsewhere is null ? null : new ChannelSettings(talk.Place.Id, talk.Place.Name, elsewhere.Id, SpeakWay.WhenAsked);
-        }
-
+        ChannelSettings? settings = FindSettings(elsewhere);
         IRoom? room = await places.RoomOfAsync(talk.Place, stop);
         if (settings is null || room is null)
         {
             return words.NobodyHere;
         }
 
+        HeardMessage message = new HeardMessage(string.Empty, talk.Place, talk.Person, question, true, time.GetUtcNow());
         CatchingRoom catching = new CatchingRoom(room);
-        listener.Hear(new HeardMessage(string.Empty, talk.Place, talk.Person, question, true, time.GetUtcNow()), settings, catching);
+        listener.Hear(message, settings, catching);
         return await catching.Answer.WaitAsync(stop);
+    }
+
+    private ChannelSettings? FindSettings(Agent? elsewhere)
+    {
+        ChannelSettings? settings = places.SettingsOf(talk.Place);
+        if (settings is not null && settings.IsOn)
+        {
+            return settings;
+        }
+
+        return elsewhere is null ? null : ChannelSettings.Begin(talk.Place.Id, talk.Place.Name) with { Agent = elsewhere.Id };
     }
 }

@@ -7,58 +7,94 @@ internal static class SettingMaker
 {
     public static bool HasSettings(Type type)
     {
-        return type.IsClass && type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Any((PropertyInfo one) => one.IsDefined(typeof(SettingAttribute)));
+        return type.IsClass && ReadProperties(type).Count > 0;
     }
 
-    public static OwnSetting? Make(PropertyInfo property, object settings, ISeal seal)
+    public static IReadOnlyList<OwnSetting> MakeAll(object settings, ISeal seal)
     {
-        if (property.GetCustomAttribute<SettingAttribute>() is not SettingAttribute mark)
-        {
-            return null;
-        }
-
-        string name = $"{property.DeclaringType!.Name}.{property.Name}";
-        if (property.GetSetMethod() is null || property.GetGetMethod() is null)
-        {
-            throw new InvalidOperationException($"{name} needs \"get; set;\" to be a setting.");
-        }
-
-        Type type = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
-        bool mayBeEmpty = type != property.PropertyType;
-        if (type == typeof(bool) && !mayBeEmpty)
-        {
-            return new SwitchSetting(property, mark);
-        }
-
-        if (type == typeof(int) || type == typeof(long) || type == typeof(double) || type == typeof(decimal))
-        {
-            return new NumberSetting(property, mark, type, mayBeEmpty);
-        }
-
-        if (type == typeof(string))
-        {
-            return mark.Secret ? new SecretSetting(property, mark, seal) : new TextSetting(property, mark, (string?)property.GetValue(settings));
-        }
-
-        if (type == typeof(TimeSpan))
-        {
-            return new TimeSetting(property, mark, mayBeEmpty);
-        }
-
-        if (type.IsEnum)
-        {
-            return new ChoiceSetting(property, mark, type, mayBeEmpty);
-        }
-
-        return typeof(IEnumerable<string>).IsAssignableFrom(type)
-            ? new ListSetting(property, mark)
-            : MakePick<Place>(property, mark, SettingKind.Channel) ?? MakePick<Role>(property, mark, SettingKind.Role) ?? MakePick<Agent>(property, mark, SettingKind.Agent)
-            ?? throw new InvalidOperationException($"{name} cannot be a setting. Use bool, a number, a text, an enum, TimeSpan, a list of texts, or one or more of Place, Role and Agent.");
+        IReadOnlyList<SettingProperty> properties = ReadProperties(settings.GetType());
+        return [.. properties.Select((SettingProperty property) => Make(property, settings, seal))];
     }
 
-    private static PickSetting? MakePick<TPick>(PropertyInfo property, SettingAttribute mark, SettingKind kind) where TPick : IPick
+    private static IReadOnlyList<SettingProperty> ReadProperties(Type type)
     {
-        bool isMany = typeof(IEnumerable<TPick>).IsAssignableFrom(property.PropertyType);
-        return isMany || property.PropertyType == typeof(TPick) ? new PickSetting(property, mark, kind, isMany) : null;
+        List<SettingProperty> properties = [];
+        foreach (PropertyInfo property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            SettingAttribute? attribute = property.GetCustomAttribute<SettingAttribute>();
+            if (attribute is not null)
+            {
+                properties.Add(new SettingProperty(property, attribute));
+            }
+        }
+
+        return properties;
+    }
+
+    private static OwnSetting Make(SettingProperty property, object settings, ISeal seal)
+    {
+        if (!property.CanChange)
+        {
+            throw new InvalidOperationException($"{property.FullName} needs \"get; set;\" to be a setting.");
+        }
+
+        if (property.IsOne<string>())
+        {
+            string? usual = (string?)property.Property.GetValue(settings);
+            return property.Attribute.Secret ? new SecretSetting(property, seal) : new TextSetting(property, usual);
+        }
+
+        if (property.IsOne<bool>() && !property.MayBeEmpty)
+        {
+            return new SwitchSetting(property);
+        }
+
+        if (property.IsOne<TimeSpan>())
+        {
+            return new TimeSetting(property);
+        }
+
+        if (property.Type.IsEnum)
+        {
+            return new ChoiceSetting(property);
+        }
+
+        if (NumberSetting.Fits(property))
+        {
+            return new NumberSetting(property);
+        }
+
+        if (property.IsMany<string>())
+        {
+            return new ListSetting(property);
+        }
+
+        return MakePick(property) ?? throw new InvalidOperationException(SayWhatFits(property));
+    }
+
+    private static PickSetting? MakePick(SettingProperty property)
+    {
+        if (property.IsOne<Place>() || property.IsMany<Place>())
+        {
+            return new PickSetting(property, SettingKind.Channel, property.IsMany<Place>());
+        }
+
+        if (property.IsOne<Role>() || property.IsMany<Role>())
+        {
+            return new PickSetting(property, SettingKind.Role, property.IsMany<Role>());
+        }
+
+        if (property.IsOne<Agent>() || property.IsMany<Agent>())
+        {
+            return new PickSetting(property, SettingKind.Agent, property.IsMany<Agent>());
+        }
+
+        return null;
+    }
+
+    private static string SayWhatFits(SettingProperty property)
+    {
+        return $"{property.FullName} cannot be a setting. Use bool, a number, a text, an enum, TimeSpan, "
+            + "a list of texts, or one or more of Place, Role and Agent.";
     }
 }

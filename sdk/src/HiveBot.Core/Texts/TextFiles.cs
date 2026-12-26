@@ -13,7 +13,12 @@ public static class TextFiles
 
     private static string Load(string name)
     {
-        using Stream file = typeof(TextFiles).Assembly.GetManifestResourceStream(name) ?? throw new InvalidOperationException($"There is no text called \"{name}\".");
+        using Stream? file = typeof(TextFiles).Assembly.GetManifestResourceStream(name);
+        if (file is null)
+        {
+            throw new InvalidOperationException($"There is no text called \"{name}\".");
+        }
+
         using StreamReader reader = new StreamReader(file);
         return reader.ReadToEnd().Trim();
     }

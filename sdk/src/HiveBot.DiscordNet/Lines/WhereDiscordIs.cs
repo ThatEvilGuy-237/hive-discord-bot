@@ -7,7 +7,8 @@ namespace HiveBot.DiscordNet.Lines;
 
 public sealed record WhereDiscordIs(Uri? Api, string? Gateway)
 {
-    private const GatewayIntents Needed = GatewayIntents.Guilds | GatewayIntents.GuildMessages | GatewayIntents.DirectMessages | GatewayIntents.MessageContent;
+    private const GatewayIntents Needed =
+        GatewayIntents.Guilds | GatewayIntents.GuildMessages | GatewayIntents.DirectMessages | GatewayIntents.MessageContent;
 
     public static WhereDiscordIs Real { get; } = new WhereDiscordIs(null, null);
 

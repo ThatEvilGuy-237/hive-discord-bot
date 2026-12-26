@@ -1,9 +1,8 @@
-using System.Reflection;
 using System.Text.Json;
 
 namespace HiveBot.Settings.Kinds;
 
-public sealed class PickSetting(PropertyInfo property, SettingAttribute mark, SettingKind kind, bool isMany) : OwnSetting(property, mark)
+public sealed class PickSetting(SettingProperty property, SettingKind kind, bool isMany) : OwnSetting(property)
 {
     private const int MostPicks = 50;
     private const string Id = "id";
@@ -16,34 +15,45 @@ public sealed class PickSetting(PropertyInfo property, SettingAttribute mark, Se
 
     public override JsonElement Check(JsonElement given, JsonElement now, IPicks picks)
     {
-        if (!isMany)
+        if (isMany)
         {
-            return given.ValueKind == JsonValueKind.Null ? given : Find(given, [now], picks);
+            return CheckMany(given, now, picks);
         }
 
+        return given.ValueKind == JsonValueKind.Null ? given : Find(given, [now], picks);
+    }
+
+    private static bool HasId(JsonElement pick, string? id)
+    {
+        return pick.ValueKind == JsonValueKind.Object && pick.GetProperty(Id).GetString() == id;
+    }
+
+    private JsonElement CheckMany(JsonElement given, JsonElement now, IPicks picks)
+    {
         if (given.ValueKind != JsonValueKind.Array || given.GetArrayLength() > MostPicks)
         {
             throw Refuse($"choose at most {MostPicks}.");
         }
 
         IReadOnlyList<JsonElement> before = [.. now.EnumerateArray()];
-        IReadOnlyList<JsonElement> found = [.. given.EnumerateArray().Select((JsonElement one) => Find(one, before, picks))];
-        return JsonSerializer.SerializeToElement(found, BotShelf.Json);
+        IEnumerable<JsonElement> found = given.EnumerateArray().Select((JsonElement wanted) => Find(wanted, before, picks));
+        return JsonSerializer.SerializeToElement(found.ToList(), BotShelf.Json);
     }
 
     private JsonElement Find(JsonElement wanted, IReadOnlyList<JsonElement> before, IPicks picks)
     {
         string? id = wanted.ValueKind == JsonValueKind.String ? wanted.GetString() : null;
-        if (id is not null && picks.Find(kind, id) is IPick pick)
+        IPick? pick = id is null ? null : picks.Find(kind, id);
+        if (pick is not null)
         {
             return JsonSerializer.SerializeToElement(pick, pick.GetType(), BotShelf.Json);
         }
 
-        foreach (JsonElement one in before.Where((JsonElement one) => one.ValueKind == JsonValueKind.Object))
+        foreach (JsonElement known in before)
         {
-            if (one.GetProperty(Id).GetString() == id)
+            if (HasId(known, id))
             {
-                return one;
+                return known;
             }
         }
 

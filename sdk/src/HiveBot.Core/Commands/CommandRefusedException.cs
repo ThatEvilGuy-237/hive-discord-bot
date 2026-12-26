@@ -1,3 +1,3 @@
 namespace HiveBot.Commands;
 
-public sealed class CommandRefusedException(string message) : Exception(message);
+public sealed class CommandRefusedException(string message) : RefusedException(message);

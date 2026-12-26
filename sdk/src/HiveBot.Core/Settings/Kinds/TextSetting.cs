@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -7,12 +5,12 @@ namespace HiveBot.Settings.Kinds;
 
 public sealed partial class TextSetting : OwnSetting
 {
-    public TextSetting(PropertyInfo property, SettingAttribute mark, string? usual) : base(property, mark)
+    public TextSetting(SettingProperty property, string? usual) : base(property)
     {
-        Lines = mark.Lines;
-        Longest = property.GetCustomAttribute<MaxLengthAttribute>()?.Length ?? DiscordLimits.Message;
-        MayBeEmpty = property.GetCustomAttribute<RequiredAttribute>() is null;
-        Marks = [.. Mark().Matches(usual ?? string.Empty).Select((Match one) => one.Value).Distinct()];
+        Lines = property.Attribute.Lines;
+        Longest = property.LongestText ?? DiscordLimits.Message;
+        MayBeEmpty = !property.IsRequired;
+        Marks = FindMarks(usual ?? string.Empty);
     }
 
     public override SettingKind Kind => SettingKind.Text;
@@ -27,18 +25,34 @@ public sealed partial class TextSetting : OwnSetting
 
     public override JsonElement Check(JsonElement given, JsonElement now, IPicks picks)
     {
-        string text = given.ValueKind switch
-        {
-            JsonValueKind.String => given.GetString()!.Trim(),
-            JsonValueKind.Null => string.Empty,
-            _ => throw Refuse("write a text."),
-        };
+        string text = ReadText(given);
         if (text.Length == 0 && !MayBeEmpty)
         {
             throw Refuse("this cannot be empty.");
         }
 
-        return text.Length <= Longest ? JsonSerializer.SerializeToElement(text) : throw Refuse($"write at most {Longest} characters.");
+        if (text.Length > Longest)
+        {
+            throw Refuse($"write at most {Longest} characters.");
+        }
+
+        return JsonSerializer.SerializeToElement(text);
+    }
+
+    private static IReadOnlyList<string> FindMarks(string text)
+    {
+        IEnumerable<string> found = Mark().Matches(text).Select((Match match) => match.Value);
+        return [.. found.Distinct()];
+    }
+
+    private string ReadText(JsonElement given)
+    {
+        return given.ValueKind switch
+        {
+            JsonValueKind.String => given.GetString()!.Trim(),
+            JsonValueKind.Null => string.Empty,
+            _ => throw Refuse("write a text."),
+        };
     }
 
     [GeneratedRegex(@"\{[a-z][a-z-]*\}", RegexOptions.CultureInvariant)]

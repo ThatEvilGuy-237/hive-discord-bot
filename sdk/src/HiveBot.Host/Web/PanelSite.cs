@@ -10,22 +10,34 @@ internal static class PanelSite
     private const string FirstPage = "index.html";
     private const string NamedByContent = "/assets";
     private const string NotBuilt = "The panel is not built yet. Run \"npm ci\" and \"npm run build\" in the folder panel, and start the bot again.";
-    private const string OnlyOwnParts =
-        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://cdn.discordapp.com; font-src 'self'; connect-src 'self'; "
-        + "manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+
+    private static readonly string OnlyOwnParts = string.Join(
+        "; ",
+        "default-src 'none'",
+        "script-src 'self'",
+        "style-src 'self'",
+        "img-src 'self' data: blob: https://cdn.discordapp.com",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "manifest-src 'self'",
+        "worker-src 'self'",
+        "form-action 'self'",
+        "base-uri 'none'",
+        "frame-ancestors 'none'");
 
     public static void ServePanel(this WebApplication app, string folder)
     {
-        if (!File.Exists(Path.Combine(folder, FirstPage)))
+        bool isBuilt = File.Exists(Path.Combine(folder, FirstPage));
+        if (!isBuilt)
         {
-            app.MapWhen(IsForThePanel, (IApplicationBuilder site) => site.Run((HttpContext http) => http.Response.WriteAsync(NotBuilt)));
+            app.MapWhen(IsForThePanel, (IApplicationBuilder site) => site.Run(SayItIsNotBuiltAsync));
             return;
         }
 
         PhysicalFileProvider files = new PhysicalFileProvider(folder);
         StaticFileOptions options = new StaticFileOptions();
         options.FileProvider = files;
-        options.OnPrepareResponse = SetKeeping;
+        options.OnPrepareResponse = SetCaching;
         app.MapWhen(IsForThePanel, (IApplicationBuilder site) =>
         {
             site.UseStaticFiles(options);
@@ -39,12 +51,12 @@ internal static class PanelSite
         headers.ContentSecurityPolicy = OnlyOwnParts;
         headers.XContentTypeOptions = "nosniff";
         headers["Referrer-Policy"] = "no-referrer";
+        headers["Permissions-Policy"] = "camera=(), geolocation=(), microphone=(), payment=()";
         if (http.Request.IsHttps)
         {
             headers["Cross-Origin-Opener-Policy"] = "same-origin";
         }
 
-        headers["Permissions-Policy"] = "camera=(), geolocation=(), microphone=(), payment=()";
         return next(http);
     }
 
@@ -53,15 +65,20 @@ internal static class PanelSite
         return http.GetEndpoint() is null && !http.Request.Path.StartsWithSegments("/api");
     }
 
-    private static void SetKeeping(StaticFileResponseContext context)
+    private static Task SayItIsNotBuiltAsync(HttpContext http)
     {
-        context.Context.Response.Headers.CacheControl = context.Context.Request.Path.StartsWithSegments(NamedByContent) ? Caching.Forever : Caching.AskEveryTime;
+        return http.Response.WriteAsync(NotBuilt);
+    }
+
+    private static void SetCaching(StaticFileResponseContext file)
+    {
+        bool isNamedByContent = file.Context.Request.Path.StartsWithSegments(NamedByContent);
+        file.Context.Response.Headers.CacheControl = isNamedByContent ? Caching.Forever : Caching.AskEveryTime;
     }
 
     private static async Task SendFirstPageAsync(HttpContext http, PhysicalFileProvider files)
     {
-        bool reads = HttpMethods.IsGet(http.Request.Method) || HttpMethods.IsHead(http.Request.Method);
-        if (!reads || Path.HasExtension(http.Request.Path))
+        if (!AsksForAPage(http.Request))
         {
             http.Response.StatusCode = StatusCodes.Status404NotFound;
             return;
@@ -70,5 +87,11 @@ internal static class PanelSite
         http.Response.ContentType = "text/html; charset=utf-8";
         http.Response.Headers.CacheControl = Caching.AskEveryTime;
         await http.Response.SendFileAsync(files.GetFileInfo(FirstPage), http.RequestAborted);
+    }
+
+    private static bool AsksForAPage(HttpRequest request)
+    {
+        bool onlyReads = HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method);
+        return onlyReads && !Path.HasExtension(request.Path);
     }
 }

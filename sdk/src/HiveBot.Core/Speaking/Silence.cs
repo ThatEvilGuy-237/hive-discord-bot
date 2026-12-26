@@ -2,13 +2,17 @@ namespace HiveBot.Speaking;
 
 public static class Silence
 {
-    public const string Words = "(nothing to add)";
-
-    private const int RoomForDecoration = 12;
+    private const string Words = "nothing to add";
+    private const int LongestSilence = 30;
 
     public static bool Is(string text)
     {
         string plain = text.Trim();
-        return plain.Length == 0 || (plain.Length < Words.Length + RoomForDecoration && plain.Contains("nothing to add", StringComparison.OrdinalIgnoreCase));
+        if (plain.Length == 0)
+        {
+            return true;
+        }
+
+        return plain.Length < LongestSilence && plain.Contains(Words, StringComparison.OrdinalIgnoreCase);
     }
 }

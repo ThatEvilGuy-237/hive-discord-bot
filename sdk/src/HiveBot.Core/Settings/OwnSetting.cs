@@ -7,13 +7,13 @@ public abstract class OwnSetting
 {
     private readonly PropertyInfo property;
 
-    protected OwnSetting(PropertyInfo property, SettingAttribute mark)
+    protected OwnSetting(SettingProperty source)
     {
-        this.property = property;
+        property = source.Property;
         Name = JsonNamingPolicy.CamelCase.ConvertName(property.Name);
-        Title = mark.Title;
-        Hint = mark.Hint;
-        Group = mark.Group;
+        Title = source.Attribute.Title;
+        Hint = source.Attribute.Hint;
+        Group = source.Attribute.Group;
     }
 
     public string Name { get; }

@@ -20,11 +20,11 @@ public sealed class ToolSwitches(EngineShelf shelf) : IBook, IChanges
     {
         if (isOn)
         {
-            await off.RemoveAsync((string one) => one == tool.Name, stop);
+            await off.RemoveAsync((string name) => name == tool.Name, stop);
         }
         else
         {
-            await off.PutAsync(tool.Name, (string one) => one == tool.Name, stop);
+            await off.PutAsync(tool.Name, (string name) => name == tool.Name, stop);
         }
 
         Changed?.Invoke();

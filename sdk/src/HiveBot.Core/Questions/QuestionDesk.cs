@@ -20,19 +20,29 @@ public sealed class QuestionDesk(QuestionBook book, DeskRoom desks, BotWords wor
             return null;
         }
 
-        return Rule.Who == WhoAnswers.OneRole
-            ? BotWords.Fill(words.NotForYourRole, Rule.RoleName ?? string.Empty)
-            : BotWords.Fill(words.NotForYou, question.Asker.Name);
+        return SayForWhomItIs(question);
     }
 
     public string? Answer(QuestionReply reply, Caller caller)
     {
-        if (Refuse(reply.Question, caller) is string refusal)
+        string? refusal = Refuse(reply.Question, caller);
+        if (refusal is not null)
         {
             return refusal;
         }
 
         OpenQuestion? question = book.Find(reply.Question);
-        return question is not null && desks.Of(question.Place).TakesReply(reply) ? null : words.AlreadyAnswered;
+        bool isTaken = question is not null && desks.Of(question.Place).TakesReply(reply);
+        return isTaken ? null : words.AlreadyAnswered;
+    }
+
+    private string SayForWhomItIs(OpenQuestion question)
+    {
+        if (Rule.Who == WhoAnswers.OneRole)
+        {
+            return words.NotForYourRole.Fill("name", Rule.RoleName ?? string.Empty);
+        }
+
+        return words.NotForYou.Fill("name", question.Asker.Name);
     }
 }

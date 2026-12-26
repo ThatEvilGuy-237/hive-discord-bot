@@ -56,7 +56,7 @@ public sealed class SettingTests : IAsyncLifetime
         Assert.Equal("attic", Now.Kitchen!.Name);
         Assert.Equal([new Role("9", "Cooks")], Now.Cooks);
         Assert.Equal(new Agent("raven", "Old raven"), Now.Waiter);
-        Assert.Equal("90", Order.NowOf(Order.All[5]).ToString());
+        Assert.Equal("90", Order.ShowNow(Order.All[5]).ToString());
 
         await using TestBot again = await TestBot.StartAsync(bot.Folder, (IServiceCollection services) => services.AddCommands<TestCommands>());
         OrderSettings kept = again.Get<OrderSettings>();
@@ -70,10 +70,10 @@ public sealed class SettingTests : IAsyncLifetime
     {
         await SaveAsync("""{ "most": 7, "wait": 600, "thanks": "Thanks, {name}! {what} is coming." }""");
         Assert.Equal("""{"order":{"most":7}}""", await KeptAsync());
-        Assert.False(Order.IsUsual(Order.All[1]));
+        Assert.True(Order.IsChanged(Order.All[1]));
         await SaveAsync("""{ "most": 5 }""");
         Assert.Equal("""{"order":{}}""", await KeptAsync());
-        Assert.True(Order.IsUsual(Order.All[1]));
+        Assert.False(Order.IsChanged(Order.All[1]));
         await SaveAsync("""{ "kitchen": "77" }""");
         await SaveAsync("""{ "kitchen": null }""");
         Assert.Null(Now.Kitchen);
@@ -83,10 +83,10 @@ public sealed class SettingTests : IAsyncLifetime
     public async Task ASecretIsSealedAndNeverShown()
     {
         OwnSetting key = Order.All[^1];
-        Assert.Equal(JsonValueKind.False, Order.NowOf(key).ValueKind);
+        Assert.Equal(JsonValueKind.False, Order.ShowNow(key).ValueKind);
         await SaveAsync("""{ "key": " abc123 " }""");
         Assert.Equal("abc123", Now.Key);
-        Assert.Equal(JsonValueKind.True, Order.NowOf(key).ValueKind);
+        Assert.Equal(JsonValueKind.True, Order.ShowNow(key).ValueKind);
         Assert.Equal("""{"order":{"key":"321cba"}}""", await KeptAsync());
         await using TestBot again = await TestBot.StartAsync(bot.Folder, (IServiceCollection services) => services.AddCommands<TestCommands>());
         Assert.Equal("abc123", again.Get<OrderSettings>().Key);

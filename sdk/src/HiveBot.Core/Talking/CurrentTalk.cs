@@ -6,7 +6,7 @@ public sealed class CurrentTalk
 
     public Talk Talk => talk ?? throw new InvalidOperationException("Nobody talks here. A Talk only exists while a tool or a command works.");
 
-    public void Is(Talk now)
+    public void Set(Talk now)
     {
         talk = now;
     }

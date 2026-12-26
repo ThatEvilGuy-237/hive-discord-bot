@@ -14,18 +14,30 @@ public sealed partial record TypedCommand(string Name, IReadOnlyDictionary<strin
 
         string name = typed.Groups["name"].Value;
         string rest = typed.Groups["rest"].Value.Trim();
-        IReadOnlyList<OwnOption> options = known.FirstOrDefault((OwnCommand one) => one.Name == name)?.Options ?? [];
-        return new TypedCommand(name, ReadOptions(rest, options));
+        OwnCommand? command = known.FirstOrDefault((OwnCommand candidate) => candidate.Name == name);
+        return new TypedCommand(name, ReadOptions(rest, command?.Options ?? []));
     }
 
     private static Dictionary<string, object> ReadOptions(string rest, IReadOnlyList<OwnOption> options)
     {
-        Dictionary<string, object> given = [];
         if (rest.Length == 0 || options.Count == 0)
         {
-            return given;
+            return [];
         }
 
+        IReadOnlyList<OptionMark> marks = FindMarks(rest, options);
+        if (marks.Count > 0)
+        {
+            return ReadMarked(rest, marks);
+        }
+
+        Dictionary<string, object> given = [];
+        given[options[0].Name] = rest;
+        return given;
+    }
+
+    private static IReadOnlyList<OptionMark> FindMarks(string rest, IReadOnlyList<OwnOption> options)
+    {
         List<OptionMark> marks = [];
         foreach (OwnOption option in options)
         {
@@ -36,14 +48,14 @@ public sealed partial record TypedCommand(string Name, IReadOnlyDictionary<strin
             }
         }
 
-        if (marks.Count == 0)
-        {
-            given[options[0].Name] = rest;
-            return given;
-        }
+        return marks;
+    }
 
+    private static Dictionary<string, object> ReadMarked(string rest, IReadOnlyList<OptionMark> marks)
+    {
+        Dictionary<string, object> given = [];
         int end = rest.Length;
-        foreach (OptionMark mark in marks.OrderByDescending((OptionMark one) => one.At))
+        foreach (OptionMark mark in marks.OrderByDescending((OptionMark mark) => mark.At))
         {
             given[mark.Name] = rest[mark.Begin..end].Trim();
             end = mark.At;

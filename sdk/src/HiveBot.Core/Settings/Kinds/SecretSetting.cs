@@ -1,9 +1,8 @@
-using System.Reflection;
 using System.Text.Json;
 
 namespace HiveBot.Settings.Kinds;
 
-public sealed class SecretSetting(PropertyInfo property, SettingAttribute mark, ISeal seal) : OwnSetting(property, mark)
+public sealed class SecretSetting(SettingProperty property, ISeal seal) : OwnSetting(property)
 {
     private const int LongestSecret = 1000;
 
@@ -15,22 +14,35 @@ public sealed class SecretSetting(PropertyInfo property, SettingAttribute mark, 
 
     public override JsonElement Check(JsonElement given, JsonElement now, IPicks picks)
     {
-        string text = given.ValueKind == JsonValueKind.String ? given.GetString()!.Trim() : throw Refuse("write or paste it here.");
-        return text.Length <= LongestSecret ? JsonSerializer.SerializeToElement(text) : throw Refuse($"write at most {LongestSecret} characters.");
+        if (given.ValueKind != JsonValueKind.String)
+        {
+            throw Refuse("write or paste it here.");
+        }
+
+        string text = given.GetString()!.Trim();
+        if (text.Length > LongestSecret)
+        {
+            throw Refuse($"write at most {LongestSecret} characters.");
+        }
+
+        return JsonSerializer.SerializeToElement(text);
     }
 
     public override JsonElement Show(JsonElement now)
     {
-        return JsonSerializer.SerializeToElement(!string.IsNullOrEmpty(now.GetString()));
+        bool isFilled = !string.IsNullOrEmpty(now.GetString());
+        return JsonSerializer.SerializeToElement(isFilled);
     }
 
     public override JsonElement Keep(JsonElement now)
     {
-        return JsonSerializer.SerializeToElement(seal.Close(now.GetString() ?? string.Empty));
+        string secret = now.GetString() ?? string.Empty;
+        return JsonSerializer.SerializeToElement(seal.Close(secret));
     }
 
     public override JsonElement Open(JsonElement kept)
     {
-        return JsonSerializer.SerializeToElement(seal.Open(kept.GetString()) ?? string.Empty);
+        string? secret = seal.Open(kept.GetString());
+        return JsonSerializer.SerializeToElement(secret ?? string.Empty);
     }
 }

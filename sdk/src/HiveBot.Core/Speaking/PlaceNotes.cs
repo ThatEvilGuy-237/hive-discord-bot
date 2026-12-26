@@ -4,27 +4,38 @@ namespace HiveBot.Speaking;
 
 public sealed class PlaceNotes(Place place, Manners manners)
 {
-    private DateTimeOffset? toldAt;
+    private DateTimeOffset? toldWhereAt;
 
-    public string? For(WhyItSpeaks why, DateTimeOffset now)
+    public string? Write(WhyItSpeaks why, DateTimeOffset now)
     {
         List<string> notes = [];
-        if (toldAt is null || now - toldAt >= manners.SayWhereAgain)
+        if (HasToSayWhere(now))
         {
-            toldAt = now;
-            notes.Add(TextFiles.Read(place.IsPrivate ? "where-in-private" : "where-in-a-channel").Replace("{place}", place.Name, StringComparison.Ordinal));
+            toldWhereAt = now;
+            notes.Add(SayWhere());
         }
 
-        switch (why)
+        if (why != WhyItSpeaks.Asked)
         {
-            case WhyItSpeaks.HasSomethingToAdd:
-                notes.Add(TextFiles.Read("something-to-add"));
-                break;
-            case WhyItSpeaks.StillInTalk:
-                notes.Add(TextFiles.Read("still-in-talk"));
-                break;
+            notes.Add(SayWhy(why));
         }
 
         return notes.Count == 0 ? null : string.Join("\n\n", notes);
+    }
+
+    private static string SayWhy(WhyItSpeaks why)
+    {
+        return TextFiles.Read(why == WhyItSpeaks.StillInTalk ? "still-in-talk" : "something-to-add");
+    }
+
+    private bool HasToSayWhere(DateTimeOffset now)
+    {
+        return toldWhereAt is null || now - toldWhereAt >= manners.SayWhereAgain;
+    }
+
+    private string SayWhere()
+    {
+        string text = TextFiles.Read(place.IsPrivate ? "where-in-private" : "where-in-a-channel");
+        return text.Fill("place", place.Name);
     }
 }

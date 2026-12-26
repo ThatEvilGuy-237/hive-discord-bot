@@ -62,10 +62,10 @@ public sealed class OwnSettingsBook : IBook, IChanges
 
     private void RefuseTheSameName()
     {
-        IGrouping<string, OwnSettings>? twice = All.GroupBy((OwnSettings settings) => settings.Name).FirstOrDefault((IGrouping<string, OwnSettings> same) => same.Count() > 1);
+        string? twice = SameName.FindIn(All.Select((OwnSettings settings) => settings.Name));
         if (twice is not null)
         {
-            throw new InvalidOperationException($"Two classes keep their settings under the name \"{twice.Key}\". Give one of them another name.");
+            throw new InvalidOperationException($"Two classes keep their settings under the name \"{twice}\". Give one of them another name.");
         }
     }
 
@@ -79,7 +79,8 @@ public sealed class OwnSettingsBook : IBook, IChanges
 
         if (!byOwner.TryAdd(set.Owner, settings))
         {
-            throw new InvalidOperationException($"{set.Owner.Name} asks for two classes with settings. Put them together, or give one a title with AddSettings.");
+            throw new InvalidOperationException(
+                $"{set.Owner.Name} asks for two classes with settings. Put them together, or give one a title with AddSettings.");
         }
     }
 }

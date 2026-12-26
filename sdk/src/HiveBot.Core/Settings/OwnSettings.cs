@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Text.Json;
 
 namespace HiveBot.Settings;
@@ -15,9 +14,9 @@ public sealed class OwnSettings
         this.settings = settings;
         Type = set.Type;
         Title = set.Title;
-        Name = NameOf(set.Type.Name);
-        All = [.. set.Type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Select((PropertyInfo one) => SettingMaker.Make(one, settings, seal)).OfType<OwnSetting>()];
-        usual = All.ToDictionary((OwnSetting one) => one.Name, (OwnSetting one) => one.Read(settings));
+        Name = MakeName(set.Type.Name);
+        All = SettingMaker.MakeAll(settings, seal);
+        usual = All.ToDictionary((OwnSetting setting) => setting.Name, ReadNow);
     }
 
     public Type Type { get; }
@@ -28,19 +27,19 @@ public sealed class OwnSettings
 
     public IReadOnlyList<OwnSetting> All { get; }
 
-    public JsonElement NowOf(OwnSetting one)
+    public JsonElement ShowNow(OwnSetting setting)
     {
-        return one.Show(one.Read(settings));
+        return setting.Show(ReadNow(setting));
     }
 
-    public JsonElement UsualOf(OwnSetting one)
+    public JsonElement ShowUsual(OwnSetting setting)
     {
-        return one.Show(usual[one.Name]);
+        return setting.Show(usual[setting.Name]);
     }
 
-    public bool IsUsual(OwnSetting one)
+    public bool IsChanged(OwnSetting setting)
     {
-        return JsonElement.DeepEquals(one.Read(settings), usual[one.Name]);
+        return !JsonElement.DeepEquals(ReadNow(setting), usual[setting.Name]);
     }
 
     public IReadOnlyDictionary<string, JsonElement> Check(IReadOnlyDictionary<string, JsonElement> given, IPicks picks)
@@ -48,8 +47,13 @@ public sealed class OwnSettings
         Dictionary<string, JsonElement> right = [];
         foreach ((string name, JsonElement value) in given)
         {
-            OwnSetting one = All.FirstOrDefault((OwnSetting known) => known.Name == name) ?? throw new SettingRefusedException($"There is no setting called \"{name}\" here.");
-            right[name] = one.Check(value, one.Read(settings), picks);
+            OwnSetting? setting = Find(name);
+            if (setting is null)
+            {
+                throw new SettingRefusedException($"There is no setting called \"{name}\" here.");
+            }
+
+            right[name] = setting.Check(value, ReadNow(setting), picks);
         }
 
         return right;
@@ -57,25 +61,47 @@ public sealed class OwnSettings
 
     public void Use(IReadOnlyDictionary<string, JsonElement> right)
     {
-        foreach (OwnSetting one in All.Where((OwnSetting one) => right.ContainsKey(one.Name)))
+        foreach ((string name, JsonElement value) in right)
         {
-            one.TryWriting(settings, right[one.Name]);
+            Find(name)?.TryWriting(settings, value);
         }
     }
 
     public IReadOnlyList<OwnSetting> Open(IReadOnlyDictionary<string, JsonElement> kept)
     {
-        return [.. All.Where((OwnSetting one) => kept.TryGetValue(one.Name, out JsonElement value) && !one.TryWriting(settings, one.Open(value)))];
+        List<OwnSetting> misfits = [];
+        foreach ((string name, JsonElement value) in kept)
+        {
+            OwnSetting? setting = Find(name);
+            if (setting is not null && !setting.TryWriting(settings, setting.Open(value)))
+            {
+                misfits.Add(setting);
+            }
+        }
+
+        return misfits;
     }
 
-    public Dictionary<string, JsonElement> Chosen()
+    public Dictionary<string, JsonElement> KeepChanged()
     {
-        return All.Where((OwnSetting one) => !IsUsual(one)).ToDictionary((OwnSetting one) => one.Name, (OwnSetting one) => one.Keep(one.Read(settings)));
+        IEnumerable<OwnSetting> changed = All.Where(IsChanged);
+        return changed.ToDictionary((OwnSetting setting) => setting.Name, (OwnSetting setting) => setting.Keep(ReadNow(setting)));
     }
 
-    private static string NameOf(string type)
+    private static string MakeName(string type)
     {
-        string name = type.EndsWith(Ending, StringComparison.Ordinal) && type.Length > Ending.Length ? type[..^Ending.Length] : type;
+        bool endsWithSettings = type.EndsWith(Ending, StringComparison.Ordinal) && type.Length > Ending.Length;
+        string name = endsWithSettings ? type[..^Ending.Length] : type;
         return JsonNamingPolicy.KebabCaseLower.ConvertName(name);
+    }
+
+    private OwnSetting? Find(string name)
+    {
+        return All.FirstOrDefault((OwnSetting setting) => setting.Name == name);
+    }
+
+    private JsonElement ReadNow(OwnSetting setting)
+    {
+        return setting.Read(settings);
     }
 }

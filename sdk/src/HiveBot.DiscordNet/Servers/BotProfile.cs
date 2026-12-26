@@ -30,7 +30,7 @@ public sealed class BotProfile(DiscordLine line)
         }
         catch (HttpException refused)
         {
-            throw new DiscordRefusedException(DiscordTroubles.WordsOf(refused), refused);
+            throw new DiscordRefusedException(DiscordTroubles.Describe(refused), refused);
         }
     }
 }

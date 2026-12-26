@@ -6,15 +6,16 @@ using HiveBot.Hive;
 
 namespace HiveBot.Host.Panel.Agents;
 
-public sealed class AgentPictures(PictureBook own, KnownAgents agents, IHive hive, HostSettings host) : IAgentPictures
+public sealed class AgentPictures(PictureBook own, KnownAgents agents, IHive hive, HostSettings settings) : IAgentPictures
 {
-    private const string Faces = "faces";
+    private const string FacesFolder = "faces";
 
     private readonly ConcurrentDictionary<Guid, byte[]> fetched = new ConcurrentDictionary<Guid, byte[]>();
 
     public string? MarkOf(string agent)
     {
-        if (own.ChangedAt(agent) is long changed)
+        long? changed = own.ChangedAt(agent);
+        if (changed is not null)
         {
             return $"own-{changed}";
         }
@@ -25,32 +26,57 @@ public sealed class AgentPictures(PictureBook own, KnownAgents agents, IHive hiv
 
     public async Task<byte[]?> ReadAsync(string agent, CancellationToken stop)
     {
+        byte[]? chosenHere = await own.ReadAsync(agent, stop);
+        if (chosenHere is not null)
+        {
+            return chosenHere;
+        }
+
         AgentView? view = agents.Find(agent);
-        return await own.ReadAsync(agent, stop) ?? await ReadFaceAsync(view?.Face, stop) ?? await FetchAsync(agent, view?.Picture, stop);
-    }
-
-    private async Task<byte[]?> ReadFaceAsync(string? face, CancellationToken stop)
-    {
-        string path = Path.Combine(host.Panel, Faces, Path.GetFileName(face ?? string.Empty) + ".png");
-        return face is not null && File.Exists(path) ? await File.ReadAllBytesAsync(path, stop) : null;
-    }
-
-    private async Task<byte[]?> FetchAsync(string agent, Guid? picture, CancellationToken stop)
-    {
-        if (picture is not Guid id)
+        if (view is null)
         {
             return null;
         }
 
-        if (fetched.TryGetValue(id, out byte[]? known))
+        byte[]? face = await ReadFaceAsync(view, stop);
+        return face ?? await ReadFromTheHiveAsync(view, stop);
+    }
+
+    private async Task<byte[]?> ReadFaceAsync(AgentView agent, CancellationToken stop)
+    {
+        if (agent.Face is null)
+        {
+            return null;
+        }
+
+        string file = $"{Path.GetFileName(agent.Face)}.png";
+        string path = Path.Combine(settings.Panel, FacesFolder, file);
+        return File.Exists(path) ? await File.ReadAllBytesAsync(path, stop) : null;
+    }
+
+    private async Task<byte[]?> ReadFromTheHiveAsync(AgentView agent, CancellationToken stop)
+    {
+        if (agent.Picture is null)
+        {
+            return null;
+        }
+
+        Guid id = agent.Picture.Value;
+        bool isKnown = fetched.TryGetValue(id, out byte[]? known);
+        if (isKnown)
         {
             return known;
         }
 
+        byte[]? fresh = await TryFetchingAsync(agent, stop);
+        return fresh is null ? null : fetched.GetOrAdd(id, fresh);
+    }
+
+    private async Task<byte[]?> TryFetchingAsync(AgentView agent, CancellationToken stop)
+    {
         try
         {
-            byte[]? fresh = await hive.ReadPictureAsync(agent, stop);
-            return fresh is null ? null : fetched.GetOrAdd(id, fresh);
+            return await hive.ReadPictureAsync(agent.Name, stop);
         }
         catch (Exception away) when (away is HiveUnreachableException or HiveRefusedException or NoHiveException)
         {

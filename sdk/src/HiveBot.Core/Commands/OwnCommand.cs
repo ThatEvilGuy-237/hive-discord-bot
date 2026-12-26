@@ -6,21 +6,19 @@ namespace HiveBot.Commands;
 public sealed partial class OwnCommand
 {
     private readonly MethodInfo method;
+    private readonly IReadOnlyList<ParameterInfo> parameters;
 
-    private OwnCommand(CommandSet set, MethodInfo method, CommandAttribute mark)
+    private OwnCommand(CommandSet set, MethodInfo method, CommandAttribute attribute)
     {
         this.method = method;
+        parameters = method.GetParameters();
         Type = set.Type;
         IsAlwaysThere = set.IsAlwaysThere;
-        Name = Allowed().IsMatch(mark.Name)
-            ? mark.Name
-            : throw new InvalidOperationException($"\"{mark.Name}\" cannot be a command. Use 1 to 32 small letters, digits and dashes.");
-        About = mark.About.Length is > 0 and <= DiscordLimits.CommandAbout
-            ? mark.About
-            : throw new InvalidOperationException($"Say what /{Name} does in 1 to {DiscordLimits.CommandAbout} characters.");
-        IsOnlyForYou = mark.OnlyForYou;
-        Who = mark.Who;
-        Options = [.. method.GetParameters().Where((ParameterInfo one) => one.ParameterType != typeof(CancellationToken)).Select((ParameterInfo one) => new OwnOption(one))];
+        Name = CheckName(attribute.Name);
+        About = CheckAbout(attribute);
+        IsOnlyForYou = attribute.OnlyForYou;
+        Who = attribute.Who;
+        Options = [.. parameters.Where(IsOption).Select((ParameterInfo parameter) => new OwnOption(parameter))];
     }
 
     public Type Type { get; }
@@ -37,14 +35,15 @@ public sealed partial class OwnCommand
 
     public IReadOnlyList<OwnOption> Options { get; }
 
-    public static IReadOnlyList<OwnCommand> In(CommandSet set)
+    public static IReadOnlyList<OwnCommand> ReadAll(CommandSet set)
     {
         List<OwnCommand> commands = [];
         foreach (MethodInfo method in set.Type.GetMethods(BindingFlags.Public | BindingFlags.Instance))
         {
-            if (method.GetCustomAttribute<CommandAttribute>() is CommandAttribute mark)
+            CommandAttribute? attribute = method.GetCustomAttribute<CommandAttribute>();
+            if (attribute is not null)
             {
-                commands.Add(new OwnCommand(set, method, mark));
+                commands.Add(new OwnCommand(set, method, attribute));
             }
         }
 
@@ -53,31 +52,51 @@ public sealed partial class OwnCommand
 
     public async Task<CommandAnswer> RunAsync(object owner, IReadOnlyDictionary<string, object> given, CancellationToken stop)
     {
-        Queue<OwnOption> options = new Queue<OwnOption>(Options);
-        object?[] values = [.. method.GetParameters().Select((ParameterInfo one) => one.ParameterType == typeof(CancellationToken) ? stop : ValueOf(options.Dequeue(), given))];
-        object? result;
-        try
-        {
-            result = method.Invoke(owner, values);
-        }
-        catch (TargetInvocationException wrapped) when (wrapped.InnerException is Exception problem)
-        {
-            throw problem;
-        }
-
+        object?[] values = ReadValues(given, stop);
+        object? result = method.Invoke(owner, BindingFlags.DoNotWrapExceptions, null, values, null);
         return result switch
         {
-            Task<string> text => new CommandAnswer(await text, IsOnlyForYou),
-            Task<CommandAnswer> answer => await answer,
-            CommandAnswer answer => answer,
             string text => new CommandAnswer(text, IsOnlyForYou),
+            Task<string> text => new CommandAnswer(await text, IsOnlyForYou),
+            CommandAnswer answer => answer,
+            Task<CommandAnswer> answer => await answer,
             _ => throw new InvalidOperationException($"/{Name} has to give back a text or a CommandAnswer."),
         };
     }
 
-    private static object? ValueOf(OwnOption option, IReadOnlyDictionary<string, object> given)
+    private static bool IsOption(ParameterInfo parameter)
     {
-        return option.Read(given.GetValueOrDefault(option.Name));
+        return parameter.ParameterType != typeof(CancellationToken);
+    }
+
+    private static string CheckName(string name)
+    {
+        return Allowed().IsMatch(name) ? name : throw new InvalidOperationException($"\"{name}\" cannot be a command. Use 1 to 32 small letters, digits and dashes.");
+    }
+
+    private static string CheckAbout(CommandAttribute attribute)
+    {
+        bool fits = attribute.About.Length is > 0 and <= DiscordLimits.CommandAbout;
+        return fits ? attribute.About : throw new InvalidOperationException($"Say what /{attribute.Name} does in 1 to {DiscordLimits.CommandAbout} characters.");
+    }
+
+    private object?[] ReadValues(IReadOnlyDictionary<string, object> given, CancellationToken stop)
+    {
+        Queue<OwnOption> options = new Queue<OwnOption>(Options);
+        List<object?> values = [];
+        foreach (ParameterInfo parameter in parameters)
+        {
+            if (!IsOption(parameter))
+            {
+                values.Add(stop);
+                continue;
+            }
+
+            OwnOption option = options.Dequeue();
+            values.Add(option.Read(given.GetValueOrDefault(option.Name)));
+        }
+
+        return [.. values];
     }
 
     [GeneratedRegex("^[a-z0-9-]{1,32}$", RegexOptions.CultureInvariant)]

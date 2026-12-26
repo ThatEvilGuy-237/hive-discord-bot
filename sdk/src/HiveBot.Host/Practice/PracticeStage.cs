@@ -1,16 +1,13 @@
 using Hive.Client;
 using HiveBot.Channels;
-using HiveBot.Commands;
 using HiveBot.Hive;
 using HiveBot.Host.Panel;
 using HiveBot.Listening;
-using HiveBot.Questions;
 using HiveBot.Speaking;
-using HiveBot.Talking;
 
 namespace HiveBot.Host.Practice;
 
-public sealed class PracticeStage(PracticeRoom room, DeskRoom desks, Listener listener, CommandBook commands, QuestionDesk questions, IHive hive, TimeProvider time)
+public sealed class PracticeStage(PracticeRoom room, PracticeCommands commands, DeskRoom desks, Listener listener, IHive hive, TimeProvider time)
 {
     public void Begin(string agent, SpeakWay way)
     {
@@ -20,89 +17,51 @@ public sealed class PracticeStage(PracticeRoom room, DeskRoom desks, Listener li
 
     public async Task StartOverAsync(CancellationToken stop)
     {
-        if (room.Settings is not ChannelSettings settings)
+        ChannelSettings? settings = room.Settings;
+        if (settings is null)
         {
             return;
         }
 
         Begin(settings.Agent, settings.Way);
-        foreach (Person person in PracticeRoom.People)
-        {
-            try
-            {
-                await hive.ForgetAsync(settings.Agent, person.Id, stop);
-            }
-            catch (HiveRefusedException)
-            {
-                return;
-            }
-        }
+        await TryForgettingEverybodyAsync(settings.Agent, stop);
     }
 
     public void Say(string name, string text, bool isForTheAgent)
     {
-        Person person = PersonCalled(name);
+        Person person = PracticeCast.Get(name);
         string words = text.Trim();
         if (words.Length is 0 or > DiscordLimits.Message)
         {
             throw new PanelRefusedException($"Write 1 to {DiscordLimits.Message} characters.");
         }
 
-        if (TypedCommand.Read(words, commands.All) is TypedCommand command)
+        bool isCommand = commands.TryStarting(person, words);
+        if (!isCommand)
         {
-            room.Add(person.Name, words, false);
-            _ = Task.Run(() => RunAsync(command, person));
-            return;
+            SayAloud(person, words, isForTheAgent);
         }
+    }
 
+    private void SayAloud(Person person, string words, bool isForTheAgent)
+    {
         ChannelSettings settings = room.Settings ?? throw new PanelRefusedException("Choose an agent first.");
-        room.Add(person.Name, words, false);
-        listener.Hear(new HeardMessage(string.Empty, PracticeRoom.Place, person, words, isForTheAgent, time.GetUtcNow()), settings, room);
+        HeardMessage message = new HeardMessage(string.Empty, PracticeRoom.Place, person, words, isForTheAgent, time.GetUtcNow());
+        room.Add(new PracticeLine(person.Name, words));
+        listener.Hear(message, settings, room);
     }
 
-    public void Answer(Guid question, string name, bool isYes, string? words)
+    private async Task TryForgettingEverybodyAsync(string agent, CancellationToken stop)
     {
-        Person person = PersonCalled(name);
-        QuestionReply reply = words is not null ? QuestionReply.Say(question, person, words) : isYes ? QuestionReply.Yes(question, person) : QuestionReply.No(question, person);
-        if (questions.Answer(reply, CallerOf(person)) is string refusal)
+        try
         {
-            throw new PanelRefusedException(refusal);
-        }
-    }
-
-    private static Person PersonCalled(string name)
-    {
-        return PracticeRoom.People.FirstOrDefault((Person one) => one.Name == name) ?? throw new PanelRefusedException("Nobody in the practice room is called that.");
-    }
-
-    private static Caller CallerOf(Person person)
-    {
-        return new Caller(person, true, []);
-    }
-
-    private Dictionary<string, object> WithPeople(TypedCommand command)
-    {
-        Dictionary<string, object> given = new Dictionary<string, object>(command.Given);
-        foreach (OwnOption option in commands.Find(command.Name)?.Options.Where((OwnOption one) => one.Kind == OptionKind.Person) ?? [])
-        {
-            string? name = given.GetValueOrDefault(option.Name)?.ToString()?.TrimStart('@');
-            if (PracticeRoom.People.FirstOrDefault((Person one) => string.Equals(one.Name, name, StringComparison.OrdinalIgnoreCase)) is Person person)
+            foreach (Person person in PracticeCast.People)
             {
-                given[option.Name] = person;
+                await hive.ForgetAsync(agent, person.Id, stop);
             }
         }
-
-        return given;
-    }
-
-    private async Task RunAsync(TypedCommand command, Person person)
-    {
-        CommandAnswer answer;
-        using (room.ShowTyping())
+        catch (HiveRefusedException)
         {
-            answer = await commands.RunAsync(command.Name, WithPeople(command), CallerOf(person), PracticeRoom.Place, CancellationToken.None);
         }
-
-        room.Add($"/{command.Name}", answer.Text, true, answer.IsOnlyForYou);
     }
 }

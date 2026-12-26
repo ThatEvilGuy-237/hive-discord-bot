@@ -5,7 +5,7 @@ namespace HiveBot.Host.Panel.Practice;
 
 [ApiController]
 [Route("api/practice")]
-public sealed class PracticeController(PracticeRoom room, PracticeStage stage) : ControllerBase
+public sealed class PracticeController(PracticeRoom room, PracticeStage stage, PracticeAnswers answers) : ControllerBase
 {
     [HttpGet]
     public PracticeView Show()
@@ -16,7 +16,12 @@ public sealed class PracticeController(PracticeRoom room, PracticeStage stage) :
     [HttpPut]
     public PracticeView Begin(PracticeBody body)
     {
-        stage.Begin(string.IsNullOrWhiteSpace(body.Agent) ? throw new PanelRefusedException("Choose an agent first.") : body.Agent, body.Way);
+        if (string.IsNullOrWhiteSpace(body.Agent))
+        {
+            throw new PanelRefusedException("Choose an agent first.");
+        }
+
+        stage.Begin(body.Agent, body.Way);
         return room.Show();
     }
 
@@ -37,7 +42,7 @@ public sealed class PracticeController(PracticeRoom room, PracticeStage stage) :
     [HttpPost("questions/{id:guid}")]
     public PracticeView Answer(Guid id, PracticeAnswer answer)
     {
-        stage.Answer(id, answer.Person ?? string.Empty, answer.IsYes, answer.Words);
+        answers.Give(id, answer);
         return room.Show();
     }
 }

@@ -28,9 +28,10 @@ public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, IAgentPic
         return ours.Contains(webhook);
     }
 
-    public async Task<DiscordWebhookClient?> InAsync(IMessageChannel channel, string agent, CancellationToken stop)
+    public async Task<DiscordWebhookClient?> FindAsync(IMessageChannel channel, string agent, CancellationToken stop)
     {
-        if (!AreOn || HomeOf(channel) is not IIntegrationChannel home)
+        IIntegrationChannel? home = FindHome(channel);
+        if (!AreOn || home is null)
         {
             return null;
         }
@@ -38,52 +39,70 @@ public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, IAgentPic
         string name = agents.NameOf(agent).Shorten(DiscordLimits.WebhookName);
         string? mark = pictures.MarkOf(agent);
         FaceSpot spot = new FaceSpot(home.Id, agent);
-        if (!faces.TryGetValue(spot, out Face? face) || face.Name != name || face.Mark != mark)
+        bool isKnown = faces.TryGetValue(spot, out Face? face) && face.Name == name && face.Mark == mark;
+        if (!isKnown)
         {
-            face = new Face(name, mark, await MakeAsync(home, agent, name, stop));
+            face = new Face(name, mark, await TryMakingAsync(home, agent, name, stop));
             faces[spot] = face;
         }
 
-        return face.Client;
+        return face!.Client;
     }
 
-    public void Lose(IMessageChannel channel, string agent)
+    public void Forget(IMessageChannel channel, string agent)
     {
-        if (HomeOf(channel) is IIntegrationChannel home)
+        IIntegrationChannel? home = FindHome(channel);
+        if (home is not null)
         {
             faces.TryRemove(new FaceSpot(home.Id, agent), out _);
         }
     }
 
-    private static IIntegrationChannel? HomeOf(IMessageChannel channel)
+    private static IIntegrationChannel? FindHome(IMessageChannel channel)
     {
-        return channel is SocketThreadChannel thread ? thread.ParentChannel as IIntegrationChannel : channel as IIntegrationChannel;
+        IChannel home = channel is SocketThreadChannel thread ? thread.ParentChannel : channel;
+        return home as IIntegrationChannel;
     }
 
-    private async Task<DiscordWebhookClient?> MakeAsync(IIntegrationChannel home, string agent, string name, CancellationToken stop)
+    private static MemoryStream? Open(byte[]? picture)
+    {
+        return picture is null ? null : new MemoryStream(picture);
+    }
+
+    private async Task<DiscordWebhookClient?> TryMakingAsync(IIntegrationChannel home, string agent, string name, CancellationToken stop)
     {
         try
         {
-            byte[]? bytes = await pictures.ReadAsync(agent, stop);
-            using MemoryStream? picture = bytes is null ? null : new MemoryStream(bytes);
-            IWebhook? face = (await home.GetWebhooksAsync()).FirstOrDefault((IWebhook one) => ours.Contains(one.Id) && one.Name == name);
-            if (face is null)
-            {
-                face = await home.CreateWebhookAsync(name, picture);
-                ours = await shelf.ChangeAsync<HashSet<ulong>>(Name, (HashSet<ulong>? known) => [.. known ?? [], face.Id], stop);
-            }
-            else
-            {
-                await face.ModifyAsync((WebhookProperties change) => change.Image = picture is null ? null : new Image(picture));
-            }
-
-            return new DiscordWebhookClient(face.Id, face.Token, where.ForOneQuestion());
+            byte[]? picture = await pictures.ReadAsync(agent, stop);
+            IWebhook webhook = await FindWebhookAsync(home, name, picture) ?? await MakeWebhookAsync(home, name, picture, stop);
+            return new DiscordWebhookClient(webhook.Id, webhook.Token, where.ForOneQuestion());
         }
         catch (HttpException refused) when (!stop.IsCancellationRequested)
         {
             log.LogWarning(refused, "{Agent} cannot have its own face in {Channel}, so the bot speaks for it.", name, home.Name);
             return null;
         }
+    }
+
+    private async Task<IWebhook?> FindWebhookAsync(IIntegrationChannel home, string name, byte[]? picture)
+    {
+        IReadOnlyCollection<IWebhook> webhooks = await home.GetWebhooksAsync();
+        IWebhook? known = webhooks.FirstOrDefault((IWebhook webhook) => webhook.Name == name && IsOurs(webhook.Id));
+        if (known is not null)
+        {
+            using MemoryStream? file = Open(picture);
+            await known.ModifyAsync((WebhookProperties change) => change.Image = file is null ? null : new Image(file));
+        }
+
+        return known;
+    }
+
+    private async Task<IWebhook> MakeWebhookAsync(IIntegrationChannel home, string name, byte[]? picture, CancellationToken stop)
+    {
+        using MemoryStream? file = Open(picture);
+        IWebhook made = await home.CreateWebhookAsync(name, file);
+        ours = await shelf.ChangeAsync<HashSet<ulong>>(Name, (HashSet<ulong>? known) => [.. known ?? [], made.Id], stop);
+        return made;
     }
 
     private sealed record Face(string Name, string? Mark, DiscordWebhookClient? Client);

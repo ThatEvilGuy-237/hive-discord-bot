@@ -11,7 +11,7 @@ namespace HiveBot.DiscordNet.Hands;
 
 public sealed class Buttons(QuestionDesk questions, QuestionBook book, BotWords words, ILogger<Buttons> log) : IOnDiscord
 {
-    private const string Words = "words";
+    private const string AnswerField = "words";
     private const int LongestAnswer = 1000;
 
     public void Attach(DiscordSocketClient client)
@@ -20,31 +20,41 @@ public sealed class Buttons(QuestionDesk questions, QuestionBook book, BotWords 
         client.ModalSubmitted += (SocketModal form) => Later(form, () => SendAsync(form));
     }
 
-    private Task Later(IDiscordInteraction what, Func<Task> work)
+    private static string ReadAnswer(SocketModal form)
     {
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                await work();
-            }
-            catch (Exception problem)
-            {
-                log.LogError(problem, "The press of {Person} got lost.", what.User.Username);
-            }
-        });
+        SocketMessageComponentData? field = form.Data.Components.FirstOrDefault((SocketMessageComponentData field) => field.CustomId == AnswerField);
+        return field?.Value?.Trim() ?? string.Empty;
+    }
+
+    private Task Later(IDiscordInteraction interaction, Func<Task> work)
+    {
+        _ = Task.Run(() => TryAsync(interaction, work));
         return Task.CompletedTask;
+    }
+
+    private async Task TryAsync(IDiscordInteraction interaction, Func<Task> work)
+    {
+        try
+        {
+            await work();
+        }
+        catch (Exception problem)
+        {
+            log.LogError(problem, "The press of {Person} got lost.", interaction.User.Username);
+        }
     }
 
     private async Task PressAsync(SocketMessageComponent press)
     {
-        if (ButtonName.Read(press.Data.CustomId) is not ButtonName button)
+        ButtonName? button = ButtonName.Read(press.Data.CustomId);
+        if (button is null)
         {
             return;
         }
 
         Caller caller = PersonMaker.CallerOf(press.User);
-        if (questions.Refuse(button.Question, caller) is string refusal)
+        string? refusal = questions.Refuse(button.Question, caller);
+        if (refusal is not null)
         {
             await press.RespondAsync(refusal, ephemeral: true);
             return;
@@ -52,53 +62,66 @@ public sealed class Buttons(QuestionDesk questions, QuestionBook book, BotWords 
 
         if (button.Kind == ButtonKind.Say)
         {
-            await press.RespondWithModalAsync(FormFor(button.Question));
+            await press.RespondWithModalAsync(MakeForm(button.Question));
             return;
         }
 
-        QuestionReply reply = button.Kind switch
-        {
-            ButtonKind.Yes => QuestionReply.Yes(button.Question, caller.Person),
-            ButtonKind.Pick => QuestionReply.Say(button.Question, caller.Person, ChoiceOf(button)),
-            _ => QuestionReply.No(button.Question, caller.Person),
-        };
-        await FinishAsync(press, reply, caller);
+        await FinishAsync(press, ReplyWith(button, caller.Person), caller);
     }
 
     private async Task SendAsync(SocketModal form)
     {
-        if (ButtonName.Read(form.Data.CustomId) is not ButtonName button)
+        ButtonName? button = ButtonName.Read(form.Data.CustomId);
+        if (button is null)
         {
             return;
         }
 
-        string said = form.Data.Components.FirstOrDefault((SocketMessageComponentData one) => one.CustomId == Words)?.Value?.Trim() ?? string.Empty;
         Caller caller = PersonMaker.CallerOf(form.User);
-        await FinishAsync(form, QuestionReply.Say(button.Question, caller.Person, said), caller);
+        QuestionReply reply = QuestionReply.Say(button.Question, caller.Person, ReadAnswer(form));
+        await FinishAsync(form, reply, caller);
     }
 
-    private string ChoiceOf(ButtonName button)
+    private QuestionReply ReplyWith(ButtonName button, Person person)
     {
-        return book.Find(button.Question)?.Choices.ElementAtOrDefault(button.Number) ?? string.Empty;
-    }
-
-    private async Task FinishAsync(IDiscordInteraction what, QuestionReply reply, Caller caller)
-    {
-        if (questions.Answer(reply, caller) is string refusal)
+        return button.Kind switch
         {
-            await what.RespondAsync(refusal, ephemeral: true);
+            ButtonKind.Yes => QuestionReply.Yes(button.Question, person),
+            ButtonKind.Pick => QuestionReply.Say(button.Question, person, ReadChoice(button)),
+            _ => QuestionReply.No(button.Question, person),
+        };
+    }
+
+    private string ReadChoice(ButtonName button)
+    {
+        OpenQuestion? question = book.Find(button.Question);
+        return question?.Choices.ElementAtOrDefault(button.Number) ?? string.Empty;
+    }
+
+    private async Task FinishAsync(IDiscordInteraction interaction, QuestionReply reply, Caller caller)
+    {
+        string? refusal = questions.Answer(reply, caller);
+        if (refusal is not null)
+        {
+            await interaction.RespondAsync(refusal, ephemeral: true);
             return;
         }
 
-        await what.DeferAsync();
+        await interaction.DeferAsync();
     }
 
-    private Modal FormFor(Guid id)
+    private Modal MakeForm(Guid id)
     {
-        OpenQuestion? question = book.Find(id);
-        string title = question is null || question.Text.Length > DiscordLimits.FormTitle ? words.Answer : question.Text;
-        ModalBuilder form = new ModalBuilder(title, new ButtonName(ButtonKind.Say, id).ToString());
-        form.AddTextInput(words.Answer, Words, TextInputStyle.Paragraph, minLength: 1, maxLength: LongestAnswer, required: true);
+        ButtonName name = new ButtonName(ButtonKind.Say, id);
+        ModalBuilder form = new ModalBuilder(MakeTitle(id), name.ToString());
+        form.AddTextInput(words.Answer, AnswerField, TextInputStyle.Paragraph, minLength: 1, maxLength: LongestAnswer, required: true);
         return form.Build();
+    }
+
+    private string MakeTitle(Guid id)
+    {
+        string? text = book.Find(id)?.Text;
+        bool fits = text is not null && text.Length <= DiscordLimits.FormTitle;
+        return fits ? text! : words.Answer;
     }
 }

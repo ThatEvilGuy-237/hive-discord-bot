@@ -16,11 +16,11 @@ public sealed class LeftOutBook(EngineShelf shelf) : IBook
 
     public Task AddAsync(string person, CancellationToken stop)
     {
-        return people.PutAsync(person, (string one) => one == person, stop);
+        return people.PutAsync(person, (string known) => known == person, stop);
     }
 
     public Task RemoveAsync(string person, CancellationToken stop)
     {
-        return people.RemoveAsync((string one) => one == person, stop);
+        return people.RemoveAsync((string known) => known == person, stop);
     }
 }

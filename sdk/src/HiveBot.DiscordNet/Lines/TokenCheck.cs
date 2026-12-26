@@ -17,7 +17,7 @@ public sealed class TokenCheck(WhereDiscordIs where)
         }
         catch (Exception problem) when (!stop.IsCancellationRequested)
         {
-            throw new DiscordRefusedException(DiscordTroubles.WordsOf(problem), problem);
+            throw new DiscordRefusedException(DiscordTroubles.Describe(problem), problem);
         }
     }
 }

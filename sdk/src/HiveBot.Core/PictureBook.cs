@@ -47,7 +47,12 @@ public sealed partial class PictureBook
 
     private string PathOf(string name)
     {
-        return Allowed().IsMatch(name) ? Path.Combine(folder, name + ".png") : throw new ArgumentException($"\"{name}\" is no name for a picture. Use small letters, digits and dashes.", nameof(name));
+        if (!Allowed().IsMatch(name))
+        {
+            throw new ArgumentException($"\"{name}\" is no name for a picture. Use small letters, digits and dashes.", nameof(name));
+        }
+
+        return Path.Combine(folder, $"{name}.png");
     }
 
     [GeneratedRegex("^[a-z][a-z0-9-]{0,62}$", RegexOptions.CultureInvariant)]

@@ -1,24 +1,24 @@
 using System.ComponentModel;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Text.Json;
 using Hive.Client;
 
 namespace HiveBot.Tools;
 
 public sealed class OwnTool
 {
-    private const string Async = "Async";
+    private const string AsyncEnding = "Async";
 
     private readonly MethodInfo method;
 
-    private OwnTool(ToolBox box, MethodInfo method, ToolAttribute mark)
+    private OwnTool(ToolBox box, MethodInfo method, ToolAttribute attribute)
     {
         this.method = method;
         Box = box;
-        Name = NameOf(method.Name);
-        About = method.GetCustomAttribute<DescriptionAttribute>()?.Description
-            ?? throw new InvalidOperationException($"{box.Type.Name}.{method.Name} needs a [Description(\"...\")]. The agent reads it to know what the tool is for.");
-        ReadsOnly = mark.ReadsOnly;
+        Name = MakeName(method.Name);
+        About = ReadAbout(method);
+        ReadsOnly = attribute.ReadsOnly;
     }
 
     public ToolBox Box { get; }
@@ -29,14 +29,15 @@ public sealed class OwnTool
 
     public bool ReadsOnly { get; }
 
-    public static IReadOnlyList<OwnTool> In(ToolBox box)
+    public static IReadOnlyList<OwnTool> ReadAll(ToolBox box)
     {
         List<OwnTool> tools = [];
         foreach (MethodInfo method in box.Type.GetMethods(BindingFlags.Public | BindingFlags.Instance))
         {
-            if (method.GetCustomAttribute<ToolAttribute>() is ToolAttribute mark)
+            ToolAttribute? attribute = method.GetCustomAttribute<ToolAttribute>();
+            if (attribute is not null)
             {
-                tools.Add(new OwnTool(box, method, mark));
+                tools.Add(new OwnTool(box, method, attribute));
             }
         }
 
@@ -45,13 +46,28 @@ public sealed class OwnTool
 
     public void GiveTo(HiveRun run, object owner)
     {
-        Type[] shape = [.. method.GetParameters().Select((ParameterInfo parameter) => parameter.ParameterType), method.ReturnType];
-        run.AddTool(Name, method.CreateDelegate(Expression.GetDelegateType(shape), owner), ReadsOnly ? ToolEffect.ReadsOnly : ToolEffect.ChangesSomething);
+        IEnumerable<Type> parameters = method.GetParameters().Select((ParameterInfo parameter) => parameter.ParameterType);
+        Type shape = Expression.GetDelegateType([.. parameters, method.ReturnType]);
+        ToolEffect effect = ReadsOnly ? ToolEffect.ReadsOnly : ToolEffect.ChangesSomething;
+        run.AddTool(Name, method.CreateDelegate(shape, owner), effect);
     }
 
-    private static string NameOf(string method)
+    private static string MakeName(string method)
     {
-        string name = method.EndsWith(Async, StringComparison.Ordinal) ? method[..^Async.Length] : method;
-        return string.Concat(name.Select((char letter, int at) => char.IsUpper(letter) && at > 0 ? $"_{char.ToLowerInvariant(letter)}" : char.ToLowerInvariant(letter).ToString()));
+        bool endsWithAsync = method.EndsWith(AsyncEnding, StringComparison.Ordinal);
+        string name = endsWithAsync ? method[..^AsyncEnding.Length] : method;
+        return JsonNamingPolicy.SnakeCaseLower.ConvertName(name);
+    }
+
+    private static string ReadAbout(MethodInfo method)
+    {
+        DescriptionAttribute? description = method.GetCustomAttribute<DescriptionAttribute>();
+        if (description is null)
+        {
+            string name = $"{method.DeclaringType?.Name}.{method.Name}";
+            throw new InvalidOperationException($"{name} needs a [Description(\"...\")]. The agent reads it to know what the tool is for.");
+        }
+
+        return description.Description;
     }
 }

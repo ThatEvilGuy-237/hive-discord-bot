@@ -11,7 +11,7 @@ public sealed class KeptSettings : Dictionary<string, Dictionary<string, JsonEle
 
     public KeptSettings With(OwnSettings settings)
     {
-        this[settings.Name] = settings.Chosen();
+        this[settings.Name] = settings.KeepChanged();
         return this;
     }
 }

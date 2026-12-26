@@ -10,8 +10,10 @@ using HiveBot.Speaking;
 
 namespace HiveBot.DiscordNet.Rooms;
 
-public sealed class DiscordRoom(IMessageChannel channel, OwnFaces faces, KnownAgents agents, BotWords words) : IRoom
+public sealed class DiscordRoom(IMessageChannel channel, OwnFaces faces, KnownAgents agents, QuestionButtons buttons) : IRoom
 {
+    private const int LongestQuestion = DiscordLimits.Message / 2;
+
     public IDisposable ShowTyping()
     {
         return channel.EnterTypingState();
@@ -25,23 +27,18 @@ public sealed class DiscordRoom(IMessageChannel channel, OwnFaces faces, KnownAg
     public async Task<string> AskAsync(OpenQuestion question, CancellationToken stop)
     {
         IUserMessage? message = null;
-        await TryAsync(async () => message = await channel.SendMessageAsync(TextOf(question), allowedMentions: Quietly(), components: ButtonsOf(question)));
+        await TryAsync(async () => message = await SendQuestionAsync(question));
         return message!.Id.ToString();
     }
 
     public async Task CloseAsync(OpenQuestion question, string outcome, CancellationToken stop)
     {
-        if (!ulong.TryParse(question.MessageId, out ulong id))
+        bool isShown = ulong.TryParse(question.MessageId, out ulong id);
+        if (isShown)
         {
-            return;
+            string text = $"{WriteQuestion(question)}\n-# {outcome}";
+            await TryAsync(() => channel.ModifyMessageAsync(id, (MessageProperties message) => Close(message, text)));
         }
-
-        await TryAsync(() => channel.ModifyMessageAsync(id, (MessageProperties message) =>
-        {
-            message.Content = $"{TextOf(question)}\n-# {outcome}";
-            message.Components = new ComponentBuilder().Build();
-            message.AllowedMentions = Quietly();
-        }));
     }
 
     private static AllowedMentions Quietly()
@@ -51,9 +48,22 @@ public sealed class DiscordRoom(IMessageChannel channel, OwnFaces faces, KnownAg
         return quiet;
     }
 
-    private static string NameOf(ButtonKind kind, OpenQuestion question, int number = 0)
+    private static void Close(MessageProperties message, string text)
     {
-        return new ButtonName(kind, question.Id, number).ToString();
+        message.Content = text;
+        message.Components = QuestionButtons.None;
+        message.AllowedMentions = Quietly();
+    }
+
+    private static MessageReference? ReferTo(string? message)
+    {
+        bool isKnown = ulong.TryParse(message, out ulong id);
+        return isKnown ? new MessageReference(id, failIfNotExists: false) : null;
+    }
+
+    private Task<IUserMessage> SendQuestionAsync(OpenQuestion question)
+    {
+        return channel.SendMessageAsync(WriteQuestion(question), allowedMentions: Quietly(), components: buttons.MakeFor(question));
     }
 
     private async Task TryAsync(Func<Task> speak)
@@ -64,72 +74,58 @@ public sealed class DiscordRoom(IMessageChannel channel, OwnFaces faces, KnownAg
         }
         catch (HttpException refused) when (refused.HttpCode == HttpStatusCode.Forbidden)
         {
-            throw new DiscordRefusedException($"The bot may not write in #{channel.Name}. Give it the rights \"View Channel\" and \"Send Messages\" there.", refused);
+            string words = $"The bot may not write in #{channel.Name}. Give it the rights \"View Channel\" and \"Send Messages\" there.";
+            throw new DiscordRefusedException(words, refused);
         }
         catch (HttpException refused)
         {
-            throw new DiscordRefusedException(DiscordTroubles.WordsOf(refused), refused);
+            throw new DiscordRefusedException(DiscordTroubles.Describe(refused), refused);
         }
     }
 
     private async Task SpeakAsync(Speech speech, CancellationToken stop)
     {
         IReadOnlyList<string> parts = LongText.Split(speech.Text, DiscordLimits.Message);
-        DiscordWebhookClient? face = await faces.InAsync(channel, speech.Agent, stop);
-        if (face is not null && await SpeaksAsync(face, parts, speech.Agent))
+        DiscordWebhookClient? face = await faces.FindAsync(channel, speech.Agent, stop);
+        bool isSaid = face is not null && await TrySpeakingAsAsync(face, parts, speech.Agent);
+        if (!isSaid)
         {
-            return;
-        }
-
-        MessageReference? before = ulong.TryParse(speech.AnswerTo, out ulong id) ? new MessageReference(id, failIfNotExists: false) : null;
-        foreach (string part in parts)
-        {
-            await channel.SendMessageAsync(part, allowedMentions: Quietly(), messageReference: before);
-            before = null;
+            await SpeakAsTheBotAsync(parts, speech.AnswerTo);
         }
     }
 
-    private async Task<bool> SpeaksAsync(DiscordWebhookClient face, IReadOnlyList<string> parts, string agent)
+    private async Task SpeakAsTheBotAsync(IReadOnlyList<string> parts, string? answerTo)
     {
+        MessageReference? reference = ReferTo(answerTo);
+        foreach (string part in parts)
+        {
+            await channel.SendMessageAsync(part, allowedMentions: Quietly(), messageReference: reference);
+            reference = null;
+        }
+    }
+
+    private async Task<bool> TrySpeakingAsAsync(DiscordWebhookClient face, IReadOnlyList<string> parts, string agent)
+    {
+        ulong? thread = channel is SocketThreadChannel ? channel.Id : null;
         try
         {
             foreach (string part in parts)
             {
-                await face.SendMessageAsync(part, allowedMentions: Quietly(), threadId: channel is SocketThreadChannel ? channel.Id : null);
+                await face.SendMessageAsync(part, allowedMentions: Quietly(), threadId: thread);
             }
 
             return true;
         }
         catch (HttpException gone) when (gone.HttpCode == HttpStatusCode.NotFound)
         {
-            faces.Lose(channel, agent);
+            faces.Forget(channel, agent);
             return false;
         }
     }
 
-    private string TextOf(OpenQuestion question)
+    private string WriteQuestion(OpenQuestion question)
     {
         string text = faces.AreOn ? $"**{agents.NameOf(question.Agent)}**\n{question.Text}" : question.Text;
-        return LongText.Split(text, DiscordLimits.Message / 2)[0];
-    }
-
-    private MessageComponent ButtonsOf(OpenQuestion question)
-    {
-        ComponentBuilder buttons = new ComponentBuilder();
-        if (question.IsYesOrNo)
-        {
-            buttons.WithButton(words.Yes, NameOf(ButtonKind.Yes, question), ButtonStyle.Success);
-            buttons.WithButton(words.No, NameOf(ButtonKind.No, question), ButtonStyle.Secondary);
-            return buttons.Build();
-        }
-
-        for (int number = 0; number < question.Choices.Count; number += 1)
-        {
-            buttons.WithButton(question.Choices[number].Shorten(DiscordLimits.Button), NameOf(ButtonKind.Pick, question, number), ButtonStyle.Primary);
-        }
-
-        string own = question.Choices.Count == 0 ? words.Answer : words.SomethingElse;
-        buttons.WithButton(own, NameOf(ButtonKind.Say, question), question.Choices.Count == 0 ? ButtonStyle.Primary : ButtonStyle.Secondary);
-        return buttons.Build();
+        return LongText.Split(text, LongestQuestion)[0];
     }
 }

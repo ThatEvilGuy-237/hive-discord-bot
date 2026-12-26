@@ -1,9 +1,8 @@
-using System.Reflection;
 using System.Text.Json;
 
 namespace HiveBot.Settings.Kinds;
 
-public sealed class ListSetting(PropertyInfo property, SettingAttribute mark) : OwnSetting(property, mark)
+public sealed class ListSetting(SettingProperty property) : OwnSetting(property)
 {
     private const int MostLines = 100;
     private const int LongestLine = 300;
@@ -18,17 +17,33 @@ public sealed class ListSetting(PropertyInfo property, SettingAttribute mark) : 
 
     public override JsonElement Check(JsonElement given, JsonElement now, IPicks picks)
     {
-        if (given.ValueKind != JsonValueKind.Array || given.EnumerateArray().Any((JsonElement one) => one.ValueKind != JsonValueKind.String))
-        {
-            throw Refuse("write a list of texts.");
-        }
-
-        IReadOnlyList<string> lines = [.. given.EnumerateArray().Select((JsonElement one) => one.GetString()!.Trim()).Where((string one) => one.Length > 0)];
-        if (lines.Count > MostLines || lines.Any((string one) => one.Length > LongestLine))
+        IReadOnlyList<string> lines = ReadLines(given);
+        bool hasLongLines = lines.Any((string line) => line.Length > LongestLine);
+        if (hasLongLines || lines.Count > MostLines)
         {
             throw Refuse($"write at most {MostLines} lines of {LongestLine} characters.");
         }
 
         return JsonSerializer.SerializeToElement(lines);
+    }
+
+    private IReadOnlyList<string> ReadLines(JsonElement given)
+    {
+        if (given.ValueKind != JsonValueKind.Array)
+        {
+            throw Refuse("write a list of texts.");
+        }
+
+        List<string> lines = [];
+        foreach (JsonElement value in given.EnumerateArray())
+        {
+            string line = value.ValueKind == JsonValueKind.String ? value.GetString()!.Trim() : throw Refuse("write a list of texts.");
+            if (line.Length > 0)
+            {
+                lines.Add(line);
+            }
+        }
+
+        return lines;
     }
 }

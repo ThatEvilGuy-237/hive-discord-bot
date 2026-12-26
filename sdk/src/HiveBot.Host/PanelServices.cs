@@ -10,6 +10,7 @@ using HiveBot.Host.Panel.Around;
 using HiveBot.Host.Panel.Channels;
 using HiveBot.Host.Panel.Commands;
 using HiveBot.Host.Panel.Home;
+using HiveBot.Host.Panel.Practice;
 using HiveBot.Host.Panel.Settings;
 using HiveBot.Host.Practice;
 using HiveBot.Host.Settings;
@@ -53,7 +54,9 @@ internal static class PanelServices
     private static void AddPractice(this IServiceCollection services)
     {
         services.AddSingleton<PracticeRoom>();
+        services.AddSingleton<PracticeCommands>();
         services.AddSingleton<PracticeStage>();
+        services.AddSingleton<PracticeAnswers>();
         services.AddSingleton<IPlaces, AllPlaces>();
     }
 

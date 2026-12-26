@@ -1,6 +1,7 @@
 using System.Reflection;
 using HiveBot.Channels;
 using HiveBot.Commands;
+using HiveBot.Commands.Standard;
 using HiveBot.Diaries;
 using HiveBot.Hive;
 using HiveBot.Listening;
@@ -29,8 +30,9 @@ public static class CoreServices
         services.AddCurrentTalk();
         services.AddSettings<Manners>("How patient it is");
         services.AddSettings<BotWords>("What the bot itself says");
-        services.AddSingleton(new CommandSet(typeof(StandardCommands), true));
-        services.AddScoped<StandardCommands>();
+        services.AddStandardCommand<AboutCommand>();
+        services.AddStandardCommand<ForgetMeCommand>();
+        services.AddStandardCommand<ListenAgainCommand>();
         return services;
     }
 
@@ -90,7 +92,12 @@ public static class CoreServices
         services.AddSingleton<ToolKit>();
         services.AddSingleton<QuestionWriter>();
         services.AddSingleton<HiveLine>();
-        services.AddSingleton<IHive>((IServiceProvider all) => new PatientHive(all.GetRequiredService<HiveLine>(), all.GetRequiredService<TimeProvider>()));
+        services.AddSingleton<IHive>(MakePatientHive);
+    }
+
+    private static PatientHive MakePatientHive(IServiceProvider all)
+    {
+        return new PatientHive(all.GetRequiredService<HiveLine>(), all.GetRequiredService<TimeProvider>());
     }
 
     private static void AddDesks(this IServiceCollection services)
@@ -108,6 +115,12 @@ public static class CoreServices
         services.AddScoped<CurrentTalk>();
         services.AddScoped((IServiceProvider all) => all.GetRequiredService<CurrentTalk>().Talk);
         services.AddScoped<AgentDoor>();
+    }
+
+    private static void AddStandardCommand<TCommand>(this IServiceCollection services) where TCommand : class
+    {
+        services.AddScoped<TCommand>();
+        services.AddSingleton(new CommandSet(typeof(TCommand), true));
     }
 
     private static void AddSettingsOf(this IServiceCollection services, Type owner)

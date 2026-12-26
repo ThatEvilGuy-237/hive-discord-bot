@@ -7,18 +7,12 @@ public static class PlaceMaker
 {
     public static Place Of(IChannel channel, IUser with, DiscordSocketClient client)
     {
-        string id = channel.Id.ToString();
-        if (channel is not SocketGuildChannel onAServer)
+        return channel switch
         {
-            Place alone = new Place(id, with.GlobalName ?? with.Username, PlaceKind.Private);
-            return alone with { HeardBy = [.. client.Guilds.Where((SocketGuild server) => server.GetUser(with.Id) is not null).Select(Everybody)] };
-        }
-
-        SocketThreadChannel? thread = onAServer as SocketThreadChannel;
-        SocketGuildChannel home = thread?.ParentChannel ?? onAServer;
-        string audience = thread is { IsPrivateThread: true } ? $"channel-{id}" : IsOpen(home) ? Everybody(home.Guild) : $"channel-{home.Id}";
-        Place place = new Place(id, onAServer.Name, thread is null ? PlaceKind.Channel : PlaceKind.Thread);
-        return place with { Parent = thread is null ? null : home.Id.ToString(), Server = home.Guild.Id.ToString(), HeardBy = [audience] };
+            SocketThreadChannel thread => OfThread(thread),
+            SocketGuildChannel open => OfChannel(open),
+            _ => OfPrivateTalk(channel, with, client),
+        };
     }
 
     public static bool IsOpen(SocketGuildChannel channel)
@@ -32,8 +26,39 @@ public static class PlaceMaker
         };
     }
 
-    private static string Everybody(SocketGuild server)
+    private static Place OfPrivateTalk(IChannel channel, IUser with, DiscordSocketClient client)
+    {
+        IEnumerable<SocketGuild> shared = client.Guilds.Where((SocketGuild server) => server.GetUser(with.Id) is not null);
+        Place place = new Place(channel.Id.ToString(), with.GlobalName ?? with.Username, PlaceKind.Private);
+        return place with { HeardBy = [.. shared.Select(EverybodyOn)] };
+    }
+
+    private static Place OfChannel(SocketGuildChannel channel)
+    {
+        Place place = new Place(channel.Id.ToString(), channel.Name, PlaceKind.Channel);
+        return place with { Server = channel.Guild.Id.ToString(), HeardBy = [WhoHears(channel)] };
+    }
+
+    private static Place OfThread(SocketThreadChannel thread)
+    {
+        SocketGuildChannel parent = thread.ParentChannel ?? thread;
+        string audience = thread.IsPrivateThread ? OnlyWhoIsIn(thread) : WhoHears(parent);
+        Place place = new Place(thread.Id.ToString(), thread.Name, PlaceKind.Thread);
+        return place with { Parent = parent.Id.ToString(), Server = thread.Guild.Id.ToString(), HeardBy = [audience] };
+    }
+
+    private static string WhoHears(SocketGuildChannel channel)
+    {
+        return IsOpen(channel) ? EverybodyOn(channel.Guild) : OnlyWhoIsIn(channel);
+    }
+
+    private static string EverybodyOn(SocketGuild server)
     {
         return $"server-{server.Id}";
+    }
+
+    private static string OnlyWhoIsIn(SocketGuildChannel channel)
+    {
+        return $"channel-{channel.Id}";
     }
 }

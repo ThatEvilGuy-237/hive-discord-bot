@@ -1,9 +1,8 @@
-using System.Reflection;
 using System.Text.Json;
 
 namespace HiveBot.Settings.Kinds;
 
-public sealed class SwitchSetting(PropertyInfo property, SettingAttribute mark) : OwnSetting(property, mark)
+public sealed class SwitchSetting(SettingProperty property) : OwnSetting(property)
 {
     public override SettingKind Kind => SettingKind.Switch;
 

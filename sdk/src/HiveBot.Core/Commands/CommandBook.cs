@@ -17,36 +17,42 @@ public sealed class CommandBook
         this.rules = rules;
         this.diary = diary;
         this.words = words;
-        All = [.. sets.SelectMany(OwnCommand.In)];
-        IGrouping<string, OwnCommand>? twice = All.GroupBy((OwnCommand command) => command.Name).FirstOrDefault((IGrouping<string, OwnCommand> same) => same.Count() > 1);
+        All = [.. sets.SelectMany(OwnCommand.ReadAll)];
+        string? twice = SameName.FindIn(All.Select((OwnCommand command) => command.Name));
         if (twice is not null)
         {
-            throw new InvalidOperationException($"There are two commands called /{twice.Key}.");
+            throw new InvalidOperationException($"There are two commands called /{twice}.");
         }
     }
 
     public IReadOnlyList<OwnCommand> All { get; }
 
-    public IReadOnlyList<OwnCommand> On => [.. All.Where((OwnCommand one) => rules.Of(one).IsOn)];
+    public IReadOnlyList<OwnCommand> On => [.. All.Where((OwnCommand command) => rules.Of(command).IsOn)];
 
     public OwnCommand? Find(string name)
     {
-        return All.FirstOrDefault((OwnCommand one) => one.Name == name);
+        return All.FirstOrDefault((OwnCommand command) => command.Name == name);
     }
 
     public async Task<CommandAnswer> RunAsync(string name, IReadOnlyDictionary<string, object> given, Caller caller, Place place, CancellationToken stop)
     {
-        if (Find(name) is not OwnCommand command)
+        OwnCommand? command = Find(name);
+        if (command is null)
         {
-            return CommandAnswer.OnlyForYou(NoCommand(name));
+            return CommandAnswer.OnlyForYou(SayThereIsNone(name));
         }
 
-        return Refuse(rules.Of(command), caller, place) is string refusal
-            ? CommandAnswer.OnlyForYou(refusal)
-            : await RunAsync(command, given, new Talk(caller.Person, place), stop);
+        string? refusal = Refuse(rules.Of(command), caller, place);
+        if (refusal is not null)
+        {
+            return CommandAnswer.OnlyForYou(refusal);
+        }
+
+        Talk talk = new Talk(caller.Person, place);
+        return await RunAsync(command, given, talk, stop);
     }
 
-    private static string NoCommand(string name)
+    private static string SayThereIsNone(string name)
     {
         return $"There is no command /{name}.";
     }
@@ -55,24 +61,36 @@ public sealed class CommandBook
     {
         if (!rule.IsOn)
         {
-            return NoCommand(rule.Name);
+            return SayThereIsNone(rule.Name);
         }
 
         if (!rule.Allows(caller))
         {
-            return rule.Who == WhoMayUse.OneRole ? BotWords.Fill(words.CommandNotForYourRole, rule.Role?.Name ?? string.Empty) : words.CommandNotForYou;
+            return SayForWhomItIs(rule);
         }
 
-        return rule.WorksIn(place) ? null : BotWords.Fill(words.CommandNotHere, string.Join(", ", rule.OnlyIn.Select((Place one) => one.Label)));
+        return rule.WorksIn(place) ? null : SayWhereItWorks(rule);
+    }
+
+    private string SayForWhomItIs(CommandRule rule)
+    {
+        return rule.Role is null ? words.CommandNotForYou : words.CommandNotForYourRole.Fill("name", rule.Role.Name);
+    }
+
+    private string SayWhereItWorks(CommandRule rule)
+    {
+        IEnumerable<string> places = rule.OnlyIn.Select((Place place) => place.Label);
+        return words.CommandNotHere.Fill("name", string.Join(", ", places));
     }
 
     private async Task<CommandAnswer> RunAsync(OwnCommand command, IReadOnlyDictionary<string, object> given, Talk talk, CancellationToken stop)
     {
         await using AsyncServiceScope scope = scopes.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<CurrentTalk>().Is(talk);
+        scope.ServiceProvider.GetRequiredService<CurrentTalk>().Set(talk);
         try
         {
-            return await command.RunAsync(scope.ServiceProvider.GetRequiredService(command.Type), given, stop);
+            object owner = scope.ServiceProvider.GetRequiredService(command.Type);
+            return await command.RunAsync(owner, given, stop);
         }
         catch (CommandRefusedException refused)
         {
@@ -80,9 +98,14 @@ public sealed class CommandBook
         }
         catch (Exception problem) when (!stop.IsCancellationRequested)
         {
-            DiaryEntry entry = new DiaryEntry(DiaryKind.WentWrong, $"/{command.Name}: {problem.Message}");
-            await diary.WriteAsync(entry with { Place = talk.Place.Id, PlaceName = talk.Place.Label, Person = talk.Person.Name });
+            await WriteDownAsync(command, problem, talk);
             return CommandAnswer.OnlyForYou(words.WentWrong);
         }
+    }
+
+    private Task WriteDownAsync(OwnCommand command, Exception problem, Talk talk)
+    {
+        DiaryEntry entry = new DiaryEntry(DiaryKind.WentWrong, $"/{command.Name}: {problem.Message}");
+        return diary.WriteAsync(entry with { Place = talk.Place.Id, PlaceName = talk.Place.Label, Person = talk.Person.Name });
     }
 }

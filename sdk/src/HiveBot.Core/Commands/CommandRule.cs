@@ -14,11 +14,21 @@ public sealed record CommandRule(string Name)
 
     public bool Allows(Caller caller)
     {
-        return Who == WhoMayUse.Everybody || caller.LooksAfterTheServer || (Who == WhoMayUse.OneRole && caller.Has(Role));
+        if (Who == WhoMayUse.Everybody || caller.LooksAfterTheServer)
+        {
+            return true;
+        }
+
+        return Who == WhoMayUse.OneRole && caller.Has(Role);
     }
 
     public bool WorksIn(Place place)
     {
-        return OnlyIn.Count == 0 || place.Kind == PlaceKind.Practice || OnlyIn.Any((Place one) => one.Id == place.Id || one.Id == place.Parent);
+        if (OnlyIn.Count == 0 || place.Kind == PlaceKind.Practice)
+        {
+            return true;
+        }
+
+        return OnlyIn.Any((Place allowed) => allowed.Id == place.Id || allowed.Id == place.Parent);
     }
 }

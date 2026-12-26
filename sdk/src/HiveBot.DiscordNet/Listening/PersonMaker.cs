@@ -15,13 +15,23 @@ public static class PersonMaker
     public static string NameOf(IUser user)
     {
         string?[] names = [(user as IGuildUser)?.DisplayName, user.GlobalName, user.Username];
-        string name = names.FirstOrDefault((string? one) => one is not null && one.Any(char.IsLetterOrDigit)) ?? user.Username;
+        string name = names.FirstOrDefault(CanBeRead) ?? user.Username;
         return name.Shorten(LongestName);
     }
 
     public static Caller CallerOf(IUser user)
     {
-        IGuildUser? member = user as IGuildUser;
-        return new Caller(Of(user), member?.GuildPermissions.ManageGuild ?? false, [.. member?.RoleIds.Select((ulong role) => role.ToString()) ?? []]);
+        if (user is not IGuildUser member)
+        {
+            return new Caller(Of(user), false, []);
+        }
+
+        IEnumerable<string> roles = member.RoleIds.Select((ulong role) => role.ToString());
+        return new Caller(Of(user), member.GuildPermissions.ManageGuild, [.. roles]);
+    }
+
+    private static bool CanBeRead(string? name)
+    {
+        return name is not null && name.Any(char.IsLetterOrDigit);
     }
 }

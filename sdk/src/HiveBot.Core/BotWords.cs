@@ -113,9 +113,4 @@ public sealed class BotWords
 
     [Setting("Knows the people", Group = SettingGroups.About)]
     public string AboutRemembers { get; set; } = "It remembers what it learns about you, like a friend would.";
-
-    internal static string Fill(string sentence, string name, string words = "")
-    {
-        return sentence.Fill("name", name).Fill("words", words);
-    }
 }

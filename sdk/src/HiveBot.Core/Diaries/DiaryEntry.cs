@@ -20,6 +20,7 @@ public sealed record DiaryEntry(DiaryKind Kind, string Text)
 
     public bool IsTheSameAs(DiaryEntry other)
     {
-        return Kind == other.Kind && Text == other.Text && Place == other.Place && Kind is DiaryKind.WentWrong or DiaryKind.Away or DiaryKind.Connected;
+        bool mayHappenAgain = Kind is DiaryKind.WentWrong or DiaryKind.Away or DiaryKind.Connected;
+        return mayHappenAgain && Kind == other.Kind && Text == other.Text && Place == other.Place;
     }
 }

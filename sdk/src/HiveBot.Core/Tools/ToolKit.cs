@@ -12,11 +12,11 @@ public sealed class ToolKit
     {
         this.scopes = scopes;
         this.switches = switches;
-        All = [.. boxes.SelectMany(OwnTool.In)];
-        IGrouping<string, OwnTool>? twice = All.GroupBy((OwnTool tool) => tool.Name).FirstOrDefault((IGrouping<string, OwnTool> same) => same.Count() > 1);
+        All = [.. boxes.SelectMany(OwnTool.ReadAll)];
+        string? twice = SameName.FindIn(All.Select((OwnTool tool) => tool.Name));
         if (twice is not null)
         {
-            throw new InvalidOperationException($"Two tools are called \"{twice.Key}\". Give one of them another name.");
+            throw new InvalidOperationException($"Two tools are called \"{twice}\". Give one of them another name.");
         }
     }
 
@@ -30,7 +30,8 @@ public sealed class ToolKit
     public ToolHands Open(string agent, Talk talk)
     {
         AsyncServiceScope scope = scopes.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<CurrentTalk>().Is(talk);
-        return new ToolHands(scope, [.. All.Where((OwnTool tool) => tool.Box.IsFor(agent) && switches.IsOn(tool))]);
+        scope.ServiceProvider.GetRequiredService<CurrentTalk>().Set(talk);
+        IEnumerable<OwnTool> tools = All.Where((OwnTool tool) => tool.Box.IsFor(agent) && switches.IsOn(tool));
+        return new ToolHands(scope, [.. tools]);
     }
 }

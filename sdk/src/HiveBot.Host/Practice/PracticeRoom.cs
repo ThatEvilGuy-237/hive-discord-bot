@@ -7,24 +7,25 @@ namespace HiveBot.Host.Practice;
 
 public sealed class PracticeRoom(LiveLine live) : IRoom
 {
-    private const int LinesAtMost = 200;
+    private const string Name = "practice";
+    private const int MostLines = 200;
 
     private readonly Lock gate = new Lock();
     private readonly List<PracticeLine> lines = [];
     private int typing;
-    private int last;
+    private int lastNumber;
 
-    public static Place Place { get; } = new Place("practice", "practice", PlaceKind.Practice) with { HeardBy = ["practice"] };
-
-    public static IReadOnlyList<Person> People { get; } = [new Person("practice-mira", "Mira"), new Person("practice-jeff", "Jeff"), new Person("practice-kofi", "Kofi")];
+    public static Place Place { get; } = new Place(Name, Name, PlaceKind.Practice) with { HeardBy = [Name] };
 
     public ChannelSettings? Settings { get; private set; }
 
     public PracticeView Show()
     {
+        IReadOnlyList<string> people = [.. PracticeCast.People.Select((Person person) => person.Name)];
         lock (gate)
         {
-            return new PracticeView(Settings?.Agent, Settings?.Way ?? SpeakWay.WhenAsked, [.. People.Select((Person one) => one.Name)], [.. lines], typing > 0);
+            SpeakWay way = Settings?.Way ?? SpeakWay.WhenAsked;
+            return new PracticeView(Settings?.Agent, way, people, [.. lines], typing > 0);
         }
     }
 
@@ -32,20 +33,20 @@ public sealed class PracticeRoom(LiveLine live) : IRoom
     {
         lock (gate)
         {
-            ChannelSettings fresh = new ChannelSettings(Place.Id, Place.Name, agent, way);
-            Settings = fresh with { ListensAlong = true };
+            Settings = ChannelSettings.Begin(Name, Name) with { Agent = agent, Way = way, ListensAlong = true };
             lines.Clear();
         }
 
         live.Tell(LiveNews.Practice);
     }
 
-    public void Add(string name, string text, bool isAgent, bool isOnlyForYou = false, PracticeQuestion? question = null)
+    public void Add(PracticeLine line)
     {
         lock (gate)
         {
-            lines.Add(new PracticeLine(++last, name, isAgent, text) with { IsOnlyForYou = isOnlyForYou, Question = question });
-            lines.RemoveRange(0, Math.Max(0, lines.Count - LinesAtMost));
+            lastNumber += 1;
+            lines.Add(line with { Number = lastNumber });
+            lines.RemoveRange(0, Math.Max(0, lines.Count - MostLines));
         }
 
         live.Tell(LiveNews.Practice);
@@ -58,13 +59,14 @@ public sealed class PracticeRoom(LiveLine live) : IRoom
 
     public Task SayAsync(Speech speech, CancellationToken stop)
     {
-        Add(speech.Agent, speech.Text, true);
+        Add(new PracticeLine(speech.Agent, speech.Text) with { IsAgent = true });
         return Task.CompletedTask;
     }
 
     public Task<string> AskAsync(OpenQuestion question, CancellationToken stop)
     {
-        Add(question.Agent, question.Text, true, false, new PracticeQuestion(question.Id, question.IsYesOrNo, question.Choices, null));
+        PracticeQuestion shown = new PracticeQuestion(question.Id, question.IsYesOrNo, question.Choices, null);
+        Add(new PracticeLine(question.Agent, question.Text) with { IsAgent = true, Question = shown });
         return Task.FromResult(question.Id.ToString("N"));
     }
 
@@ -75,7 +77,7 @@ public sealed class PracticeRoom(LiveLine live) : IRoom
             int at = lines.FindIndex((PracticeLine line) => line.Question?.Id == question.Id);
             if (at >= 0)
             {
-                lines[at] = lines[at] with { Question = lines[at].Question! with { Outcome = outcome } };
+                lines[at] = lines[at].Answered(outcome);
             }
         }
 
@@ -83,7 +85,7 @@ public sealed class PracticeRoom(LiveLine live) : IRoom
         return Task.CompletedTask;
     }
 
-    private void Type(int change)
+    private void ChangeTyping(int change)
     {
         Interlocked.Add(ref typing, change);
         live.Tell(LiveNews.Practice);
@@ -96,12 +98,12 @@ public sealed class PracticeRoom(LiveLine live) : IRoom
         public Typing(PracticeRoom room)
         {
             this.room = room;
-            room.Type(1);
+            room.ChangeTyping(1);
         }
 
         public void Dispose()
         {
-            room.Type(-1);
+            room.ChangeTyping(-1);
         }
     }
 }

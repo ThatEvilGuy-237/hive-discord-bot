@@ -4,49 +4,68 @@ using Discord.WebSocket;
 
 namespace HiveBot.DiscordNet.Listening;
 
-public static partial class MentionWords
+public sealed partial class MentionWords(ulong me, SocketGuild? server, IEnumerable<IUser> named)
 {
-    public static string Read(string text, ulong me, SocketGuild? server, IEnumerable<IUser> named)
+    public static bool Names(SocketMessage message, ulong bot)
     {
-        string plain = Person().Replace(text, (Match found) => NameOf(ulong.Parse(found.Groups[1].Value), me, server, named));
-        plain = Role().Replace(plain, (Match found) => RoleOf(ulong.Parse(found.Groups[1].Value), me, server));
-        plain = Channel().Replace(plain, (Match found) => $"#{server?.GetChannel(ulong.Parse(found.Groups[1].Value))?.Name ?? "a channel"}");
-        plain = Picture().Replace(plain, ":$1:");
+        bool asPerson = message.MentionedUsers.Any((SocketUser user) => user.Id == bot);
+        bool asRole = message.MentionedRoles.Any((SocketRole role) => role.Tags?.BotId == bot);
+        return asPerson || asRole;
+    }
+
+    public string Read(string text)
+    {
+        string plain = Person().Replace(text, NamePerson);
+        plain = Role().Replace(plain, NameRole);
+        plain = Channel().Replace(plain, NameChannel);
+        plain = Picture().Replace(plain, ":${name}:");
         return Gaps().Replace(plain, " ").Trim();
     }
 
-    public static bool Names(SocketMessage message, ulong me)
+    private static ulong IdOf(Match mention)
     {
-        return message.MentionedUsers.Any((SocketUser user) => user.Id == me) || message.MentionedRoles.Any((SocketRole role) => role.Tags?.BotId == me);
+        return ulong.Parse(mention.Groups["id"].Value);
     }
 
-    private static string NameOf(ulong id, ulong me, SocketGuild? server, IEnumerable<IUser> named)
+    private string NamePerson(Match mention)
     {
+        ulong id = IdOf(mention);
         if (id == me)
         {
             return string.Empty;
         }
 
-        IUser? user = server?.GetUser(id) ?? named.FirstOrDefault((IUser one) => one.Id == id);
-        return $"@{(user is null ? "somebody" : PersonMaker.NameOf(user))}";
+        IUser? person = server?.GetUser(id) ?? named.FirstOrDefault((IUser user) => user.Id == id);
+        return person is null ? "@somebody" : $"@{PersonMaker.NameOf(person)}";
     }
 
-    private static string RoleOf(ulong id, ulong me, SocketGuild? server)
+    private string NameRole(Match mention)
     {
-        SocketRole? role = server?.GetRole(id);
-        return role?.Tags?.BotId == me ? string.Empty : $"@{role?.Name ?? "a role"}";
+        SocketRole? role = server?.GetRole(IdOf(mention));
+        if (role is null)
+        {
+            return "@a role";
+        }
+
+        return role.Tags?.BotId == me ? string.Empty : $"@{role.Name}";
     }
 
-    [GeneratedRegex("<@!?([0-9]{1,20})>")]
+    private string NameChannel(Match mention)
+    {
+        SocketGuildChannel? channel = server?.GetChannel(IdOf(mention));
+        return channel is null ? "#a channel" : $"#{channel.Name}";
+    }
+
+    [GeneratedRegex("<@!?(?<id>[0-9]{1,20})>")]
     private static partial Regex Person();
 
-    [GeneratedRegex("<@&([0-9]{1,20})>")]
+    [GeneratedRegex("<@&(?<id>[0-9]{1,20})>")]
     private static partial Regex Role();
 
-    [GeneratedRegex("<#([0-9]{1,20})>")]
+    [GeneratedRegex("<#(?<id>[0-9]{1,20})>")]
     private static partial Regex Channel();
 
-    [GeneratedRegex("<a?:([A-Za-z0-9_]{1,32}):[0-9]{1,20}>")]
+    [GeneratedRegex("<a?:(?<name>[A-Za-z0-9_]{1,32}):[0-9]{1,20}>")]
     private static partial Regex Picture();
 
     [GeneratedRegex(" {2,}")]
