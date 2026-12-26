@@ -30,7 +30,7 @@ async function connect() {
   <form @submit.prevent="connect">
     <TextField v-model="address" label="Where is your Hive?" name="hive-address" type="url" required />
     <TextField v-model="key" label="A key of your Hive" name="hive-key" type="password" placeholder="hive_…" hint="It stays on this machine, sealed. The panel never shows it again." required />
-    <p class="how">In the Hive: <strong>Settings</strong>, <strong>Keys</strong>, make one for <strong>every agent</strong>. <a :href="place" target="_blank" rel="noopener">Open the Hive</a></p>
+    <p class="how">In the Hive: <strong>Settings</strong>, <strong>Keys for apps</strong>, <strong>New key</strong>. <a :href="place" target="_blank" rel="noopener">Open the Hive</a></p>
     <TroubleNote v-if="trouble" :words="trouble" />
     <ButtonRow>
       <PushButton type="submit" look="main" :busy="isBusy" :disabled="!address.trim() || !key.trim()">{{ button }}</PushButton>
