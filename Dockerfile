@@ -18,4 +18,5 @@ RUN mkdir /data && chown $APP_UID /data
 USER $APP_UID
 VOLUME /data
 EXPOSE 8080
+ENV ASPNETCORE_HTTP_PORTS=
 ENTRYPOINT ["dotnet", "MyBot.dll", "--Http", "http://0.0.0.0:8080", "--Data", "/data"]
