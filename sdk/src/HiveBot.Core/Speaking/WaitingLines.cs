@@ -24,9 +24,13 @@ public sealed class WaitingLines
         if (at < 0)
         {
             at = lines.FindLastIndex((WaitingLine line) => line.Wants == Wants.OneAnswerForAll);
+            return at < 0 ? null : TakeUpTo(at);
         }
 
-        return at < 0 ? null : TakeUpTo(at);
+        string person = lines[at].Message.From.Id;
+        int other = lines.FindIndex(at, (WaitingLine line) => line.Wants == Wants.AnAnswer && line.Message.From.Id != person);
+        int end = other < 0 ? lines.Count : other;
+        return TakeUpTo(lines.FindLastIndex(end - 1, end - at, (WaitingLine line) => line.Wants == Wants.AnAnswer));
     }
 
     public IReadOnlyList<HeardMessage> TakePlain()

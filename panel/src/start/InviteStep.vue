@@ -1,15 +1,24 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { api } from '~/api.ts'
 import PushButton from '~/parts/PushButton.vue'
 import TroubleNote from '~/parts/TroubleNote.vue'
+import { useWork } from '~/remote.ts'
 import type { ChannelsView, SettingsView } from '~/shapes.ts'
 
 const props = defineProps<{ settings: SettingsView; channels: ChannelsView }>()
 const emit = defineEmits<{ again: [] }>()
 
+const { isBusy, trouble, run } = useWork()
+
 const bot = computed(() => props.settings.bot)
 const isConnecting = computed(() => props.settings.discord.status === 'connecting' || props.settings.discord.status === 'away')
 const problem = computed(() => props.settings.discord.problem ?? (bot.value?.readsMessages === false ? 'The switch "Message Content Intent" is still off, so your bot cannot read what people write.' : null))
+
+async function again() {
+  await run(api.connectAgain)
+  emit('again')
+}
 </script>
 
 <template>
@@ -19,9 +28,10 @@ const problem = computed(() => props.settings.discord.problem ?? (bot.value?.rea
       <span><strong>{{ bot.name }}</strong><span>{{ problem ? 'Almost there' : isConnecting ? 'Connecting to Discord' : 'Discord knows it' }}</span></span>
     </p>
     <TroubleNote v-if="problem" :words="problem">
-      <PushButton :href="bot.settingsLink" icon="open">Open the page of your bot</PushButton>
-      <PushButton icon="again" @click="emit('again')">I switched it on</PushButton>
+      <PushButton :href="bot.settingsLink" icon="open">Open its page</PushButton>
+      <PushButton icon="again" :busy="isBusy" @click="again">I switched it on</PushButton>
     </TroubleNote>
+    <TroubleNote v-else-if="trouble" :words="trouble" />
     <template v-else-if="!isConnecting">
       <PushButton look="honey" :href="bot.inviteLink" icon="plus">Add it to your server</PushButton>
       <p class="wait" role="status">This page goes on by itself as soon as it is there.</p>

@@ -71,7 +71,7 @@ async function showMore() {
     <TroubleNote v-if="trouble" :words="trouble"><PushButton icon="again" @click="refresh">Try again</PushButton></TroubleNote>
     <template v-if="home">
       <TroubleNote v-if="home.discord.problem" :words="home.discord.problem">
-        <PushButton v-if="home.discord.settingsLink" :href="home.discord.settingsLink" icon="open">Open the page of your bot</PushButton>
+        <PushButton v-if="home.discord.settingsLink" :href="home.discord.settingsLink" icon="open">Open its page</PushButton>
         <PushButton to="/settings">Settings</PushButton>
       </TroubleNote>
       <TroubleNote v-if="home.hive.problem" :words="home.hive.problem"><PushButton to="/settings">Settings</PushButton></TroubleNote>

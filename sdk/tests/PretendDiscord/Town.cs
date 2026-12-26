@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Text;
 using System.Text.Json.Nodes;
 using PretendDiscord.World;
 
@@ -12,9 +13,9 @@ public sealed class Town
     private readonly ConcurrentDictionary<string, Hook> hooks = [];
     private readonly ConcurrentDictionary<string, Room> calls = [];
 
-    public string Token { get; } = "MTAwMDAwMDAwMDAwMDAwMDAwMQ" + ".GmadeU." + "pretend-token-of-a-pretend-bot-0001";
-
     public Member Bot { get; } = new Member("1000000000000000001", "Raven", true);
+
+    public string Token => string.Join('.', Convert.ToBase64String(Encoding.ASCII.GetBytes(Bot.Id)).TrimEnd('='), "GmadeU", "pretend-token-of-a-pretend-bot-0001");
 
     public bool ReadsMessages { get; set; } = true;
 

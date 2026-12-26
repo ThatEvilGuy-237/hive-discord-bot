@@ -77,6 +77,23 @@ public sealed class PanelTests
     }
 
     [Fact]
+    public async Task ASwitchThatWasOffCanBeSwitchedOnWithoutTheTokenAgain()
+    {
+        await using PanelStage stage = await PanelStage.StartAsync();
+        stage.Town.ReadsMessages = false;
+        stage.Town.Wire.RefusesWith = 4014;
+        JsonNode settings = await stage.PutAsync("api/settings/discord", new JsonObject { ["token"] = stage.Town.Token });
+        Assert.False((bool)settings["bot"]!["readsMessages"]!);
+        await PanelStage.UntilAsync(() => stage.Get<DiscordLine>().State.Status == DiscordStatus.Refused);
+        Assert.Contains("Message Content Intent", (string)(await stage.GetAsync("api/home"))["discord"]!["problem"]!);
+        stage.Town.ReadsMessages = true;
+        stage.Town.Wire.RefusesWith = null;
+        settings = await stage.PostAsync("api/settings/discord/again", new JsonObject());
+        Assert.True((bool)settings["bot"]!["readsMessages"]!);
+        await PanelStage.UntilAsync(() => stage.Get<DiscordLine>().State.Status == DiscordStatus.On);
+    }
+
+    [Fact]
     public async Task AnAgentIsMadeAndGetsAFace()
     {
         await using PanelStage stage = await PanelStage.StartAsync();
@@ -147,6 +164,7 @@ public sealed class PanelTests
     [InlineData("thehive.example", "https://thehive.example/api")]
     [InlineData(" https://thehive.example/ ", "https://thehive.example/api")]
     [InlineData("https://thehive.example/api/", "https://thehive.example/api")]
+    [InlineData("https://thehive.example/c/shop/agents", "https://thehive.example/api")]
     [InlineData("localhost:8222", "http://localhost:8222/api")]
     [InlineData("http://127.0.0.1:8222", "http://127.0.0.1:8222/api")]
     public void AnAddressMayBeTypedTheShortWay(string typed, string expected)

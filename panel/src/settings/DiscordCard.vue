@@ -52,7 +52,8 @@ function connected(fresh: SettingsView) {
   <CardBox title="Discord">
     <template #aside><StatePill v-if="settings.hasToken" :state="state.state">{{ state.words }}</StatePill></template>
     <TroubleNote v-if="settings.discord.problem" :words="settings.discord.problem">
-      <PushButton v-if="bot" :href="bot.settingsLink" icon="open">Open the page of your bot</PushButton>
+      <PushButton v-if="bot" :href="bot.settingsLink" icon="open">Open its page</PushButton>
+      <PushButton icon="again" :busy="isBusy" @click="change(api.connectAgain)">Connect again</PushButton>
     </TroubleNote>
     <template v-if="settings.hasToken && !isChanging">
       <form v-if="bot" class="look" @submit.prevent="change(() => api.changeName(name.trim()))">

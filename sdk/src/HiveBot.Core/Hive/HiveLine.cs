@@ -11,10 +11,11 @@ using HiveBot.Tools;
 
 namespace HiveBot.Hive;
 
-public sealed class HiveLine(ToolKit tools, QuestionWriter writer) : IHive
+public sealed class HiveLine(ToolKit tools, QuestionWriter writer, Manners manners) : IHive
 {
     private const string PracticeChannel = "practice";
     private const int ShortestWait = 1;
+    private const int LongestWait = 24;
     private const string NoteOfAYes = "\n\nA person approved this:";
 
     private HiveClient? client;
@@ -41,7 +42,7 @@ public sealed class HiveLine(ToolKit tools, QuestionWriter writer) : IHive
         run.Name = message.From.Name;
         run.Note = ask.Note;
         run.Groups = message.Place.HeardBy;
-        run.WaitHours = ShortestWait;
+        run.WaitHours = Math.Clamp((int)Math.Ceiling(manners.WaitForAnAnswer.TotalHours), ShortestWait, LongestWait);
         if (message.Place.IsPrivate)
         {
             run.Conversation = ConversationWords.Latest;

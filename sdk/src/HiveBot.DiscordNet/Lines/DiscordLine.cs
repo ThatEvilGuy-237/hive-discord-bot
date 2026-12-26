@@ -69,6 +69,7 @@ public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> ha
             catch (Exception problem)
             {
                 await fresh.DisposeAsync();
+                client = client == fresh ? null : client;
                 if (stop.IsCancellationRequested || !await MayTryAgainAsync(problem))
                 {
                     return;

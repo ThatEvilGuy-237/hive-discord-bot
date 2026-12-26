@@ -33,6 +33,13 @@ public sealed class SettingsController(
         return await Show(stop);
     }
 
+    [HttpPost("discord/again")]
+    public async Task<SettingsView> ConnectAgain(CancellationToken stop)
+    {
+        await connections.ConnectAgainAsync(stop);
+        return await Show(stop);
+    }
+
     [HttpDelete("discord")]
     public async Task<SettingsView> LeaveDiscord(CancellationToken stop)
     {
@@ -87,6 +94,7 @@ public sealed class SettingsController(
         }
 
         await profile.ChangeNameAsync(name);
+        connections.AskAgainSoon();
         return await Show(stop);
     }
 
@@ -97,6 +105,7 @@ public sealed class SettingsController(
         using MemoryStream picture = new MemoryStream();
         await Request.Body.CopyToAsync(picture, stop);
         await profile.ChangePictureAsync(picture.ToArray());
+        connections.AskAgainSoon();
         return await Show(stop);
     }
 }

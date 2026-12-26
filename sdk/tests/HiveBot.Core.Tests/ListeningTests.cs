@@ -61,6 +61,21 @@ public sealed class ListeningTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task WhoAsksManyTimesInARowGetsOneAnswerAndNobodyIsPassedOver()
+    {
+        await bot.UseAsync(SpeakWay.WhenAsked);
+        bot.Hive.Hold = new TaskCompletionSource();
+        bot.Say(TestBot.Mira, "raven", true);
+        await TestBot.UntilAsync(() => bot.Hive.Asked.Count == 1);
+        bot.Say(TestBot.Jeff, "raven!", true);
+        bot.Say(TestBot.Jeff, "RAVEN", true);
+        bot.Say(TestBot.Mira, "are you there?", true);
+        bot.Say(TestBot.Jeff, "raven?!", true);
+        bot.Hive.Hold.SetResult();
+        await bot.HappensAsync("Mira asks raven: raven", "raven hears Jeff: raven!", "Jeff asks raven: RAVEN", "Mira asks raven: are you there?", "Jeff asks raven: raven?!");
+    }
+
+    [Fact]
     public async Task ItJoinsInAfterAPauseAndThenKeepsQuietForAWhile()
     {
         await bot.UseAsync(SpeakWay.SomethingToAdd);

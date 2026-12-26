@@ -19,6 +19,6 @@ public static class HiveAddress
             throw new PanelRefusedException("This is no address of a Hive. It looks like https://hive.example.");
         }
 
-        return address.AbsolutePath == "/" ? new Uri(address, Door) : address;
+        return address.AbsolutePath.EndsWith(Door, StringComparison.Ordinal) ? address : new Uri(address, Door);
     }
 }

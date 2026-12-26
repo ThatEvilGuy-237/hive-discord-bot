@@ -43,7 +43,7 @@ async function welcome(agent: Agent) {
       <section v-if="made" class="made" role="status">
         <p><strong>{{ made.displayName }} is there.</strong> Talk to it first, or give it a channel.</p>
         <PushButton look="honey" icon="bubble" :to="`/practice?agent=${made.name}`">Try it</PushButton>
-        <PushButton to="/channels" icon="channel">Channels</PushButton>
+        <PushButton :to="`/channels?add=${made.name}`" icon="plus">Give it a channel</PushButton>
       </section>
       <EmptyNote v-if="!hasHive" title="Your bot has no Hive yet" words="The agents live in the Hive. Give your bot a key for it, and they show up here.">
         <PushButton look="honey" to="/setup">Go on</PushButton>

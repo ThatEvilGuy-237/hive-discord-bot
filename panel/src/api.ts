@@ -63,6 +63,7 @@ export const api = {
 
   settings: () => ask<SettingsView>('GET', 'settings'),
   useDiscord: (token: string) => ask<SettingsView>('PUT', 'settings/discord', { token }),
+  connectAgain: () => ask<SettingsView>('POST', 'settings/discord/again'),
   leaveDiscord: () => ask<SettingsView>('DELETE', 'settings/discord'),
   useHive: (address: string, key: string) => ask<SettingsView>('PUT', 'settings/hive', { address, key }),
   leaveHive: () => ask<SettingsView>('DELETE', 'settings/hive'),

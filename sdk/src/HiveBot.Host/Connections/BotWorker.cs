@@ -55,7 +55,7 @@ public sealed class BotWorker(
 
     public Task StartedAsync(CancellationToken stop)
     {
-        _ = Task.Run(() => connections.OpenAsync(CancellationToken.None), CancellationToken.None);
+        _ = Task.Run(OpenAsync, CancellationToken.None);
         string? address = host.Site ?? server.Features.Get<IServerAddressesFeature>()?.Addresses.FirstOrDefault();
         if (door.HasPassword)
         {
@@ -82,6 +82,18 @@ public sealed class BotWorker(
     public Task StoppedAsync(CancellationToken stop)
     {
         return Task.CompletedTask;
+    }
+
+    private async Task OpenAsync()
+    {
+        try
+        {
+            await connections.OpenAsync(CancellationToken.None);
+        }
+        catch (Exception problem)
+        {
+            log.LogError(problem, "The bot could not connect. Open the panel and look at the settings.");
+        }
     }
 
     private void SeeDiscord()

@@ -1,3 +1,4 @@
+using Hive.Contracts.Agents;
 using HiveBot.Channels;
 using HiveBot.Hive;
 using HiveBot.Listening;
@@ -37,7 +38,8 @@ public sealed class StandardCommands(Talk talk, IPlaces places, ChannelBook chan
     public async Task<CommandAnswer> ForgetMe(CancellationToken stop)
     {
         await leftOut.AddAsync(talk.Person.Id, stop);
-        foreach (string agent in channels.All.Select((ChannelSettings one) => one.Agent).Distinct())
+        IEnumerable<string> known = agents.All.Select((AgentView one) => one.Name);
+        foreach (string agent in channels.All.Select((ChannelSettings one) => one.Agent).Union(known))
         {
             await hive.ForgetAsync(agent, talk.Person.Id, stop);
         }

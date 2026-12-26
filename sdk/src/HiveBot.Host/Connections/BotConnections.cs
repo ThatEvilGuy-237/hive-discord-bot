@@ -11,8 +11,12 @@ using HiveBot.Questions;
 namespace HiveBot.Host.Connections;
 
 public sealed class BotConnections(
-    SettingsBook book, SecretBox secrets, HiveLine hive, KnownAgents agents, DiscordLine discord, TokenCheck check, OwnFaces faces, QuestionDesk questions, LiveLine live)
+    SettingsBook book, SecretBox secrets, HiveLine hive, KnownAgents agents, DiscordLine discord, TokenCheck check, OwnFaces faces, QuestionDesk questions, LiveLine live, TimeProvider time)
 {
+    private static readonly TimeSpan Fresh = TimeSpan.FromSeconds(30);
+
+    private DateTimeOffset askedAt;
+
     public HiveState Hive { get; private set; } = new HiveState(false, null, null);
 
     public BotCard? Bot { get; private set; }
@@ -98,14 +102,24 @@ public sealed class BotConnections(
         await discord.UseAsync(secret);
     }
 
+    public Task ConnectAgainAsync(CancellationToken stop)
+    {
+        return UseDiscordAsync(secrets.Open(book.Now.DiscordToken), stop);
+    }
+
     public async Task<BotCard?> ReadBotAsync(CancellationToken stop)
     {
-        if (secrets.Open(book.Now.DiscordToken) is string token)
+        if (time.GetUtcNow() - askedAt > Fresh && secrets.Open(book.Now.DiscordToken) is string token)
         {
             Bot = await TryAskingAsync(token, stop) ?? Bot;
         }
 
         return Bot;
+    }
+
+    public void AskAgainSoon()
+    {
+        askedAt = default;
     }
 
     public async Task LeaveDiscordAsync(CancellationToken stop)
@@ -130,6 +144,7 @@ public sealed class BotConnections(
 
     private async Task<BotCard?> TryAskingAsync(string token, CancellationToken stop)
     {
+        askedAt = time.GetUtcNow();
         try
         {
             return await check.AskAsync(token, stop);

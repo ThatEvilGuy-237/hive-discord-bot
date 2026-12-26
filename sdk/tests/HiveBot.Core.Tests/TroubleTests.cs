@@ -41,7 +41,7 @@ public sealed class TroubleTests : IAsyncLifetime
         for (int number = 0; number < 5; number += 1)
         {
             bot.Hive.NextFails(new HiveUnreachableException("Away."));
-            bot.Say(TestBot.Mira, "raven?", true);
+            bot.Say(number % 2 == 0 ? TestBot.Mira : TestBot.Jeff, "raven?", true);
         }
 
         await TestBot.UntilAsync(() => bot.Room.Said.Count == 5);

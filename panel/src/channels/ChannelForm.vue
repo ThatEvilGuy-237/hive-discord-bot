@@ -41,7 +41,7 @@ const isClosed = computed(() => channelNamed(props.view, draft.value.id)?.isOpen
   gap: 7px;
 }
 
-label {
+.pick label {
   font-weight: 620;
 }
 
