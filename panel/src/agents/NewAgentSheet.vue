@@ -40,7 +40,7 @@ async function make() {
       </div>
       <TextField v-model="wish.displayName" label="What is it called?" :maxlength="80" required />
       <FaceChoice v-model="wish.face" />
-      <TextField v-model="wish.instructions" label="What does it do, and how?" long required />
+      <TextField v-model="wish.instructions" label="What does it do, and how?" :rows="4" required />
       <fieldset class="like">
         <legend>What is it like?</legend>
         <label v-for="way in WAYS_TO_REMEMBER" :key="way.title">

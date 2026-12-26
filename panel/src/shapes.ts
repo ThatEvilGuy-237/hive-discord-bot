@@ -3,6 +3,9 @@ export type DiscordStatus = 'off' | 'connecting' | 'on' | 'away' | 'refused'
 export type DiaryKind = 'answered' | 'joined-in' | 'said-nothing' | 'asked-first' | 'got-a-reply' | 'went-wrong' | 'connected' | 'away'
 export type WhoAnswers = 'the-asker' | 'everybody' | 'one-role'
 export type Remembers = 'professional' | 'personal' | 'story'
+export type WhoMayUse = 'everybody' | 'caretakers' | 'one-role'
+export type OptionKind = 'text' | 'whole-number' | 'number' | 'yes-or-no' | 'person'
+export type FieldKind = 'switch' | 'whole-number' | 'number' | 'text' | 'choice' | 'time' | 'list' | 'channel' | 'role' | 'agent'
 
 export interface StartView {
   isNew: boolean
@@ -86,6 +89,7 @@ export interface Server {
   name: string
   pictureUrl?: string
   channels: ServerChannel[]
+  roles: Picked[]
 }
 
 export interface ChannelsView {
@@ -104,9 +108,93 @@ export interface ChannelBody {
 
 export interface AgentsView {
   agents: Agent[]
-  tools: { name: string; about: string; readsOnly: boolean; onlyFor: string[] }[]
-  commands: { name: string; about: string }[]
   hiveHost?: string
+}
+
+export interface Picked {
+  id: string
+  name: string
+}
+
+export type FieldValue = boolean | number | string | string[] | null
+
+export interface Field {
+  name: string
+  title: string
+  kind: FieldKind
+  value: FieldValue | Picked | Picked[]
+  usual: FieldValue | Picked | Picked[]
+  hint?: string
+  group?: string
+  isMany: boolean
+  mayBeEmpty: boolean
+  least?: number
+  most?: number
+  longest?: number
+  lines: number
+  choices: { value: string; title: string }[]
+  marks: string[]
+}
+
+export type Draft = Record<string, FieldValue>
+
+export interface Around {
+  servers: Server[]
+  agents: Agent[]
+}
+
+export interface Option {
+  name: string
+  about: string
+  kind: OptionKind
+  isNeeded: boolean
+  usual?: string
+  choices: string[]
+}
+
+export interface Command {
+  name: string
+  about: string
+  isOn: boolean
+  isAlwaysThere: boolean
+  isOnlyForYou: boolean
+  who: WhoMayUse
+  role?: Picked
+  onlyIn: Picked[]
+  options: Option[]
+  settings: Field[]
+}
+
+export interface Tool {
+  name: string
+  about: string
+  isOn: boolean
+  readsOnly: boolean
+  onlyFor: string[]
+  settings: Field[]
+}
+
+export interface CommandsView extends Around {
+  commands: Command[]
+  tools: Tool[]
+}
+
+export interface CommandBody {
+  isOn: boolean
+  who: WhoMayUse
+  role?: string
+  onlyIn: string[]
+  settings?: Draft
+}
+
+export interface SettingsCard {
+  name: string
+  title: string
+  settings: Field[]
+}
+
+export interface OwnSettingsView extends Around {
+  all: SettingsCard[]
 }
 
 export interface NewAgent {

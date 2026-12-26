@@ -1,16 +1,14 @@
 using Hive.Contracts.Agents;
-using HiveBot.Commands;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Hive;
 using HiveBot.Host.Connections;
-using HiveBot.Tools;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HiveBot.Host.Panel.Agents;
 
 [ApiController]
 [Route("api/agents")]
-public sealed class AgentsController(IHive hive, AgentCards cards, BotConnections connections, FaceBook own, IAgentPictures pictures, ToolKit tools, CommandBook commands) : ControllerBase
+public sealed class AgentsController(IHive hive, AgentCards cards, BotConnections connections, FaceBook own, IAgentPictures pictures) : ControllerBase
 {
     private const int BiggestPicture = 2_000_000;
     private const byte JpegBegins = 0xFF;
@@ -19,8 +17,7 @@ public sealed class AgentsController(IHive hive, AgentCards cards, BotConnection
     public async Task<AgentsView> List(CancellationToken stop)
     {
         await connections.TryReadingAgentsAsync(stop);
-        IReadOnlyList<ToolView> own = [.. tools.All.Select((OwnTool one) => new ToolView(one.Name, one.About, one.ReadsOnly, one.Box.OnlyFor))];
-        return new AgentsView(cards.Read(), own, [.. commands.All.Select((OwnCommand one) => new CommandView(one.Name, one.About))], connections.Hive.Host);
+        return new AgentsView(cards.Read(), connections.Hive.Host);
     }
 
     [HttpPost]

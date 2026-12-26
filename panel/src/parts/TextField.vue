@@ -1,13 +1,26 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
+import FieldFrame from './FieldFrame.vue'
 
 const props = withDefaults(
-  defineProps<{ label: string; hint?: string; type?: 'text' | 'password' | 'url'; name?: string; placeholder?: string; autocomplete?: string; maxlength?: number; long?: boolean; required?: boolean; autofocus?: boolean }>(),
+  defineProps<{
+    label: string
+    hint?: string
+    type?: 'text' | 'password' | 'url'
+    name?: string
+    placeholder?: string
+    autocomplete?: string
+    maxlength?: number
+    rows?: number
+    required?: boolean
+    autofocus?: boolean
+  }>(),
   { type: 'text', autocomplete: 'off' },
 )
 const text = defineModel<string>({ required: true })
 
 const id = useId()
+const box = useTemplateRef<HTMLInputElement | HTMLTextAreaElement>('box')
 const isShown = ref(false)
 const kind = computed(() => (props.type === 'password' && isShown.value ? 'text' : props.type))
 const shared = computed(() => ({
@@ -20,67 +33,40 @@ const shared = computed(() => ({
   autofocus: props.autofocus,
   'aria-describedby': props.hint ? `${id}-hint` : undefined,
 }))
+
+async function insert(words: string) {
+  const field = box.value
+  if (!field) return
+  const from = field.selectionStart ?? text.value.length
+  const to = field.selectionEnd ?? from
+  text.value = text.value.slice(0, from) + words + text.value.slice(to)
+  await nextTick()
+  field.focus()
+  field.setSelectionRange(from + words.length, from + words.length)
+}
+
+defineExpose({ insert })
 </script>
 
 <template>
-  <div class="field">
-    <label :for="id">{{ label }}</label>
-    <textarea v-if="long" v-model="text" v-bind="shared" rows="4" />
+  <FieldFrame :label="label" :of="id" :hint="hint">
+    <template #aside><slot name="aside" /></template>
+    <textarea v-if="rows" ref="box" v-model="text" v-bind="shared" class="box" :rows="rows" />
     <div v-else class="line">
-      <input v-model="text" v-bind="shared" :type="kind" :spellcheck="type === 'text' ? undefined : false" autocapitalize="off">
+      <input ref="box" v-model="text" v-bind="shared" class="box" :type="kind" :spellcheck="type === 'text' ? undefined : false" autocapitalize="off">
       <button v-if="type === 'password' && text" type="button" :aria-pressed="isShown" @click="isShown = !isShown">{{ isShown ? 'Hide' : 'Show' }}</button>
     </div>
-    <p v-if="hint" :id="`${id}-hint`" class="hint">{{ hint }}</p>
-  </div>
+    <slot />
+  </FieldFrame>
 </template>
 
 <style scoped>
-.field {
-  display: grid;
-  gap: 7px;
-  min-width: 0;
-}
-
-label {
-  font-weight: 620;
-}
-
 .line {
   position: relative;
 }
 
-input,
-textarea {
-  display: block;
-  width: 100%;
-  min-height: 52px;
-  padding: 13px 16px;
-  border: 2px solid var(--line);
-  border-radius: var(--round);
-  background: var(--field);
-}
-
 .line:has(button) input {
   padding-right: 80px;
-}
-
-textarea {
-  field-sizing: content;
-  height: auto;
-  max-height: 14lh;
-  resize: vertical;
-}
-
-input::placeholder,
-textarea::placeholder {
-  color: var(--text-3);
-}
-
-input:focus-visible,
-textarea:focus-visible {
-  border-color: var(--honey);
-  outline: 3px solid var(--soft-honey);
-  outline-offset: 0;
 }
 
 .line button {
@@ -99,10 +85,5 @@ textarea:focus-visible {
 
 .line button:hover {
   background: var(--raised);
-}
-
-.hint {
-  color: var(--text-2);
-  font-size: var(--small);
 }
 </style>

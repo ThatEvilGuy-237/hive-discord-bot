@@ -6,10 +6,12 @@ namespace HiveBot.Tools;
 public sealed class ToolKit
 {
     private readonly IServiceScopeFactory scopes;
+    private readonly ToolSwitches switches;
 
-    public ToolKit(IServiceScopeFactory scopes, IEnumerable<ToolBox> boxes)
+    public ToolKit(IServiceScopeFactory scopes, IEnumerable<ToolBox> boxes, ToolSwitches switches)
     {
         this.scopes = scopes;
+        this.switches = switches;
         All = [.. boxes.SelectMany(OwnTool.In)];
         IGrouping<string, OwnTool>? twice = All.GroupBy((OwnTool tool) => tool.Name).FirstOrDefault((IGrouping<string, OwnTool> same) => same.Count() > 1);
         if (twice is not null)
@@ -24,6 +26,6 @@ public sealed class ToolKit
     {
         AsyncServiceScope scope = scopes.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<CurrentTalk>().Is(talk);
-        return new ToolHands(scope, [.. All.Where((OwnTool tool) => tool.Box.IsFor(agent))]);
+        return new ToolHands(scope, [.. All.Where((OwnTool tool) => tool.Box.IsFor(agent) && switches.IsOn(tool))]);
     }
 }

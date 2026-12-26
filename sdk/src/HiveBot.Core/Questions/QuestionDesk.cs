@@ -1,4 +1,5 @@
 using HiveBot.Speaking;
+using HiveBot.Talking;
 
 namespace HiveBot.Questions;
 
@@ -6,7 +7,7 @@ public sealed class QuestionDesk(QuestionBook book, DeskRoom desks, BotWords wor
 {
     public AnswerRule Rule { get; set; } = AnswerRule.Usual;
 
-    public string? Refuse(Guid id, Presser presser)
+    public string? Refuse(Guid id, Caller caller)
     {
         OpenQuestion? question = book.Find(id);
         if (question is null || desks.Of(question.Place).HasReply)
@@ -14,7 +15,7 @@ public sealed class QuestionDesk(QuestionBook book, DeskRoom desks, BotWords wor
             return words.AlreadyAnswered;
         }
 
-        if (Rule.Allows(question, presser))
+        if (Rule.Allows(question, caller))
         {
             return null;
         }
@@ -24,9 +25,9 @@ public sealed class QuestionDesk(QuestionBook book, DeskRoom desks, BotWords wor
             : BotWords.Fill(words.NotForYou, question.Asker.Name);
     }
 
-    public string? Answer(QuestionReply reply, Presser presser)
+    public string? Answer(QuestionReply reply, Caller caller)
     {
-        if (Refuse(reply.Question, presser) is string refusal)
+        if (Refuse(reply.Question, caller) is string refusal)
         {
             return refusal;
         }

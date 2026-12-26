@@ -9,10 +9,11 @@ public sealed partial class OwnCommand
 
     private readonly MethodInfo method;
 
-    private OwnCommand(Type type, MethodInfo method, CommandAttribute mark)
+    private OwnCommand(CommandSet set, MethodInfo method, CommandAttribute mark)
     {
         this.method = method;
-        Type = type;
+        Type = set.Type;
+        IsAlwaysThere = set.IsAlwaysThere;
         Name = Allowed().IsMatch(mark.Name)
             ? mark.Name
             : throw new InvalidOperationException($"\"{mark.Name}\" cannot be a command. Use 1 to 32 small letters, digits and dashes.");
@@ -20,6 +21,7 @@ public sealed partial class OwnCommand
             ? mark.About
             : throw new InvalidOperationException($"Say what /{Name} does in 1 to {LongestAbout} characters.");
         IsOnlyForYou = mark.OnlyForYou;
+        Who = mark.Who;
         Options = [.. method.GetParameters().Where((ParameterInfo one) => one.ParameterType != typeof(CancellationToken)).Select((ParameterInfo one) => new OwnOption(one))];
     }
 
@@ -31,6 +33,10 @@ public sealed partial class OwnCommand
 
     public bool IsOnlyForYou { get; }
 
+    public bool IsAlwaysThere { get; }
+
+    public WhoMayUse Who { get; }
+
     public IReadOnlyList<OwnOption> Options { get; }
 
     public static IReadOnlyList<OwnCommand> In(CommandSet set)
@@ -40,7 +46,7 @@ public sealed partial class OwnCommand
         {
             if (method.GetCustomAttribute<CommandAttribute>() is CommandAttribute mark)
             {
-                commands.Add(new OwnCommand(set.Type, method, mark));
+                commands.Add(new OwnCommand(set, method, mark));
             }
         }
 

@@ -1,3 +1,3 @@
 namespace HiveBot.Commands;
 
-public sealed record CommandSet(Type Type);
+public sealed record CommandSet(Type Type, bool IsAlwaysThere = false);

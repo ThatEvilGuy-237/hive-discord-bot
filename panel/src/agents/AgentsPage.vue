@@ -10,7 +10,6 @@ import { useRemote } from '~/remote.ts'
 import type { Agent } from '~/shapes.ts'
 import AgentCard from './AgentCard.vue'
 import NewAgentSheet from './NewAgentSheet.vue'
-import OwnCode from './OwnCode.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -54,7 +53,7 @@ async function welcome(agent: Agent) {
       <ul v-else>
         <AgentCard v-for="agent in inOrder" :key="agent.name" :agent="agent" @changed="refresh" />
       </ul>
-      <OwnCode v-if="hasHive" :view="view" />
+      <p v-if="inOrder.length > 0" class="more">What your own code lets them do stands under <RouterLink to="/commands">Commands</RouterLink>.</p>
     </template>
     <NewAgentSheet v-if="isMaking" @close="close" @made="welcome" />
   </div>
@@ -70,6 +69,10 @@ ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 14px;
+}
+
+.more {
+  color: var(--text-2);
 }
 
 .made {

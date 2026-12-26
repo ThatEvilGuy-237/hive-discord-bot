@@ -28,6 +28,9 @@ public sealed class PracticeTests
         await stage.DoAsync(HttpMethod.Post, Lines, new PracticeWords("Kofi", "/order what:tea how-many:2", false));
         view = await UntilAsync(stage, 5);
         Assert.Equal("Kofi: 2 Large tea", view.Lines[4].Text);
+        await stage.DoAsync(HttpMethod.Post, Lines, new PracticeWords("Kofi", "/secret @jeff", false));
+        view = await UntilAsync(stage, 7);
+        Assert.Equal("About Jeff", view.Lines[6].Text);
         Assert.Equal("Nobody in the practice room is called that.", await stage.RefusedAsync(HttpMethod.Post, Lines, new PracticeWords("Nobody", "hi", true)));
         view = await stage.AskAsync<PracticeView>(HttpMethod.Delete, "api/practice");
         Assert.Empty(view.Lines);

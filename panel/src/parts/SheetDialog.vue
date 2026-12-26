@@ -22,6 +22,7 @@ defineExpose({ shut })
       <button type="button" class="shut" @click="shut"><IconMark name="cross" /><span class="only-heard">Close</span></button>
     </header>
     <div class="inside"><slot /></div>
+    <footer v-if="$slots.foot"><slot name="foot" /></footer>
   </dialog>
 </template>
 
@@ -94,6 +95,18 @@ h1 {
   padding: 4px 24px 24px;
 }
 
+footer {
+  position: sticky;
+  z-index: 1;
+  bottom: -1px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 24px 19px;
+  background: var(--card);
+  box-shadow: 0 -10px 18px var(--card);
+}
+
 @media (max-width: 699px) {
   dialog {
     width: 100vw;
@@ -108,6 +121,14 @@ h1 {
 
   .inside {
     padding: 4px 18px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .inside:has(+ footer) {
+    padding-bottom: 20px;
+  }
+
+  footer {
+    padding: 12px 18px calc(15px + env(safe-area-inset-bottom));
   }
 }
 

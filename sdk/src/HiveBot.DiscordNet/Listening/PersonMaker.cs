@@ -1,5 +1,5 @@
 using Discord;
-using HiveBot.Questions;
+using HiveBot.Talking;
 
 namespace HiveBot.DiscordNet.Listening;
 
@@ -19,9 +19,9 @@ public static class PersonMaker
         return name.Length <= LongestName ? name : name[..LongestName];
     }
 
-    public static Presser PresserOf(IUser user)
+    public static Caller CallerOf(IUser user)
     {
         IGuildUser? member = user as IGuildUser;
-        return new Presser(Of(user), member?.GuildPermissions.ManageGuild ?? false, [.. member?.RoleIds.Select((ulong role) => role.ToString()) ?? []]);
+        return new Caller(Of(user), member?.GuildPermissions.ManageGuild ?? false, [.. member?.RoleIds.Select((ulong role) => role.ToString()) ?? []]);
     }
 }

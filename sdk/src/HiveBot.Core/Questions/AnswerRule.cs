@@ -1,12 +1,14 @@
+using HiveBot.Talking;
+
 namespace HiveBot.Questions;
 
 public sealed record AnswerRule(WhoAnswers Who, string? Role = null, string? RoleName = null)
 {
     public static AnswerRule Usual { get; } = new AnswerRule(WhoAnswers.TheAsker);
 
-    public bool Allows(OpenQuestion question, Presser presser)
+    public bool Allows(OpenQuestion question, Caller caller)
     {
-        if (presser.LooksAfterTheServer || question.Place.Kind is PlaceKind.Private or PlaceKind.Practice)
+        if (caller.LooksAfterTheServer || question.Place.Kind is PlaceKind.Private or PlaceKind.Practice)
         {
             return true;
         }
@@ -14,8 +16,8 @@ public sealed record AnswerRule(WhoAnswers Who, string? Role = null, string? Rol
         return Who switch
         {
             WhoAnswers.Everybody => true,
-            WhoAnswers.OneRole => Role is not null && presser.Roles.Contains(Role),
-            _ => presser.Person.Id == question.Asker.Id,
+            WhoAnswers.OneRole => Role is not null && caller.Roles.Contains(Role),
+            _ => caller.Person.Id == question.Asker.Id,
         };
     }
 }

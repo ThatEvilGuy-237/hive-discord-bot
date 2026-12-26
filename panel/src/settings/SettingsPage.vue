@@ -7,6 +7,7 @@ import SwitchRow from '~/parts/SwitchRow.vue'
 import TroubleNote from '~/parts/TroubleNote.vue'
 import { useRemote, useWork } from '~/remote.ts'
 import AnswersCard from './AnswersCard.vue'
+import BehaviourCard from './BehaviourCard.vue'
 import DiscordCard from './DiscordCard.vue'
 import HiveCard from './HiveCard.vue'
 import PasswordCard from './PasswordCard.vue'
@@ -32,6 +33,7 @@ const ownFaces = computed({
         <TroubleNote v-if="refused" :words="refused" />
       </CardBox>
       <AnswersCard :settings="settings" @changed="(fresh) => (settings = fresh)" />
+      <BehaviourCard />
     </template>
     <PasswordCard />
   </div>

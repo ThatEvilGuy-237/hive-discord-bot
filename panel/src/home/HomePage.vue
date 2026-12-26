@@ -5,6 +5,7 @@ import { api } from '~/api.ts'
 import CardBox from '~/parts/CardBox.vue'
 import EmptyNote from '~/parts/EmptyNote.vue'
 import FaceDot from '~/parts/FaceDot.vue'
+import IconMark from '~/parts/IconMark.vue'
 import PushButton from '~/parts/PushButton.vue'
 import StatePill from '~/parts/StatePill.vue'
 import TroubleNote from '~/parts/TroubleNote.vue'
@@ -61,7 +62,10 @@ async function showMore() {
 <template>
   <div class="home">
     <header>
-      <h1>{{ title }}</h1>
+      <div class="top">
+        <h1>{{ title }}</h1>
+        <RouterLink to="/settings" class="gear"><IconMark name="settings" /><span class="only-heard">Settings</span></RouterLink>
+      </div>
       <p v-if="discord && hive" class="states">
         <StatePill :state="discord.state">{{ discord.words }}</StatePill>
         <StatePill :state="hive.state">{{ hive.words }}</StatePill>
@@ -118,6 +122,31 @@ async function showMore() {
 .home {
   display: grid;
   gap: 22px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gear {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .gear {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    margin-block: -6px;
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--text-2);
+  }
 }
 
 .states {

@@ -3,12 +3,12 @@ using HiveBot;
 
 namespace MyBot.Commands;
 
-public sealed class AskCommand(AgentDoor agent)
+public sealed class AskCommand(AgentDoor agent, AskSettings settings)
 {
-    [Command("ask", "Ask the agent of this channel something")]
+    [Command("ask", "Ask an agent something")]
     public async Task<string> Ask([Description("What do you want to know?")] string question)
     {
-        string answer = await agent.AskAsync(question);
+        string answer = await agent.AskAsync(question, settings.Elsewhere);
         return $"> {question}\n{answer}";
     }
 }

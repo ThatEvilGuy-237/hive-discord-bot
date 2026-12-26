@@ -1,4 +1,5 @@
 using HiveBot.Channels;
+using HiveBot.Commands;
 using HiveBot.Diaries;
 using HiveBot.DiscordNet.Lines;
 using HiveBot.DiscordNet.Rooms;
@@ -6,7 +7,9 @@ using HiveBot.Host.Entrance;
 using HiveBot.Host.Live;
 using HiveBot.Host.Settings;
 using HiveBot.Questions;
+using HiveBot.Settings;
 using HiveBot.Speaking;
+using HiveBot.Tools;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.Hosting;
@@ -21,6 +24,9 @@ public sealed class BotWorker(
     BotConnections connections,
     DiscordLine discord,
     ChannelBook channels,
+    CommandRuleBook rules,
+    ToolSwitches switches,
+    OwnSettingsBook own,
     Diary diary,
     QuestionBook questions,
     DeskRoom desks,
@@ -45,6 +51,9 @@ public sealed class BotWorker(
 
         diary.Changed += () => live.Tell(LiveLine.Home);
         channels.Changed += () => live.Tell(LiveLine.Home);
+        rules.Changed += () => live.Tell(LiveLine.Home);
+        switches.Changed += () => live.Tell(LiveLine.Home);
+        own.Changed += () => live.Tell(LiveLine.Home);
         discord.Changed += SeeDiscord;
     }
 

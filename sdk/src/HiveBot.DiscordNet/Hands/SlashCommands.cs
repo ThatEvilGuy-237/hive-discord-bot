@@ -1,7 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
 using Discord;
-using Discord.Net;
 using Discord.WebSocket;
 using HiveBot.Commands;
 using HiveBot.DiscordNet.Lines;
@@ -13,12 +12,29 @@ using Microsoft.Extensions.Logging;
 
 namespace HiveBot.DiscordNet.Hands;
 
-public sealed class SlashCommands(CommandBook commands, [FromKeyedServices(CoreServices.Engine)] BotShelf shelf, ILogger<SlashCommands> log) : IOnDiscord
+public sealed class SlashCommands : IOnDiscord
 {
     private const string Sent = "commands-sent";
     private const int LongestAnswer = 2000;
 
     private static readonly TimeSpan AtOnce = TimeSpan.FromSeconds(1.5);
+
+    private readonly SemaphoreSlim sending = new SemaphoreSlim(1, 1);
+    private readonly CommandBook commands;
+    private readonly CommandRuleBook rules;
+    private readonly BotShelf shelf;
+    private readonly ILogger<SlashCommands> log;
+
+    private DiscordSocketClient? current;
+
+    public SlashCommands(CommandBook commands, CommandRuleBook rules, [FromKeyedServices(CoreServices.Engine)] BotShelf shelf, ILogger<SlashCommands> log)
+    {
+        this.commands = commands;
+        this.rules = rules;
+        this.shelf = shelf;
+        this.log = log;
+        rules.Changed += SendAgain;
+    }
 
     public void Attach(DiscordSocketClient client)
     {
@@ -29,31 +45,56 @@ public sealed class SlashCommands(CommandBook commands, [FromKeyedServices(CoreS
         };
     }
 
-    public async Task BeginAsync(DiscordSocketClient client)
+    public Task BeginAsync(DiscordSocketClient client)
     {
-        string mark = $"{client.CurrentUser.Id} {MarkOf(commands.All)}";
-        if (await shelf.ReadAsync<string>(Sent) == mark)
-        {
-            return;
-        }
+        current = client;
+        return SendAsync(client);
+    }
 
-        try
+    private void SendAgain()
+    {
+        if (current is { LoginState: LoginState.LoggedIn } client)
         {
-            await client.BulkOverwriteGlobalApplicationCommandsAsync([.. commands.All.Select(Describe)]);
-            await shelf.WriteAsync(Sent, mark);
-        }
-        catch (HttpException refused)
-        {
-            log.LogWarning(refused, "Discord did not take the commands.");
+            _ = Task.Run(() => SendAsync(client));
         }
     }
 
-    private static string MarkOf(IReadOnlyList<OwnCommand> all)
+    private async Task SendAsync(DiscordSocketClient client)
+    {
+        await sending.WaitAsync();
+        try
+        {
+            IReadOnlyList<OwnCommand> on = commands.On;
+            string mark = $"{client.CurrentUser.Id} {MarkOf(on)}";
+            if (await shelf.ReadAsync<string>(Sent) == mark)
+            {
+                return;
+            }
+
+            await client.BulkOverwriteGlobalApplicationCommandsAsync([.. on.Select(Describe)]);
+            await shelf.WriteAsync(Sent, mark);
+        }
+        catch (Exception refused)
+        {
+            log.LogWarning(refused, "Discord did not take the commands. The bot tries it again when it connects.");
+        }
+        finally
+        {
+            sending.Release();
+        }
+    }
+
+    private bool IsForCaretakers(OwnCommand command)
+    {
+        return rules.Of(command).Who == WhoMayUse.Caretakers;
+    }
+
+    private string MarkOf(IReadOnlyList<OwnCommand> all)
     {
         StringBuilder text = new StringBuilder();
         foreach (OwnCommand command in all)
         {
-            text.Append(command.Name).Append('|').Append(command.About).Append('\n');
+            text.Append(command.Name).Append('|').Append(command.About).Append('|').Append(IsForCaretakers(command)).Append('\n');
             foreach (OwnOption option in command.Options)
             {
                 text.Append(option.Name).Append('|').Append(option.About).Append('|').Append(option.Kind).Append('|').Append(option.IsNeeded).Append('|').AppendJoin(',', option.Choices).Append('\n');
@@ -63,10 +104,15 @@ public sealed class SlashCommands(CommandBook commands, [FromKeyedServices(CoreS
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));
     }
 
-    private static ApplicationCommandProperties Describe(OwnCommand command)
+    private ApplicationCommandProperties Describe(OwnCommand command)
     {
         SlashCommandBuilder builder = new SlashCommandBuilder();
         builder.WithName(command.Name).WithDescription(command.About);
+        if (IsForCaretakers(command))
+        {
+            builder.WithDefaultMemberPermissions(GuildPermission.ManageGuild);
+        }
+
         foreach (OwnOption option in command.Options.OrderByDescending((OwnOption one) => one.IsNeeded))
         {
             SlashCommandOptionBuilder one = new SlashCommandOptionBuilder();
@@ -99,12 +145,11 @@ public sealed class SlashCommands(CommandBook commands, [FromKeyedServices(CoreS
         try
         {
             IChannel channel = (IChannel?)call.Channel ?? await call.GetChannelAsync();
-            Talk talk = new Talk(PersonMaker.Of(call.User), PlaceMaker.Of(channel, call.User, client));
             Dictionary<string, object> given = call.Data.Options.ToDictionary(
                 (SocketSlashCommandDataOption one) => one.Name,
                 (SocketSlashCommandDataOption one) => one.Value is IUser user ? PersonMaker.Of(user) : one.Value);
-            Task<CommandAnswer> work = commands.RunAsync(call.CommandName, given, talk, CancellationToken.None);
-            bool isOnlyForYou = commands.All.FirstOrDefault((OwnCommand one) => one.Name == call.CommandName)?.IsOnlyForYou ?? true;
+            Task<CommandAnswer> work = commands.RunAsync(call.CommandName, given, PersonMaker.CallerOf(call.User), PlaceMaker.Of(channel, call.User, client), CancellationToken.None);
+            bool isOnlyForYou = commands.Find(call.CommandName)?.IsOnlyForYou ?? true;
             bool isLate = await Task.WhenAny(work, Task.Delay(AtOnce)) != work;
             if (isLate)
             {

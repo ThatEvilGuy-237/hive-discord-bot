@@ -8,7 +8,7 @@ namespace HiveBot;
 
 public sealed partial class BotShelf
 {
-    private static readonly JsonSerializerOptions Json = CreateJson();
+    internal static readonly JsonSerializerOptions Json = CreateJson();
 
     private readonly ConcurrentDictionary<string, SemaphoreSlim> gates = new ConcurrentDictionary<string, SemaphoreSlim>();
     private readonly string folder;

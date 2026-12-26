@@ -41,7 +41,6 @@ public sealed class PanelTests
         AgentsView view = await stage.ReadAsync<AgentsView>("api/agents");
         Assert.Equal(["Old raven", "Mine"], view.Agents.Select((AgentCard one) => one.DisplayName));
         Assert.Contains("only answers them", view.Agents[1].Problem);
-        Assert.Equal(["bring_to_party", "show_party_list"], view.Tools.Select((ToolView one) => one.Name).Order());
     }
 
     [Fact]

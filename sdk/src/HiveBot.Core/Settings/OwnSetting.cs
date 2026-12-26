@@ -1,0 +1,74 @@
+using System.Reflection;
+using System.Text.Json;
+
+namespace HiveBot.Settings;
+
+public abstract class OwnSetting
+{
+    private readonly PropertyInfo property;
+
+    protected OwnSetting(PropertyInfo property, SettingAttribute mark)
+    {
+        this.property = property;
+        Name = JsonNamingPolicy.CamelCase.ConvertName(property.Name);
+        Title = mark.Title;
+        Hint = mark.Hint;
+        Group = mark.Group;
+    }
+
+    public string Name { get; }
+
+    public string Title { get; }
+
+    public string? Hint { get; }
+
+    public string? Group { get; }
+
+    public abstract SettingKind Kind { get; }
+
+    public virtual bool IsMany => false;
+
+    public virtual bool MayBeEmpty => false;
+
+    public virtual double? Least => null;
+
+    public virtual double? Most => null;
+
+    public virtual int? Longest => null;
+
+    public virtual int Lines => 1;
+
+    public virtual IReadOnlyList<SettingChoice> Choices => [];
+
+    public virtual IReadOnlyList<string> Marks => [];
+
+    public abstract JsonElement Check(JsonElement given, JsonElement now, IPicks picks);
+
+    public virtual JsonElement Show(JsonElement kept)
+    {
+        return kept;
+    }
+
+    public JsonElement Read(object settings)
+    {
+        return JsonSerializer.SerializeToElement(property.GetValue(settings), property.PropertyType, BotShelf.Json);
+    }
+
+    public bool TryWriting(object settings, JsonElement kept)
+    {
+        try
+        {
+            property.SetValue(settings, kept.Deserialize(property.PropertyType, BotShelf.Json));
+            return true;
+        }
+        catch (Exception misfit) when (misfit is JsonException or ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    protected SettingRefusedException Refuse(string why)
+    {
+        return new SettingRefusedException($"{Title}: {why}");
+    }
+}

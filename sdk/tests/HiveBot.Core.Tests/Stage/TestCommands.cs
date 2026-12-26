@@ -2,7 +2,7 @@ using System.ComponentModel;
 
 namespace HiveBot.Tests.Stage;
 
-public sealed class TestCommands(Talk talk, AgentDoor agent)
+public sealed class TestCommands(Talk talk, AgentDoor agent, OrderSettings settings)
 {
     public enum Size
     {
@@ -13,7 +13,7 @@ public sealed class TestCommands(Talk talk, AgentDoor agent)
     [Command("ask", "Ask the agent something")]
     public Task<string> Ask([Description("What do you want to know?")] string question)
     {
-        return agent.AskAsync(question);
+        return agent.AskAsync(question, settings.Waiter);
     }
 
     [Command("order", "Order something")]
@@ -26,6 +26,12 @@ public sealed class TestCommands(Talk talk, AgentDoor agent)
     public CommandAnswer Secret(Person about)
     {
         return CommandAnswer.OnlyForYou($"About {about.Name}");
+    }
+
+    [Command("close", "Close the kitchen", Who = WhoMayUse.Caretakers)]
+    public string Close()
+    {
+        return "The kitchen is closed.";
     }
 
     [Command("break", "Always goes wrong")]

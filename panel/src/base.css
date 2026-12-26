@@ -88,6 +88,42 @@ button {
   cursor: pointer;
 }
 
+.box {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 13px 16px;
+  border: 2px solid var(--line);
+  border-radius: var(--round);
+  background: var(--field);
+}
+
+select.box {
+  padding: 0 12px;
+}
+
+textarea.box {
+  field-sizing: content;
+  height: auto;
+  max-height: 14lh;
+  resize: vertical;
+}
+
+.box::placeholder {
+  color: var(--text-3);
+}
+
+.box:user-invalid {
+  border-color: var(--rose);
+}
+
+.box:focus-visible {
+  border-color: var(--honey);
+  outline: 3px solid var(--soft-honey);
+  outline-offset: 0;
+}
+
 :focus-visible {
   outline: 3px solid var(--honey-hi);
   outline-offset: 3px;

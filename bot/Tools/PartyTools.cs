@@ -3,16 +3,18 @@ using HiveBot;
 
 namespace MyBot.Tools;
 
-public sealed class PartyTools(Talk talk, BotShelf shelf)
+public sealed class PartyTools(Talk talk, BotShelf shelf, PartySettings settings)
 {
     private const string Party = "party";
 
     [Tool(ReadsOnly = true)]
-    [Description("Shows who brings what to the party.")]
+    [Description("Shows when the party is, what is still needed, and who brings what.")]
     public async Task<string> ShowPartyList()
     {
         IReadOnlyList<string> things = await shelf.ListAsync<string>(Party);
-        return things.Count == 0 ? "Nobody brings anything yet." : string.Join('\n', things);
+        string needed = settings.StillNeeded.Count == 0 ? "nothing" : string.Join(", ", settings.StillNeeded);
+        string brought = things.Count == 0 ? "Nobody brings anything yet." : string.Join('\n', things);
+        return $"When: {settings.When}\nStill needed: {needed}\n{brought}";
     }
 
     [Tool]

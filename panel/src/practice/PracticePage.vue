@@ -19,6 +19,7 @@ const { value: view } = useRemote('agents', api.agents)
 const { isBusy, trouble: refused, run } = useWork()
 const end = useTemplateRef('end')
 const speaker = ref('')
+const start = typeof route.query.write === 'string' ? route.query.write : undefined
 
 const usable = computed(() => view.value?.agents.filter((one) => !one.problem) ?? [])
 const agent = computed(() => view.value?.agents.find((one) => one.name === room.value?.agent))
@@ -92,7 +93,7 @@ watch(
         <li v-if="room.isTyping" class="typing"><span class="only-heard">{{ agent?.displayName }} is writing</span><i /><i /><i /></li>
       </ol>
       <div ref="end" class="end" />
-      <PracticeComposer class="composer" :people="room.people" :agent="agent?.displayName ?? room.agent" :way="room.way" :busy="isBusy" @say="say" />
+      <PracticeComposer class="composer" :people="room.people" :agent="agent?.displayName ?? room.agent" :way="room.way" :busy="isBusy" :start="start" @say="say" />
     </template>
   </div>
 </template>

@@ -4,6 +4,7 @@ using HiveBot.DiscordNet.Lines;
 using HiveBot.DiscordNet.Listening;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Questions;
+using HiveBot.Talking;
 using Microsoft.Extensions.Logging;
 
 namespace HiveBot.DiscordNet.Hands;
@@ -48,8 +49,8 @@ public sealed class Buttons(QuestionDesk questions, QuestionBook book, BotWords 
             return;
         }
 
-        Presser presser = PersonMaker.PresserOf(press.User);
-        if (questions.Refuse(button.Question, presser) is string refusal)
+        Caller caller = PersonMaker.CallerOf(press.User);
+        if (questions.Refuse(button.Question, caller) is string refusal)
         {
             await press.RespondAsync(refusal, ephemeral: true);
             return;
@@ -63,11 +64,11 @@ public sealed class Buttons(QuestionDesk questions, QuestionBook book, BotWords 
 
         QuestionReply reply = button.Kind switch
         {
-            ButtonKind.Yes => QuestionReply.Yes(button.Question, presser.Person),
-            ButtonKind.Pick => QuestionReply.Say(button.Question, presser.Person, ChoiceOf(button)),
-            _ => QuestionReply.No(button.Question, presser.Person),
+            ButtonKind.Yes => QuestionReply.Yes(button.Question, caller.Person),
+            ButtonKind.Pick => QuestionReply.Say(button.Question, caller.Person, ChoiceOf(button)),
+            _ => QuestionReply.No(button.Question, caller.Person),
         };
-        await FinishAsync(press, reply, presser);
+        await FinishAsync(press, reply, caller);
     }
 
     private async Task SendAsync(SocketModal form)
@@ -78,8 +79,8 @@ public sealed class Buttons(QuestionDesk questions, QuestionBook book, BotWords 
         }
 
         string said = form.Data.Components.FirstOrDefault((SocketMessageComponentData one) => one.CustomId == Words)?.Value?.Trim() ?? string.Empty;
-        Presser presser = PersonMaker.PresserOf(form.User);
-        await FinishAsync(form, QuestionReply.Say(button.Question, presser.Person, said), presser);
+        Caller caller = PersonMaker.CallerOf(form.User);
+        await FinishAsync(form, QuestionReply.Say(button.Question, caller.Person, said), caller);
     }
 
     private string ChoiceOf(ButtonName button)
@@ -87,9 +88,9 @@ public sealed class Buttons(QuestionDesk questions, QuestionBook book, BotWords 
         return book.Find(button.Question)?.Choices.ElementAtOrDefault(button.Number) ?? string.Empty;
     }
 
-    private async Task FinishAsync(IDiscordInteraction what, QuestionReply reply, Presser presser)
+    private async Task FinishAsync(IDiscordInteraction what, QuestionReply reply, Caller caller)
     {
-        if (questions.Answer(reply, presser) is string refusal)
+        if (questions.Answer(reply, caller) is string refusal)
         {
             await what.RespondAsync(refusal, ephemeral: true);
             return;

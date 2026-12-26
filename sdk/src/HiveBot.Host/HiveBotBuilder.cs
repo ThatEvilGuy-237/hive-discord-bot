@@ -10,6 +10,7 @@ using HiveBot.Host.Entrance;
 using HiveBot.Host.Live;
 using HiveBot.Host.Panel.Agents;
 using HiveBot.Host.Panel.Channels;
+using HiveBot.Host.Panel.Commands;
 using HiveBot.Host.Panel.Start;
 using HiveBot.Host.Practice;
 using HiveBot.Host.Settings;
@@ -76,6 +77,12 @@ public sealed class HiveBotBuilder
         return this;
     }
 
+    public HiveBotBuilder AddSettings<TSettings>(string title) where TSettings : class
+    {
+        Services.AddSettings<TSettings>(title);
+        return this;
+    }
+
     public HiveBotApp Build()
     {
         Services.AddSingleton(Words);
@@ -106,6 +113,8 @@ public sealed class HiveBotBuilder
         Services.AddSingleton<AgentCards>();
         Services.AddSingleton<IAgentPictures, AgentPictures>();
         Services.AddSingleton<ChannelViews>();
+        Services.AddSingleton<CommandCards>();
+        Services.AddSingleton<Picks>();
         Services.AddSingleton(settings);
         Services.AddSingleton<BotConnections>();
         Services.AddHostedService<BotWorker>();

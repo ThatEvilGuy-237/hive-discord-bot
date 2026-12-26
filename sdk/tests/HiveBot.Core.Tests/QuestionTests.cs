@@ -2,14 +2,15 @@ using HiveBot.Channels;
 using HiveBot.Diaries;
 using HiveBot.Questions;
 using HiveBot.Speaking;
+using HiveBot.Talking;
 using HiveBot.Tests.Stage;
 
 namespace HiveBot.Tests;
 
 public sealed class QuestionTests : IAsyncLifetime
 {
-    private static readonly Presser MiraPresses = new Presser(TestBot.Mira, false, []);
-    private static readonly Presser JeffPresses = new Presser(TestBot.Jeff, false, []);
+    private static readonly Caller MiraPresses = new Caller(TestBot.Mira, false, []);
+    private static readonly Caller JeffPresses = new Caller(TestBot.Jeff, false, []);
 
     private TestBot bot = null!;
 
@@ -129,8 +130,8 @@ public sealed class QuestionTests : IAsyncLifetime
         OpenQuestion question = await AskAsync();
         Desk.Rule = new AnswerRule(WhoAnswers.OneRole, "9", "Hosts");
         Assert.Equal("Only somebody with the role Hosts can answer this.", Desk.Refuse(question.Id, MiraPresses));
-        Assert.Null(Desk.Refuse(question.Id, new Presser(TestBot.Jeff, false, ["9"])));
-        Assert.Null(Desk.Refuse(question.Id, new Presser(TestBot.Jeff, true, [])));
+        Assert.Null(Desk.Refuse(question.Id, new Caller(TestBot.Jeff, false, ["9"])));
+        Assert.Null(Desk.Refuse(question.Id, new Caller(TestBot.Jeff, true, [])));
         Desk.Rule = new AnswerRule(WhoAnswers.Everybody);
         Assert.Null(Desk.Refuse(question.Id, JeffPresses));
         Assert.Equal("This has its answer already.", Desk.Refuse(Guid.NewGuid(), JeffPresses));

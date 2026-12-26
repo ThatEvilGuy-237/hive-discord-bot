@@ -11,6 +11,7 @@ export const router = createRouter({
   routes: [
     { path: '/', name: 'Home', component: HomePage },
     { path: '/channels', name: 'Channels', component: () => import('./channels/ChannelsPage.vue') },
+    { path: '/commands', name: 'Commands', component: () => import('./commands/CommandsPage.vue') },
     { path: '/agents', name: 'Agents', component: () => import('./agents/AgentsPage.vue') },
     { path: '/practice', name: 'Practice', component: () => import('./practice/PracticePage.vue') },
     { path: '/settings', name: 'Settings', component: () => import('./settings/SettingsPage.vue') },

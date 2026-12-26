@@ -9,7 +9,7 @@ const channel = (id: string): Channel => ({ id, name: id, agent: 'raven', way: '
 const place = (id: string, group: string, isOpen = true, mayWrite = true) => ({ id, name: id, group, isOpen, mayRead: true, mayWrite })
 const view: ChannelsView = {
   channels: [channel('kitchen')],
-  servers: [{ id: '1', name: 'Night Shift', channels: [place('kitchen', 'Out'), place('films', 'Out'), place('plans', 'In', false), place('news', 'In', true, false)] }],
+  servers: [{ id: '1', name: 'Night Shift', roles: [], channels: [place('kitchen', 'Out'), place('films', 'Out'), place('plans', 'In', false), place('news', 'In', true, false)] }],
   agents: [agent('mine', 'Only for the owner.'), agent('raven'), agent('owl')],
 }
 

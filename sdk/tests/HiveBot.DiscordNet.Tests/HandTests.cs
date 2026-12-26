@@ -1,4 +1,5 @@
 using HiveBot.Channels;
+using HiveBot.Commands;
 using HiveBot.DiscordNet.Tests.Stage;
 using HiveBot.Questions;
 using PretendDiscord.Payloads;
@@ -12,6 +13,8 @@ public sealed class HandTests : IAsyncLifetime
     private const int WholeNumber = 4;
     private const int ItThinks = 5;
     private const int AForm = 9;
+    private const ulong MayManageTheServer = 32;
+    private const string Hosts = "4000000000000000001";
 
     private DiscordStage stage = null!;
 
@@ -88,6 +91,33 @@ public sealed class HandTests : IAsyncLifetime
         await stage.ConnectAsync();
         await Task.Delay(100);
         Assert.Equal(1, stage.Town.CommandsSent);
+    }
+
+    [Fact]
+    public async Task ACommandThatIsSwitchedOffLeavesDiscordAtOnce()
+    {
+        CommandRuleBook rules = stage.Get<CommandRuleBook>();
+        await rules.SaveAsync(new CommandRule("order") with { IsOn = false }, CancellationToken.None);
+        await stage.UntilAsync(() => stage.Town.CommandsSent == 2);
+        Assert.DoesNotContain(stage.Town.Commands, (CommandPayload one) => one.Name == "order");
+        await rules.SaveAsync(new CommandRule("order"), CancellationToken.None);
+        await stage.UntilAsync(() => stage.Town.CommandsSent == 3);
+        Assert.Contains(stage.Town.Commands, (CommandPayload one) => one.Name == "order");
+    }
+
+    [Fact]
+    public async Task ACommandForSomePeopleKnowsThem()
+    {
+        Assert.Equal(MayManageTheServer, stage.Town.Commands.First((CommandPayload one) => one.Name == "close").DefaultMemberPermissions);
+        Assert.Null(stage.Town.Commands.First((CommandPayload one) => one.Name == "order").DefaultMemberPermissions);
+        await stage.Town.CommandAsync(stage.Jeff, stage.Kitchen, "close");
+        Post refusal = (await stage.BotSaysAsync(1))[0];
+        Assert.Equal((true, "Only somebody who looks after this server can use this."), (refusal.IsHidden, refusal.Content));
+        await stage.Town.CommandAsync(stage.Mira, stage.Kitchen, "close");
+        Assert.Equal("The kitchen is closed.", (await stage.BotSaysAsync(2))[1].Content);
+        await stage.Get<CommandRuleBook>().SaveAsync(new CommandRule("close") with { Who = WhoMayUse.OneRole, Role = new Role(Hosts, "Hosts") }, CancellationToken.None);
+        await stage.Town.CommandAsync(stage.Kofi, stage.Kitchen, "close");
+        Assert.Equal("The kitchen is closed.", (await stage.BotSaysAsync(3))[2].Content);
     }
 
     [Fact]

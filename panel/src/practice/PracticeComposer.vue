@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 import IconMark from '~/parts/IconMark.vue'
 import type { SpeakWay } from '~/shapes.ts'
 import { colourOf } from '~/words.ts'
 
-const props = defineProps<{ people: string[]; agent: string; way: SpeakWay; busy: boolean }>()
+const props = defineProps<{ people: string[]; agent: string; way: SpeakWay; busy: boolean; start?: string }>()
 const emit = defineEmits<{ say: [person: string, text: string, isForTheAgent: boolean] }>()
 
 const id = useId()
 const who = ref(props.people[0] ?? '')
-const text = ref('')
+const text = ref(props.start ?? '')
+const box = useTemplateRef('box')
 const isForTheAgent = ref(props.way !== 'something-to-add')
 const isCommand = computed(() => text.value.startsWith('/'))
 
@@ -27,6 +28,10 @@ function onEnter(event: KeyboardEvent) {
   send()
 }
 
+onMounted(() => {
+  if (props.start) box.value?.focus()
+})
+
 watch(() => props.way, (way) => (isForTheAgent.value = way !== 'something-to-add'))
 </script>
 
@@ -43,7 +48,7 @@ watch(() => props.way, (way) => (isForTheAgent.value = way !== 'something-to-add
     </div>
     <div class="line">
       <label :for="id" class="only-heard">What {{ who }} says</label>
-      <textarea :id="id" v-model="text" rows="1" maxlength="2000" enterkeyhint="send" :placeholder="isForTheAgent && way !== 'always' ? `Ask ${agent} something` : 'Say something'" @keydown.enter="onEnter" />
+      <textarea :id="id" ref="box" v-model="text" rows="1" maxlength="2000" enterkeyhint="send" :placeholder="isForTheAgent && way !== 'always' ? `Ask ${agent} something` : 'Say something'" @keydown.enter="onEnter" />
       <button type="submit" class="send" :disabled="!text.trim() || busy"><IconMark name="send" /><span class="only-heard">Send</span></button>
     </div>
   </form>

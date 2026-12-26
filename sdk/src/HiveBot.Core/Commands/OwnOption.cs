@@ -28,6 +28,8 @@ public sealed class OwnOption
 
     public IReadOnlyList<string> Choices { get; }
 
+    public string? Usual => parameter is { HasDefaultValue: true, DefaultValue: object usual } ? Convert.ToString(usual, System.Globalization.CultureInfo.InvariantCulture) : null;
+
     public object? Read(object? given)
     {
         if (given is null)

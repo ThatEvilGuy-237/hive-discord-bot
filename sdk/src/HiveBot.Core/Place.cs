@@ -1,6 +1,9 @@
+using System.Text.Json.Serialization;
+using HiveBot.Settings;
+
 namespace HiveBot;
 
-public sealed record Place(string Id, string Name, PlaceKind Kind)
+public sealed record Place(string Id, string Name, PlaceKind Kind) : IPick
 {
     public string? Parent { get; init; }
 
@@ -8,8 +11,10 @@ public sealed record Place(string Id, string Name, PlaceKind Kind)
 
     public IReadOnlyList<string> HeardBy { get; init; } = [];
 
+    [JsonIgnore]
     public bool IsPrivate => Kind == PlaceKind.Private;
 
+    [JsonIgnore]
     public string Label => Kind switch
     {
         PlaceKind.Private => "in private",

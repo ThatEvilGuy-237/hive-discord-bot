@@ -9,7 +9,7 @@ export interface WayWords {
 
 export const WAYS: WayWords[] = [
   { value: 'when-asked', title: 'Only when asked', short: 'When asked', about: 'Somebody names it with @ or answers it.' },
-  { value: 'something-to-add', title: 'When it has something to add', short: 'By itself', about: 'It listens and joins in after a pause. At most once in ten minutes.' },
+  { value: 'something-to-add', title: 'When it has something to add', short: 'By itself', about: 'It listens and joins in after a pause. Then it keeps quiet for a while.' },
   { value: 'always', title: 'Always', short: 'Always', about: 'It answers everything. Good for a channel of its own.' },
 ]
 

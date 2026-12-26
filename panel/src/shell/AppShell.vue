@@ -6,12 +6,13 @@ import IconMark from '~/parts/IconMark.vue'
 import type { IconName } from '~/parts/icons.ts'
 import UpdateNote from './UpdateNote.vue'
 
-const PLACES: { to: string; icon: IconName; title: string }[] = [
+const PLACES: { to: string; icon: IconName; title: string; isRare?: boolean }[] = [
   { to: '/', icon: 'home', title: 'Home' },
   { to: '/channels', icon: 'channel', title: 'Channels' },
+  { to: '/commands', icon: 'command', title: 'Commands' },
   { to: '/agents', icon: 'agents', title: 'Agents' },
   { to: '/practice', icon: 'bubble', title: 'Practice' },
-  { to: '/settings', icon: 'settings', title: 'Settings' },
+  { to: '/settings', icon: 'settings', title: 'Settings', isRare: true },
 ]
 
 const { value: home } = provideHome()
@@ -28,7 +29,7 @@ const wrong = computed(() => state.value?.state === 'bad' || Boolean(home.value?
         <span class="name">{{ home?.discord.name ?? 'Your bot' }}</span>
       </RouterLink>
       <ul>
-        <li v-for="place in PLACES" :key="place.to">
+        <li v-for="place in PLACES" :key="place.to" :class="{ rare: place.isRare }">
           <RouterLink :to="place.to">
             <span class="spot"><IconMark :name="place.icon" /><i v-if="place.to === '/settings' && wrong" class="bad" /></span>
             {{ place.title }}
@@ -169,7 +170,8 @@ main {
     background: var(--ground);
   }
 
-  .mark {
+  .mark,
+  .rare {
     display: none;
   }
 

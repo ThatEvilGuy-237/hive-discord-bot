@@ -1,3 +1,4 @@
+import type { Choice, ChoiceGroup } from '~/parts/picks.ts'
 import type { Agent, Channel, ChannelBody, ChannelsView, ServerChannel } from '~/shapes.ts'
 
 export const PRIVATE = 'private'
@@ -19,17 +20,6 @@ export function draftOf(channel: Channel | null, id: string, agents: Agent[], wa
 export function bodyOf(draft: Draft): ChannelBody {
   const isPrivate = draft.id === PRIVATE
   return { agent: draft.agent, way: isPrivate ? 'when-asked' : draft.way, listensAlong: !isPrivate && (draft.listensAlong || draft.way === 'something-to-add'), isOn: true }
-}
-
-export interface Choice {
-  id: string
-  label: string
-  isBlocked: boolean
-}
-
-export interface ChoiceGroup {
-  title: string
-  choices: Choice[]
 }
 
 function choiceOf(channel: ServerChannel): Choice {

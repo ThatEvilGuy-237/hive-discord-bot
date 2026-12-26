@@ -3,6 +3,7 @@ using Hive.Client;
 using HiveBot.DiscordNet.Lines;
 using HiveBot.Hive;
 using HiveBot.Host.Panel;
+using HiveBot.Settings;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -13,7 +14,7 @@ public sealed class TroubleFilter : IExceptionFilter
 {
     public void OnException(ExceptionContext context)
     {
-        if (context.Exception is not (PanelRefusedException or DiscordRefusedException or HiveRefusedException or HiveUnreachableException or NoHiveException or InvalidDataException))
+        if (context.Exception is not (PanelRefusedException or SettingRefusedException or DiscordRefusedException or HiveRefusedException or HiveUnreachableException or NoHiveException or InvalidDataException))
         {
             return;
         }

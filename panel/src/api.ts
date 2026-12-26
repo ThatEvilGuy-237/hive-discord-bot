@@ -1,4 +1,7 @@
-import type { Agent, AgentsView, Channel, ChannelBody, ChannelsView, DiaryEntry, HomeView, NewAgent, PracticeView, SettingsView, SpeakWay, StartView, WhoAnswers } from './shapes.ts'
+import type {
+  Agent, AgentsView, Channel, ChannelBody, ChannelsView, Command, CommandBody, CommandsView, DiaryEntry, Draft, HomeView, NewAgent, OwnSettingsView, PracticeView, SettingsCard, SettingsView, SpeakWay,
+  StartView, Tool, WhoAnswers,
+} from './shapes.ts'
 
 export class Refusal extends Error {
   readonly status: number
@@ -51,6 +54,10 @@ export const api = {
   saveChannel: (id: string, body: ChannelBody) => ask<Channel>('PUT', `channels/${one(id)}`, body),
   removeChannel: (id: string) => ask<void>('DELETE', `channels/${one(id)}`),
 
+  commands: () => ask<CommandsView>('GET', 'commands'),
+  saveCommand: (name: string, body: CommandBody) => ask<Command>('PUT', `commands/${one(name)}`, body),
+  saveTool: (name: string, isOn: boolean, settings?: Draft) => ask<Tool>('PUT', `tools/${one(name)}`, { isOn, settings }),
+
   agents: () => ask<AgentsView>('GET', 'agents'),
   makeAgent: (wish: NewAgent) => ask<Agent>('POST', 'agents', wish),
   changeFace: (agent: string, picture: Blob) => ask<void>('PUT', `agents/${one(agent)}/picture`, picture),
@@ -60,6 +67,9 @@ export const api = {
   startOver: () => ask<PracticeView>('DELETE', 'practice'),
   say: (person: string, text: string, isForTheAgent: boolean) => ask<PracticeView>('POST', 'practice/lines', { person, text, isForTheAgent }),
   answer: (question: string, person: string, isYes: boolean, words?: string) => ask<PracticeView>('POST', `practice/questions/${question}`, { person, isYes, words }),
+
+  ownSettings: () => ask<OwnSettingsView>('GET', 'own-settings'),
+  saveOwnSettings: (name: string, changes: Draft) => ask<SettingsCard>('PUT', `own-settings/${one(name)}`, changes),
 
   settings: () => ask<SettingsView>('GET', 'settings'),
   useDiscord: (token: string) => ask<SettingsView>('PUT', 'settings/discord', { token }),

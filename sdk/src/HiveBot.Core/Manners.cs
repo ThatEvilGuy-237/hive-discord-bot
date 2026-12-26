@@ -1,24 +1,45 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace HiveBot;
 
 public sealed class Manners
 {
+    private const string Joining = "When it has something to add";
+    private const string Asking = "When it asks first";
+
+    [Setting("Joins in after a pause of", Group = Joining)]
+    [Range(typeof(TimeSpan), "00:00:03", "00:10:00")]
     public TimeSpan Pause { get; set; } = TimeSpan.FromSeconds(20);
 
-    public TimeSpan ShortPause { get; set; } = TimeSpan.FromSeconds(6);
-
+    [Setting("When nobody pauses, looks after", Group = Joining)]
+    [Range(typeof(TimeSpan), "00:00:10", "01:00:00")]
     public TimeSpan LongestPause { get; set; } = TimeSpan.FromSeconds(60);
 
+    [Setting("Or after this many messages", Group = Joining)]
+    [Range(2, 100)]
     public int LinesWithoutPause { get; set; } = 8;
 
-    public TimeSpan StillInTalk { get; set; } = TimeSpan.FromMinutes(3);
-
+    [Setting("Then keeps quiet for", Group = Joining)]
+    [Range(typeof(TimeSpan), "00:00:00", "1.00:00:00")]
     public TimeSpan QuietAfterJoining { get; set; } = TimeSpan.FromMinutes(10);
 
+    [Setting("Had nothing to add? Looks again after", Group = Joining)]
+    [Range(typeof(TimeSpan), "00:00:00", "1.00:00:00")]
     public TimeSpan QuietAfterNothing { get; set; } = TimeSpan.FromMinutes(3);
 
-    public TimeSpan HandOver { get; set; } = TimeSpan.FromSeconds(5);
+    [Setting("Stays in a talk with somebody for", "In that time nobody has to type @ again.", Group = Joining)]
+    [Range(typeof(TimeSpan), "00:00:00", "01:00:00")]
+    public TimeSpan StillInTalk { get; set; } = TimeSpan.FromMinutes(3);
 
+    [Setting("In such a talk, answers after a pause of", Group = Joining)]
+    [Range(typeof(TimeSpan), "00:00:01", "00:05:00")]
+    public TimeSpan ShortPause { get; set; } = TimeSpan.FromSeconds(6);
+
+    [Setting("Waits for a yes or no for", "After that it leaves it.", Group = Asking)]
+    [Range(typeof(TimeSpan), "00:00:30", "1.00:00:00")]
     public TimeSpan WaitForAnAnswer { get; set; } = TimeSpan.FromMinutes(10);
+
+    public TimeSpan HandOver { get; set; } = TimeSpan.FromSeconds(5);
 
     public TimeSpan LookElsewhere { get; set; } = TimeSpan.FromSeconds(20);
 
