@@ -8,15 +8,20 @@ public sealed class KnownAgents
 
     public IReadOnlyList<AgentView> All { get; private set; } = [];
 
-    public void Are(IReadOnlyList<AgentView> now, Uri at)
+    public void Replace(IReadOnlyList<AgentView> agents, Uri hive)
     {
-        All = now;
-        Host = at.Host;
+        All = agents;
+        Host = hive.Host;
     }
 
-    public string NameOf(string agent)
+    public AgentView? Find(string name)
     {
-        return Find(agent)?.DisplayName ?? agent;
+        return All.FirstOrDefault((AgentView agent) => agent.Name == name);
+    }
+
+    public string NameOf(string name)
+    {
+        return Find(name)?.DisplayName ?? name;
     }
 
     public bool KnowsPeople(string name)
@@ -30,15 +35,9 @@ public sealed class KnownAgents
         return agent.KnowsPeople || agent.Remembers == WayToRemember.Personal.ToWord() || agent.Remembers == WayToRemember.Story.ToWord();
     }
 
-    public string? PageOf(string agent, Guid run)
+    public string? PageOf(string name, Guid run)
     {
-        string? page = Find(agent)?.Page;
-        int end = page?.LastIndexOf("/agents/", StringComparison.Ordinal) ?? -1;
-        return end < 0 ? null : $"{page![..end]}/runs/{run}";
-    }
-
-    public AgentView? Find(string agent)
-    {
-        return All.FirstOrDefault((AgentView one) => one.Name == agent);
+        string? page = Find(name)?.Page;
+        return page is null ? null : new Uri(new Uri(page), $"../runs/{run}").AbsoluteUri;
     }
 }

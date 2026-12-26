@@ -1,10 +1,18 @@
+using System.Text.Json.Serialization;
+
 namespace HiveBot.Questions;
 
-public sealed record OpenQuestion(Guid Id, Guid Run, string Wait, string Token, string Agent, Place Place, Person Asker, string Text, DateTimeOffset AskedAt)
+public sealed record OpenQuestion(Guid Id, HiveWait Wait, string Agent, Talk Talk, string Text, DateTimeOffset AskedAt)
 {
     public bool IsYesOrNo { get; init; }
 
     public IReadOnlyList<string> Choices { get; init; } = [];
 
     public string? MessageId { get; init; }
+
+    [JsonIgnore]
+    public Place Place => Talk.Place;
+
+    [JsonIgnore]
+    public Person Asker => Talk.Person;
 }

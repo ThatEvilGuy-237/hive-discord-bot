@@ -38,14 +38,14 @@ public sealed class PretendHive : IHive
 
     public OpenQuestion NextAsks(Place place, Person asker, DateTimeOffset at, string text = "May I do this?", bool isYesOrNo = true)
     {
-        OpenQuestion question = new OpenQuestion(Guid.NewGuid(), Guid.NewGuid(), "w1", "token", "raven", place, asker, text, at) with { IsYesOrNo = isYesOrNo };
+        OpenQuestion question = new OpenQuestion(Guid.NewGuid(), new HiveWait(Guid.NewGuid(), "w1", "token"), "raven", new Talk(asker, place), text, at) with { IsYesOrNo = isYesOrNo };
         script.Enqueue(() => AgentReply.Asks(question));
         return question;
     }
 
     public OpenQuestion NextAsks(Place place, Person asker, DateTimeOffset at, string text, params string[] choices)
     {
-        OpenQuestion question = new OpenQuestion(Guid.NewGuid(), Guid.NewGuid(), "w1", "token", "raven", place, asker, text, at) with { Choices = choices };
+        OpenQuestion question = new OpenQuestion(Guid.NewGuid(), new HiveWait(Guid.NewGuid(), "w1", "token"), "raven", new Talk(asker, place), text, at) with { Choices = choices };
         script.Enqueue(() => AgentReply.Asks(question));
         return question;
     }

@@ -7,7 +7,7 @@ namespace HiveBot.Hive;
 
 public sealed class PatientHive(IHive hive, TimeProvider time) : IHive
 {
-    private const string StillWorks = "busy";
+    private const string Busy = "busy";
 
     private static readonly TimeSpan[] Pauses = [TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10)];
 
@@ -71,7 +71,7 @@ public sealed class PatientHive(IHive hive, TimeProvider time) : IHive
             {
                 return await ask();
             }
-            catch (HiveRefusedException refused) when (refused.Reason == StillWorks && tries < Pauses.Length)
+            catch (HiveRefusedException refused) when (refused.Reason == Busy && tries < Pauses.Length)
             {
                 await Task.Delay(Pauses[tries], time, stop);
             }

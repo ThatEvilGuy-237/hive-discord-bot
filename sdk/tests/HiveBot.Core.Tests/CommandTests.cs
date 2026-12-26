@@ -126,7 +126,7 @@ public sealed class CommandTests : IAsyncLifetime
     {
         Assert.Contains("No agent looks after this channel", await AboutAsync());
         await bot.UseAsync(SpeakWay.SomethingToAdd);
-        bot.Get<KnownAgents>().Are(await bot.Hive.ListAgentsAsync(CancellationToken.None), new Uri("https://hive.test/api"));
+        bot.Get<KnownAgents>().Replace(await bot.Hive.ListAgentsAsync(CancellationToken.None), new Uri("https://hive.test/api"));
         string about = await AboutAsync();
         Assert.Contains("**Old raven**", about);
         Assert.Contains("joins in when it has something to add", about);

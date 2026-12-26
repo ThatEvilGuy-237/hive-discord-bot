@@ -116,6 +116,6 @@ public sealed class BotWords
 
     internal static string Fill(string sentence, string name, string words = "")
     {
-        return sentence.Replace("{name}", name, StringComparison.Ordinal).Replace("{words}", words, StringComparison.Ordinal);
+        return sentence.Fill("name", name).Fill("words", words);
     }
 }

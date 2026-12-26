@@ -164,7 +164,7 @@ public sealed class PlaceVoice(Place place, Manners manners, DeskHelp help, Plac
         Open.LooksElsewhereAt = Now + manners.LookElsewhere;
         looks.BeginAgain();
         await help.Questions.SaveAsync(shown, stop);
-        await diary.WriteAsync(DiaryKind.AskedFirst, shown.Text, shown.Asker, shown.Run);
+        await diary.WriteAsync(DiaryKind.AskedFirst, shown.Text, shown.Asker, shown.Wait.Run);
     }
 
     private async Task GoOnAsync(OpenMatter matter, string outcome, CancellationToken stop)
@@ -189,7 +189,7 @@ public sealed class PlaceVoice(Place place, Manners manners, DeskHelp help, Plac
             ?? await help.Places.Value.RoomOfAsync(place, stop)
             ?? throw new InvalidOperationException($"{place.Name} is no longer there.");
         await room.CloseAsync(matter.Question, outcome, stop);
-        await diary.WriteAsync(DiaryKind.GotAReply, outcome, matter.Question.Asker, matter.Question.Run);
+        await diary.WriteAsync(DiaryKind.GotAReply, outcome, matter.Question.Asker, matter.Question.Wait.Run);
         return room;
     }
 

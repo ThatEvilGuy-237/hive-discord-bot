@@ -36,6 +36,8 @@ public sealed class Manners
     [Range(typeof(TimeSpan), "00:00:30", "1.00:00:00")]
     public TimeSpan WaitForAnAnswer { get; set; } = TimeSpan.FromMinutes(10);
 
+    public int WaitHours => Math.Clamp((int)Math.Ceiling(WaitForAnAnswer.TotalHours), 1, 24);
+
     public TimeSpan HandOver { get; set; } = TimeSpan.FromSeconds(5);
 
     public TimeSpan LookElsewhere { get; set; } = TimeSpan.FromSeconds(20);

@@ -159,7 +159,7 @@ public sealed class BotConnections(
     {
         HiveState now = new HiveState(true, address.Host, null);
         bool isNews = now != Hive || !found.SequenceEqual(agents.All);
-        agents.Are(found, address);
+        agents.Replace(found, address);
         Hive = now;
         if (isNews)
         {

@@ -13,7 +13,7 @@ public sealed record AgentReply(ReplyKind Kind, string Text, Guid? Run)
 
     public static AgentReply Asks(OpenQuestion question)
     {
-        return new AgentReply(ReplyKind.Asks, question.Text, question.Run) with { Question = question };
+        return new AgentReply(ReplyKind.Asks, question.Text, question.Wait.Run) with { Question = question };
     }
 
     public static AgentReply Fails(string why, Guid? run = null)
