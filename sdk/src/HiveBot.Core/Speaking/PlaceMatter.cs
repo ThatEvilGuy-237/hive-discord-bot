@@ -82,27 +82,25 @@ public sealed class PlaceMatter(Place place, Manners manners, DeskHelp help, Pla
         }
 
         OpenMatter matter = open;
-        if (matter.Reply is not null && !matter.IsDropped)
+        if (matter.IsDropped)
+        {
+            await ForgetAsync(matter, stop);
+            return null;
+        }
+
+        if (matter.Reply is not null)
         {
             string answered = SayWhatWasAnswered(matter.Question, matter.Reply);
             return await GoOnAsync(matter, answered, stop);
         }
 
-        if (matter.IsDropped)
+        if (EndOf(matter.Question) <= Now)
         {
-            await ForgetAsync(matter, stop);
-        }
-        else if (EndOf(matter.Question) <= Now)
-        {
-            await CloseAsync(matter, help.Words.NobodyAnswered, stop);
-            await help.Hive.WithdrawAsync(matter.Question, stop);
-        }
-        else if (matter.LooksElsewhereAt <= Now)
-        {
-            return await LookElsewhereAsync(matter, stop);
+            await EndWithoutAnswerAsync(matter, stop);
+            return null;
         }
 
-        return null;
+        return matter.LooksElsewhereAt <= Now ? await LookElsewhereAsync(matter, stop) : null;
     }
 
     public async Task TellToWaitAsync(IEnumerable<WaitingLine> asking, CancellationToken stop)
@@ -128,6 +126,12 @@ public sealed class PlaceMatter(Place place, Manners manners, DeskHelp help, Pla
     {
         open = null;
         await help.Questions.RemoveAsync(matter.Question, stop);
+        await help.Hive.WithdrawAsync(matter.Question, stop);
+    }
+
+    private async Task EndWithoutAnswerAsync(OpenMatter matter, CancellationToken stop)
+    {
+        await CloseAsync(matter, help.Words.NobodyAnswered, stop);
         await help.Hive.WithdrawAsync(matter.Question, stop);
     }
 

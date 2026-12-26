@@ -50,9 +50,12 @@ flowchart LR
   ears[Ears] --> listener[Listener]
   practice[Practice room] --> listener
   listener --> desk[PlaceDesk: whose turn is it]
-  desk --> voice[PlaceVoice: ask, answer, wait for a yes]
+  desk --> voice[PlaceVoice: ask the agent, say the answer]
+  desk --> matter[PlaceMatter: wait for a yes]
   voice --> hive[HiveLine]
+  matter --> hive
   voice --> room[IRoom: Discord, practice, a command]
+  matter --> room
 ```
 
 Every channel has one desk, and a desk does one thing at a time. So answers never cross each other, and nothing needs a lock.
