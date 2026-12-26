@@ -45,9 +45,9 @@ public sealed class TimeSetting : OwnSetting
             : throw Refuse($"choose something from {Words(least)} to {Words(most)}.");
     }
 
-    public override JsonElement Show(JsonElement kept)
+    public override JsonElement Show(JsonElement now)
     {
-        return kept.ValueKind == JsonValueKind.Null ? kept : JsonSerializer.SerializeToElement(kept.Deserialize<TimeSpan>().TotalSeconds);
+        return now.ValueKind == JsonValueKind.Null ? now : JsonSerializer.SerializeToElement(now.Deserialize<TimeSpan>().TotalSeconds);
     }
 
     private static string Words(TimeSpan time)

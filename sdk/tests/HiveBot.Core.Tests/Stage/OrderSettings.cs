@@ -45,5 +45,8 @@ public sealed class OrderSettings
     [Setting("Who takes the order")]
     public Agent? Waiter { get; set; }
 
+    [Setting("Key of the pizza place", Secret = true)]
+    public string Key { get; set; } = string.Empty;
+
     public int NotForThePanel { get; set; } = 7;
 }

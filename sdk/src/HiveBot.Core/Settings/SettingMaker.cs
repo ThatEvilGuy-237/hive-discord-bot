@@ -10,7 +10,7 @@ internal static class SettingMaker
         return type.IsClass && type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Any((PropertyInfo one) => one.IsDefined(typeof(SettingAttribute)));
     }
 
-    public static OwnSetting? Make(PropertyInfo property, object settings)
+    public static OwnSetting? Make(PropertyInfo property, object settings, ISeal seal)
     {
         if (property.GetCustomAttribute<SettingAttribute>() is not SettingAttribute mark)
         {
@@ -37,7 +37,7 @@ internal static class SettingMaker
 
         if (type == typeof(string))
         {
-            return new TextSetting(property, mark, (string?)property.GetValue(settings));
+            return mark.Secret ? new SecretSetting(property, mark, seal) : new TextSetting(property, mark, (string?)property.GetValue(settings));
         }
 
         if (type == typeof(TimeSpan))

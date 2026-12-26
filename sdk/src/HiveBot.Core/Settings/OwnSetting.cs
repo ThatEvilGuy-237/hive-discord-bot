@@ -44,7 +44,17 @@ public abstract class OwnSetting
 
     public abstract JsonElement Check(JsonElement given, JsonElement now, IPicks picks);
 
-    public virtual JsonElement Show(JsonElement kept)
+    public virtual JsonElement Show(JsonElement now)
+    {
+        return now;
+    }
+
+    public virtual JsonElement Keep(JsonElement now)
+    {
+        return now;
+    }
+
+    public virtual JsonElement Open(JsonElement kept)
     {
         return kept;
     }
@@ -54,11 +64,11 @@ public abstract class OwnSetting
         return JsonSerializer.SerializeToElement(property.GetValue(settings), property.PropertyType, BotShelf.Json);
     }
 
-    public bool TryWriting(object settings, JsonElement kept)
+    public bool TryWriting(object settings, JsonElement value)
     {
         try
         {
-            property.SetValue(settings, kept.Deserialize(property.PropertyType, BotShelf.Json));
+            property.SetValue(settings, value.Deserialize(property.PropertyType, BotShelf.Json));
             return true;
         }
         catch (Exception misfit) when (misfit is JsonException or ArgumentException)

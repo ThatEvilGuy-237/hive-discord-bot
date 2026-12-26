@@ -5,6 +5,7 @@ The start of your own Discord bot. The bot is the mouth, the agents live in [the
 * **A panel in the browser** where you connect channels, make agents and see what the bot did.
 * **Three ways to speak**: only when asked, always, or by itself when it has something to add.
 * **Your own tools and commands** are ordinary C# methods.
+* **Settings draw themselves**: put `[Setting("...")]` on a property, and the panel has a field for it.
 * **A practice room**, so you can try everything before anybody on Discord sees it.
 
 ## Start it
@@ -28,10 +29,11 @@ No bot on Discord yet? Press "Later" there. The practice room works without it.
 | `bot/Program.cs` | see everything that your bot can do, in one list |
 | `bot/Tools/PartyTools.cs` | give your agents a tool of your own |
 | `bot/Commands/RollCommand.cs` | make a command like `/roll` |
+| `bot/Commands/RollSettings.cs` | give it settings that you change in the panel |
 | `bot/Commands/AskCommand.cs` | let a command ask the agent |
 
 ```csharp
-public sealed class PartyTools(Talk talk, BotShelf shelf)
+public sealed class PartyTools(Talk talk, BotShelf shelf, PartySettings settings)
 {
     [Tool]
     [Description("Writes down what the person you talk with brings to the party.")]

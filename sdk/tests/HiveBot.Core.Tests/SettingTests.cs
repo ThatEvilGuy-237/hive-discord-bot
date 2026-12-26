@@ -32,7 +32,7 @@ public sealed class SettingTests : IAsyncLifetime
     {
         Assert.Equal(
             [
-                "isOpen Switch", "most WholeNumber", "tip Number", "thanks Text", "speed Choice", "wait Time", "menu List", "kitchen Channel", "cooks Role many", "waiter Agent",
+                "isOpen Switch", "most WholeNumber", "tip Number", "thanks Text", "speed Choice", "wait Time", "menu List", "kitchen Channel", "cooks Role many", "waiter Agent", "key Secret",
             ],
             Order.All.Select((OwnSetting one) => $"{one.Name} {one.Kind}{(one.IsMany && one.Kind != SettingKind.List ? " many" : string.Empty)}"));
         OwnSetting most = Order.All[1];
@@ -77,6 +77,21 @@ public sealed class SettingTests : IAsyncLifetime
         await SaveAsync("""{ "kitchen": "77" }""");
         await SaveAsync("""{ "kitchen": null }""");
         Assert.Null(Now.Kitchen);
+    }
+
+    [Fact]
+    public async Task ASecretIsSealedAndNeverShown()
+    {
+        OwnSetting key = Order.All[^1];
+        Assert.Equal(JsonValueKind.False, Order.NowOf(key).ValueKind);
+        await SaveAsync("""{ "key": " abc123 " }""");
+        Assert.Equal("abc123", Now.Key);
+        Assert.Equal(JsonValueKind.True, Order.NowOf(key).ValueKind);
+        Assert.Equal("""{"order":{"key":"321cba"}}""", await KeptAsync());
+        await using TestBot again = await TestBot.StartAsync(bot.Folder, (IServiceCollection services) => services.AddCommands<TestCommands>());
+        Assert.Equal("abc123", again.Get<OrderSettings>().Key);
+        await SaveAsync("""{ "key": "" }""");
+        Assert.Equal("""{"order":{}}""", await KeptAsync());
     }
 
     [Theory]
@@ -136,7 +151,7 @@ public sealed class SettingTests : IAsyncLifetime
     [Fact]
     public void AMistakeInTheCodeShowsAtTheStart()
     {
-        InvalidOperationException wrong = Assert.Throws<InvalidOperationException>(() => new OwnSettings(new SettingsSet(typeof(WrongSettings)), new WrongSettings()));
+        InvalidOperationException wrong = Assert.Throws<InvalidOperationException>(() => new OwnSettings(new SettingsSet(typeof(WrongSettings)), new WrongSettings(), new PretendSeal()));
         Assert.Contains("WrongSettings.When cannot be a setting. Use bool, a number", wrong.Message);
     }
 

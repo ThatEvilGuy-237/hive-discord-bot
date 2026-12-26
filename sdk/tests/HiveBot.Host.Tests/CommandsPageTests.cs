@@ -29,7 +29,7 @@ public sealed class CommandsPageTests
         Assert.Equal([false, false, false, false, false, true, true, true], view.Commands.Select((CommandCard one) => one.IsAlwaysThere));
         CommandCard order = view.Commands[1];
         Assert.Equal(["what", "how-many = 1", "size = Large", "warm = False"], order.Options.Select((OptionCard one) => one.IsNeeded ? one.Name : $"{one.Name} = {one.Usual}"));
-        Assert.Equal(10, order.Settings.Count);
+        Assert.Equal(11, order.Settings.Count);
         FieldView most = order.Settings[1];
         Assert.Equal(("most", "Most of one thing", "For one person.", SettingKind.WholeNumber, 1, 10, "5"), (most.Name, most.Title, most.Hint, most.Kind, most.Least, most.Most, most.Value.ToString()));
         Assert.Equal(WhoMayUse.Caretakers, view.Commands[3].Who);
@@ -57,6 +57,20 @@ public sealed class CommandsPageTests
         await stage.UntilConnectedAsync();
         CommandCard kept = (await stage.ReadAsync<CommandsView>(Commands)).Commands.Single((CommandCard one) => one.Name == "order");
         Assert.Equal((true, WhoMayUse.OneRole, "7", "5"), (kept.IsOn, kept.Who, kept.Settings[1].Value.ToString(), kept.Settings[1].Usual.ToString()));
+    }
+
+    [Fact]
+    public async Task ASecretStaysInTheBot()
+    {
+        const string Secret = "pizza-key-0001";
+        await using PanelStage stage = await PanelStage.StartAsync();
+        CommandCard saved = await stage.AskAsync<CommandCard>(HttpMethod.Put, $"{Commands}/order", Open with { Settings = Given($$"""{ "key": "{{Secret}}" }""") });
+        Assert.Equal(JsonValueKind.True, saved.Settings[^1].Value.ValueKind);
+        Assert.Equal(Secret, stage.Get<OrderSettings>().Key);
+        Assert.DoesNotContain(Secret, await stage.Client.GetStringAsync(Commands));
+        Assert.DoesNotContain(Secret, await File.ReadAllTextAsync(Path.Combine(stage.Folder, "own-settings.json")));
+        await stage.RestartAsync();
+        Assert.Equal(Secret, stage.Get<OrderSettings>().Key);
     }
 
     [Fact]

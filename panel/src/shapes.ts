@@ -5,7 +5,7 @@ export type WhoAnswers = 'the-asker' | 'everybody' | 'one-role'
 export type Remembers = 'professional' | 'personal' | 'story'
 export type WhoMayUse = 'everybody' | 'caretakers' | 'one-role'
 export type OptionKind = 'text' | 'whole-number' | 'number' | 'yes-or-no' | 'person'
-export type FieldKind = 'switch' | 'whole-number' | 'number' | 'text' | 'choice' | 'time' | 'list' | 'channel' | 'role' | 'agent'
+export type FieldKind = 'switch' | 'whole-number' | 'number' | 'text' | 'secret' | 'choice' | 'time' | 'list' | 'channel' | 'role' | 'agent'
 
 export interface StartView {
   isNew: boolean

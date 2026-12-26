@@ -15,6 +15,7 @@ using HiveBot.Host.Panel.Start;
 using HiveBot.Host.Practice;
 using HiveBot.Host.Settings;
 using HiveBot.Host.Web;
+using HiveBot.Settings;
 using HiveBot.Talking;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -104,6 +105,7 @@ public sealed class HiveBotBuilder
         Services.AddSingleton(new SettingsBook(shelf));
         Services.AddDataProtection().SetApplicationName(Cookie).PersistKeysToFileSystem(Directory.CreateDirectory(Path.Combine(settings.Data, "keys")));
         Services.AddSingleton<SecretBox>();
+        Services.AddSingleton<ISeal>((IServiceProvider all) => all.GetRequiredService<SecretBox>());
         Services.AddSingleton<PasswordDoor>();
         Services.AddSingleton<StartCode>();
         Services.AddSingleton<LiveLine>();

@@ -12,13 +12,13 @@ public sealed class OwnSettingsBook
     private readonly ILogger<OwnSettingsBook> log;
     private readonly Dictionary<Type, OwnSettings> byOwner = [];
 
-    public OwnSettingsBook(BotShelf shelf, IEnumerable<SettingsSet> sets, IServiceProvider all, ILogger<OwnSettingsBook> log)
+    public OwnSettingsBook(BotShelf shelf, IEnumerable<SettingsSet> sets, IServiceProvider all, ISeal seal, ILogger<OwnSettingsBook> log)
     {
         this.shelf = shelf;
         this.log = log;
         IReadOnlyList<SettingsSet> given = [.. sets];
         IEnumerable<SettingsSet> each = given.OrderBy((SettingsSet one) => one.Title is null).DistinctBy((SettingsSet one) => one.Type);
-        All = [.. each.Select((SettingsSet one) => new OwnSettings(one, all.GetRequiredService(one.Type)))];
+        All = [.. each.Select((SettingsSet one) => new OwnSettings(one, all.GetRequiredService(one.Type), seal))];
         if (All.GroupBy((OwnSettings one) => one.Name).FirstOrDefault((IGrouping<string, OwnSettings> same) => same.Count() > 1) is IGrouping<string, OwnSettings> twice)
         {
             throw new InvalidOperationException($"Two classes keep their settings under the name \"{twice.Key}\". Give one of them another name.");
@@ -53,7 +53,7 @@ public sealed class OwnSettingsBook
         Dictionary<string, Dictionary<string, JsonElement>> kept = await shelf.ReadAsync<Dictionary<string, Dictionary<string, JsonElement>>>(Name, stop) ?? [];
         foreach (OwnSettings one in All)
         {
-            foreach (OwnSetting misfit in one.Use(kept.GetValueOrDefault(one.Name) ?? []))
+            foreach (OwnSetting misfit in one.Open(kept.GetValueOrDefault(one.Name) ?? []))
             {
                 log.LogWarning("What was kept for \"{Setting}\" does not fit any more, so the usual value counts.", misfit.Title);
             }

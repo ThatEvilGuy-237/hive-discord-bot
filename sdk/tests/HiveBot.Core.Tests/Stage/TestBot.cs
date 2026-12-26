@@ -3,6 +3,7 @@ using HiveBot.Diaries;
 using HiveBot.Hive;
 using HiveBot.Listening;
 using HiveBot.Questions;
+using HiveBot.Settings;
 using HiveBot.Speaking;
 using HiveBot.Talking;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,6 +31,7 @@ public sealed class TestBot : IAsyncDisposable
         services.AddSingleton<IHive>(new PatientHive(Hive, Time));
         services.AddSingleton(Room);
         services.AddSingleton<IPlaces, PretendPlaces>();
+        services.AddSingleton<ISeal, PretendSeal>();
         more?.Invoke(services);
         Services = services.BuildServiceProvider(true);
     }

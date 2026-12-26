@@ -8,14 +8,15 @@ import { backWords, picksOf, plainOf } from './fields.ts'
 import LinesField from './LinesField.vue'
 import NumberField from './NumberField.vue'
 import PicksField from './PicksField.vue'
+import SecretField from './SecretField.vue'
 import TimeField from './TimeField.vue'
 import WordsField from './WordsField.vue'
 
 const MOST_RADIOS = 5
-const WRITTEN: Partial<Record<FieldKind, Component>> = { 'whole-number': NumberField, number: NumberField, time: TimeField, list: LinesField, text: WordsField }
+const WRITTEN: Partial<Record<FieldKind, Component>> = { 'whole-number': NumberField, number: NumberField, time: TimeField, list: LinesField, text: WordsField, secret: SecretField }
 
 const props = defineProps<{ field: Field; around: Around }>()
-const value = defineModel<FieldValue>({ required: true })
+const value = defineModel<FieldValue>({ required: true, type: null })
 
 const flag = computed({ get: () => value.value === true, set: (now) => (value.value = now) })
 const many = computed({ get: () => (Array.isArray(value.value) ? value.value : []), set: (now) => (value.value = now) })

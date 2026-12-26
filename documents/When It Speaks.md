@@ -30,7 +30,7 @@ Every look is a question to the agent, so it costs a little. In a channel where 
 
 ## The numbers
 
-They are on `builder.Manners`, so you can change them in `bot/Program.cs`.
+You change them in the panel, under Settings, "How patient it is". In code they stand on `builder.Manners`.
 
 | Name | Now | What |
 | --- | --- | --- |

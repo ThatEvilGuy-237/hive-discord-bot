@@ -15,7 +15,7 @@ public sealed class OwnSettingsController(OwnSettingsBook book, Picks picks, Ser
     [HttpGet]
     public OwnSettingsView List()
     {
-        IEnumerable<OwnSettings> ofTheBot = book.All.Where((OwnSettings one) => one.Title is not null);
+        IEnumerable<OwnSettings> ofTheBot = book.All.Where((OwnSettings one) => one.Title is not null).OrderBy((OwnSettings one) => one.Type.Assembly == typeof(BotWords).Assembly);
         return new OwnSettingsView([.. ofTheBot.Select(Describe)], servers.Read(), agents.Read());
     }
 

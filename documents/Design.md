@@ -31,6 +31,7 @@ await builder.Build().RunAsync();
 5. The panel can make a new agent in the Hive. The Hive got `POST /v1/agents` for it.
 6. The practice room is a pretend channel in the panel. It runs the same code as Discord, so everything can be tried without a token.
 7. Each agent can speak with its own name and picture, through a webhook of the channel.
+8. Every command and tool has a switch, a rule for who may use it and where, and settings that the panel draws by itself.
 
 ## Layers in the SDK
 
@@ -55,6 +56,21 @@ flowchart LR
 ```
 
 Every channel has one desk, and a desk does one thing at a time. So answers never cross each other, and nothing needs a lock.
+
+## Settings that draw themselves
+
+Asked for on 26 December 2026: "isn't it missing commands and stuff like that as in Airy?" Airy has properties with a label on each command, and a page that draws a field for each. That idea is here too, with four things done another way:
+
+| In Airy | Here | Why |
+| --- | --- | --- |
+| Settings are properties of the command | A small class of its own | The command stays readable, and two tools can share one |
+| A text says which field it is (`UiHint = "slider:1,25"`) | The type of the property says it | A typing mistake is found by the compiler |
+| A table in the database, filled with every usual value | One file with only what somebody changed | A new usual value in the code reaches everybody who left it alone |
+| Some settings need a restart | Every setting counts at once | One object holds them, and the panel writes into it |
+
+The pauses and the words of the bot itself go the same way: `Manners` and `BotWords` are settings classes like yours.
+
+A new kind of field is one class in `sdk/src/HiveBot.Core/Settings/Kinds/`, one line in `SettingMaker`, and one component in `panel/src/fields/`.
 
 ## Taken over from Airy, as ideas
 

@@ -10,4 +10,6 @@ public sealed class SettingAttribute(string title, string? hint = null) : Attrib
     public string? Group { get; set; }
 
     public int Lines { get; set; } = 1;
+
+    public bool Secret { get; set; }
 }

@@ -10,13 +10,13 @@ public sealed class OwnSettings
     private readonly object settings;
     private readonly IReadOnlyDictionary<string, JsonElement> usual;
 
-    public OwnSettings(SettingsSet set, object settings)
+    public OwnSettings(SettingsSet set, object settings, ISeal seal)
     {
         this.settings = settings;
         Type = set.Type;
         Title = set.Title;
         Name = NameOf(set.Type.Name);
-        All = [.. set.Type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Select((PropertyInfo one) => SettingMaker.Make(one, settings)).OfType<OwnSetting>()];
+        All = [.. set.Type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Select((PropertyInfo one) => SettingMaker.Make(one, settings, seal)).OfType<OwnSetting>()];
         usual = All.ToDictionary((OwnSetting one) => one.Name, (OwnSetting one) => one.Read(settings));
     }
 
@@ -55,23 +55,22 @@ public sealed class OwnSettings
         return right;
     }
 
-    public IReadOnlyList<OwnSetting> Use(IReadOnlyDictionary<string, JsonElement> kept)
+    public void Use(IReadOnlyDictionary<string, JsonElement> right)
     {
-        List<OwnSetting> misfits = [];
-        foreach (OwnSetting one in All)
+        foreach (OwnSetting one in All.Where((OwnSetting one) => right.ContainsKey(one.Name)))
         {
-            if (kept.TryGetValue(one.Name, out JsonElement value) && !one.TryWriting(settings, value))
-            {
-                misfits.Add(one);
-            }
+            one.TryWriting(settings, right[one.Name]);
         }
+    }
 
-        return misfits;
+    public IReadOnlyList<OwnSetting> Open(IReadOnlyDictionary<string, JsonElement> kept)
+    {
+        return [.. All.Where((OwnSetting one) => kept.TryGetValue(one.Name, out JsonElement value) && !one.TryWriting(settings, one.Open(value)))];
     }
 
     public Dictionary<string, JsonElement> Chosen()
     {
-        return All.Where((OwnSetting one) => !IsUsual(one)).ToDictionary((OwnSetting one) => one.Name, (OwnSetting one) => one.Read(settings));
+        return All.Where((OwnSetting one) => !IsUsual(one)).ToDictionary((OwnSetting one) => one.Name, (OwnSetting one) => one.Keep(one.Read(settings)));
     }
 
     private static string NameOf(string type)

@@ -42,6 +42,8 @@ It stands in the folder `data/`, which only the user of the bot can open.
 | --- | --- |
 | `settings.json` | the password (only a hash), the token and the key (sealed), your choices |
 | `channels.json` | which agent talks where |
+| `commands.json`, `tools-off.json` | which commands and tools are on, who may use them and where |
+| `own-settings.json` | the settings of your commands and tools, only what somebody changed. Keys are sealed |
 | `diary.json` | the last 1,000 things that happened, with the first 300 characters of an answer. Of a private message it only keeps that there was one |
 | `questions.json` | questions that wait for a yes |
 | `left-out.json` | the numbers of who wants to be left alone |

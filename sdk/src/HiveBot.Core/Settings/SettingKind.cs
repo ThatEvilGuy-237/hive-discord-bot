@@ -6,6 +6,7 @@ public enum SettingKind
     WholeNumber,
     Number,
     Text,
+    Secret,
     Choice,
     Time,
     List,

@@ -2,6 +2,7 @@ using HiveBot.Channels;
 using HiveBot.DiscordNet.Lines;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Hive;
+using HiveBot.Settings;
 using HiveBot.Speaking;
 using HiveBot.Talking;
 using HiveBot.Tests.Stage;
@@ -28,6 +29,7 @@ public sealed class DiscordStage : IAsyncDisposable
         services.AddSingleton<TimeProvider>(Time);
         services.AddSingleton<IHive>(new PatientHive(Hive, Time));
         services.AddSingleton<IPlaces, DiscordPlaces>();
+        services.AddSingleton<ISeal, PretendSeal>();
         services.AddSingleton<IAgentPictures, OwnPictures>();
         Services = services.BuildServiceProvider(true);
     }

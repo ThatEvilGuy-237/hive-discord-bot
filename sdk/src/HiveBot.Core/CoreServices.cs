@@ -31,7 +31,7 @@ public static class CoreServices
         services.AddSingleton(new QuestionBook(engine));
         services.AddSingleton(new CommandRuleBook(engine));
         services.AddSingleton(new ToolSwitches(engine));
-        services.AddSingleton((IServiceProvider all) => new OwnSettingsBook(engine, all.GetServices<SettingsSet>(), all, all.GetRequiredService<ILogger<OwnSettingsBook>>()));
+        services.AddSingleton((IServiceProvider all) => new OwnSettingsBook(engine, all.GetServices<SettingsSet>(), all, all.GetRequiredService<ISeal>(), all.GetRequiredService<ILogger<OwnSettingsBook>>()));
         services.AddSingleton((IServiceProvider all) => new Diary(engine, all.GetRequiredService<TimeProvider>(), all.GetRequiredService<ILogger<Diary>>()));
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<KnownAgents>();
