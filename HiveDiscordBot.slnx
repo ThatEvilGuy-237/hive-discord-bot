@@ -1,8 +1,11 @@
 <Solution>
   <Folder Name="/sdk/">
     <Project Path="sdk/src/HiveBot.Core/HiveBot.Core.csproj" />
+    <Project Path="sdk/src/HiveBot.DiscordNet/HiveBot.DiscordNet.csproj" />
   </Folder>
   <Folder Name="/sdk/tests/">
     <Project Path="sdk/tests/HiveBot.Core.Tests/HiveBot.Core.Tests.csproj" />
+    <Project Path="sdk/tests/HiveBot.DiscordNet.Tests/HiveBot.DiscordNet.Tests.csproj" />
+    <Project Path="sdk/tests/PretendDiscord/PretendDiscord.csproj" />
   </Folder>
 </Solution>

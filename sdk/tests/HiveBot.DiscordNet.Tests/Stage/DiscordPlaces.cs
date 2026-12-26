@@ -1,0 +1,20 @@
+using HiveBot.Channels;
+using HiveBot.DiscordNet.Lines;
+using HiveBot.DiscordNet.Rooms;
+using HiveBot.Speaking;
+using HiveBot.Talking;
+
+namespace HiveBot.DiscordNet.Tests.Stage;
+
+public sealed class DiscordPlaces(ChannelBook channels, DiscordRooms rooms, DiscordLine line) : IPlaces
+{
+    public ChannelSettings? SettingsOf(Place place)
+    {
+        return channels.Find(place);
+    }
+
+    public Task<IRoom?> RoomOfAsync(Place place, CancellationToken stop)
+    {
+        return rooms.FindAsync(place, line.Client);
+    }
+}

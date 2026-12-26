@@ -14,11 +14,14 @@ namespace HiveBot;
 
 public static class CoreServices
 {
+    public const string Engine = "engine";
+
     private const string OwnFolder = "own";
 
     public static IServiceCollection AddBotCore(this IServiceCollection services, string folder)
     {
         BotShelf engine = new BotShelf(folder);
+        services.AddKeyedSingleton(Engine, engine);
         services.AddSingleton(new BotShelf(Path.Combine(folder, OwnFolder)));
         services.AddSingleton(new ChannelBook(engine));
         services.AddSingleton(new LeftOutBook(engine));

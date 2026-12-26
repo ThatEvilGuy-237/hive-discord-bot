@@ -8,7 +8,7 @@ namespace HiveBot.Commands;
 
 public sealed class StandardCommands(Talk talk, IPlaces places, ChannelBook channels, IHive hive, KnownAgents agents, LeftOutBook leftOut, BotWords words)
 {
-    [Command("about", "Who answers here, and what happens with what you write")]
+    [Command("about", "Who answers here, and what happens with what you write", OnlyForYou = true)]
     public CommandAnswer About()
     {
         ChannelSettings? settings = places.SettingsOf(talk.Place);
@@ -33,7 +33,7 @@ public sealed class StandardCommands(Talk talk, IPlaces places, ChannelBook chan
         return CommandAnswer.OnlyForYou(text.Replace(" \n", "\n", StringComparison.Ordinal).Trim());
     }
 
-    [Command("forget-me", "Forget everything about me, and stop listening to me")]
+    [Command("forget-me", "Forget everything about me, and stop listening to me", OnlyForYou = true)]
     public async Task<CommandAnswer> ForgetMe(CancellationToken stop)
     {
         await leftOut.AddAsync(talk.Person.Id, stop);
@@ -45,7 +45,7 @@ public sealed class StandardCommands(Talk talk, IPlaces places, ChannelBook chan
         return CommandAnswer.OnlyForYou(words.Forgotten);
     }
 
-    [Command("listen-again", "You may hear me again when I talk to others")]
+    [Command("listen-again", "You may hear me again when I talk to others", OnlyForYou = true)]
     public async Task<CommandAnswer> ListenAgain(CancellationToken stop)
     {
         await leftOut.RemoveAsync(talk.Person.Id, stop);

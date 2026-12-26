@@ -4,6 +4,7 @@ using Hive.Contracts.Agents;
 using Hive.Contracts.Channels;
 using Hive.Contracts.Conversations;
 using Hive.Contracts.Runs;
+using Hive.Contracts.Runs.Events;
 using HiveBot.Listening;
 using HiveBot.Questions;
 using HiveBot.Tools;
@@ -73,7 +74,7 @@ public sealed class HiveLine(ToolKit tools, QuestionWriter writer) : IHive
     public async Task<bool> StillWaitsAsync(OpenQuestion question, CancellationToken stop)
     {
         RunView run = await Client.ShowRunAsync(question.Run, stop);
-        return run.Status == RunStatuses.Waiting && (run.Waits ?? []).Any((wait) => wait.Id == question.Wait);
+        return run.Status == RunStatuses.Waiting && (run.Waits ?? []).Any((WaitView wait) => wait.Id == question.Wait);
     }
 
     public async Task WithdrawAsync(OpenQuestion question, CancellationToken stop)

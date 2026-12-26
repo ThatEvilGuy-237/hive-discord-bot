@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Discord.Net.Webhook" />
+    <PackageReference Include="Discord.Net.WebSocket" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../HiveBot.Core/HiveBot.Core.csproj" />
+    <InternalsVisibleTo Include="HiveBot.DiscordNet.Tests" />
+  </ItemGroup>
+</Project>

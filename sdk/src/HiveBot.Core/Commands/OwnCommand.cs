@@ -19,6 +19,7 @@ public sealed partial class OwnCommand
         About = mark.About.Length is > 0 and <= LongestAbout
             ? mark.About
             : throw new InvalidOperationException($"Say what /{Name} does in 1 to {LongestAbout} characters.");
+        IsOnlyForYou = mark.OnlyForYou;
         Options = [.. method.GetParameters().Where((ParameterInfo one) => one.ParameterType != typeof(CancellationToken)).Select((ParameterInfo one) => new OwnOption(one))];
     }
 
@@ -27,6 +28,8 @@ public sealed partial class OwnCommand
     public string Name { get; }
 
     public string About { get; }
+
+    public bool IsOnlyForYou { get; }
 
     public IReadOnlyList<OwnOption> Options { get; }
 
@@ -60,10 +63,10 @@ public sealed partial class OwnCommand
 
         return result switch
         {
-            Task<string> text => new CommandAnswer(await text),
+            Task<string> text => new CommandAnswer(await text, IsOnlyForYou),
             Task<CommandAnswer> answer => await answer,
             CommandAnswer answer => answer,
-            string text => new CommandAnswer(text),
+            string text => new CommandAnswer(text, IsOnlyForYou),
             _ => throw new InvalidOperationException($"/{Name} has to give back a text or a CommandAnswer."),
         };
     }
