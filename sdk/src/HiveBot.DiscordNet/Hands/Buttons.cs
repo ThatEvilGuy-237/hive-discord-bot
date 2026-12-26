@@ -20,11 +20,6 @@ public sealed class Buttons(QuestionDesk questions, QuestionBook book, BotWords 
         client.ModalSubmitted += (SocketModal form) => Later(form, () => SendAsync(form));
     }
 
-    public Task BeginAsync(DiscordSocketClient client)
-    {
-        return Task.CompletedTask;
-    }
-
     private Task Later(IDiscordInteraction what, Func<Task> work)
     {
         _ = Task.Run(async () =>

@@ -18,11 +18,6 @@ public sealed class Ears(MessageReader reader, ChannelBook channels, Listener li
         };
     }
 
-    public Task BeginAsync(DiscordSocketClient client)
-    {
-        return Task.CompletedTask;
-    }
-
     private void Hear(SocketMessage message, DiscordSocketClient client)
     {
         try

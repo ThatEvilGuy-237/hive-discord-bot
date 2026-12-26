@@ -8,46 +8,54 @@ namespace HiveBot.Host.Panel.Look;
 
 [AllowAnonymous]
 [ApiController]
-public sealed class LookSiteController(LookBook book, HostSettings host) : ControllerBase
+public sealed class LookSiteController(LookPainter painter, AppIconBook icons, HostSettings settings) : ControllerBase
 {
-    private const string Icons = "icons";
+    private const string IconsFolder = "icons";
 
     [HttpGet("/design.css")]
     public ContentResult Styles()
     {
         Response.Headers.CacheControl = Caching.AskEveryTime;
-        return Content(book.Styles, MediaTypeNames.Text.Css);
+        return Content(painter.WriteStyles(), MediaTypeNames.Text.Css);
     }
 
     [HttpGet("/manifest.webmanifest")]
     public Task<IActionResult> Manifest(CancellationToken stop)
     {
-        return PaintedAsync("manifest.webmanifest", MediaTypeNames.Application.Manifest, stop);
+        string path = Path.Combine(settings.Panel, "manifest.webmanifest");
+        return PaintFileAsync(path, MediaTypeNames.Application.Manifest, stop);
     }
 
     [HttpGet("/icons/icon.svg")]
     public Task<IActionResult> Mark(CancellationToken stop)
     {
-        return PaintedAsync(Path.Combine(Icons, "icon.svg"), MediaTypeNames.Image.Svg, stop);
+        string path = Path.Combine(settings.Panel, IconsFolder, "icon.svg");
+        return PaintFileAsync(path, MediaTypeNames.Image.Svg, stop);
     }
 
     [HttpGet("/icons/{name:regex(^[[a-z0-9-]]+$)}.png")]
     public async Task<IActionResult> Icon(string name, CancellationToken stop)
     {
         Response.Headers.CacheControl = Caching.AskEveryTime;
-        string own = Path.Combine(host.Panel, Icons, name + ".png");
+        string own = Path.Combine(settings.Panel, IconsFolder, $"{name}.png");
         if (System.IO.File.Exists(own))
         {
             return PhysicalFile(own, MediaTypeNames.Image.Png);
         }
 
-        return await book.ReadIconAsync(name, stop) is byte[] drawn ? File(drawn, MediaTypeNames.Image.Png) : NotFound();
+        byte[]? drawn = await icons.ReadAsync(name, stop);
+        return drawn is null ? NotFound() : File(drawn, MediaTypeNames.Image.Png);
     }
 
-    private async Task<IActionResult> PaintedAsync(string name, string kind, CancellationToken stop)
+    private async Task<IActionResult> PaintFileAsync(string path, string kind, CancellationToken stop)
     {
         Response.Headers.CacheControl = Caching.AskEveryTime;
-        string path = Path.Combine(host.Panel, name);
-        return System.IO.File.Exists(path) ? Content(book.Paint(await System.IO.File.ReadAllTextAsync(path, stop)), kind) : NotFound();
+        if (!System.IO.File.Exists(path))
+        {
+            return NotFound();
+        }
+
+        string text = await System.IO.File.ReadAllTextAsync(path, stop);
+        return Content(painter.Paint(text), kind);
     }
 }

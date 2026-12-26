@@ -5,27 +5,27 @@ namespace HiveBot.Host.Panel.Look;
 
 [ApiController]
 [Route("api/look")]
-public sealed class LookController(LookBook book) : ControllerBase
+public sealed class LookController(LookBook look, AppIconBook icons) : ControllerBase
 {
     private const int BiggestIcons = 2_000_000;
 
     [HttpGet]
     public LookView Show()
     {
-        return new LookView(book.Now?.Design, book.Now?.Made, book.IconsFrom);
+        return new LookView(look.Now?.Design, look.Now?.Made, icons.DrawnFrom);
     }
 
     [HttpPut]
-    public async Task<LookView> Save(SavedLook look, CancellationToken stop)
+    public async Task<LookView> Save(SavedLook wish, CancellationToken stop)
     {
-        await book.SaveAsync(look, stop);
+        await look.SaveAsync(wish, stop);
         return Show();
     }
 
     [HttpDelete]
     public async Task<LookView> Remove(CancellationToken stop)
     {
-        await book.RemoveAsync(stop);
+        await look.RemoveAsync(stop);
         return Show();
     }
 
@@ -33,7 +33,7 @@ public sealed class LookController(LookBook book) : ControllerBase
     [RequestSizeLimit(BiggestIcons)]
     public async Task<IActionResult> SaveIcons(AppIcons drawn, CancellationToken stop)
     {
-        await book.SaveIconsAsync(drawn, stop);
+        await icons.SaveAsync(drawn, stop);
         return NoContent();
     }
 }

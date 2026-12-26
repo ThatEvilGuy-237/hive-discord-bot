@@ -1,7 +1,6 @@
 using System.Text.Json;
-using HiveBot.DiscordNet.Servers;
 using HiveBot.Host.Connections;
-using HiveBot.Host.Panel.Agents;
+using HiveBot.Host.Panel.Around;
 using HiveBot.Host.Panel.Fields;
 using HiveBot.Settings;
 using Microsoft.AspNetCore.Mvc;
@@ -10,21 +9,28 @@ namespace HiveBot.Host.Panel.Settings;
 
 [ApiController]
 [Route("api/own-settings")]
-public sealed class OwnSettingsController(OwnSettingsBook book, Picks picks, ServerMap servers, AgentCards agents) : ControllerBase
+public sealed class OwnSettingsController(OwnSettingsBook book, Picks picks, AroundReader around) : ControllerBase
 {
     [HttpGet]
-    public OwnSettingsView List()
+    public async Task<OwnSettingsView> List(CancellationToken stop)
     {
-        IEnumerable<OwnSettings> ofTheBot = book.All.Where((OwnSettings one) => one.Title is not null).OrderBy((OwnSettings one) => one.Type.Assembly == typeof(BotWords).Assembly);
-        return new OwnSettingsView([.. ofTheBot.Select(Describe)], servers.Read(), agents.Read());
+        AroundCards cards = await around.ReadAsync(stop);
+        IEnumerable<OwnSettings> ofTheWholeBot = book.All.Where((OwnSettings settings) => settings.Title is not null);
+        return new OwnSettingsView([.. ofTheWholeBot.OrderBy(IsOfTheEngine).Select(Describe)], cards.Servers, cards.Agents);
     }
 
     [HttpPut("{name}")]
     public async Task<SettingsCard> Save(string name, IReadOnlyDictionary<string, JsonElement> given, CancellationToken stop)
     {
         OwnSettings settings = book.Find(name) ?? throw new PanelRefusedException($"There are no settings called \"{name}\".");
-        await book.SaveAsync(settings, settings.Check(given, picks), stop);
+        IReadOnlyDictionary<string, JsonElement> right = settings.Check(given, picks);
+        await book.SaveAsync(settings, right, stop);
         return Describe(settings);
+    }
+
+    private static bool IsOfTheEngine(OwnSettings settings)
+    {
+        return settings.Type.Assembly == typeof(BotWords).Assembly;
     }
 
     private static SettingsCard Describe(OwnSettings settings)

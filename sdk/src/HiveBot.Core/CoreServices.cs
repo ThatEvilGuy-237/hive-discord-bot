@@ -11,58 +11,40 @@ using HiveBot.Talking;
 using HiveBot.Tools;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Logging;
 
 namespace HiveBot;
 
 public static class CoreServices
 {
-    public const string Engine = "engine";
-
     private const string OwnFolder = "own";
 
     public static IServiceCollection AddBotCore(this IServiceCollection services, string folder)
     {
-        BotShelf engine = new BotShelf(folder);
-        services.AddKeyedSingleton(Engine, engine);
-        services.AddSingleton(new BotShelf(Path.Combine(folder, OwnFolder)));
-        services.AddSingleton(new ChannelBook(engine));
-        services.AddSingleton(new LeftOutBook(engine));
-        services.AddSingleton(new QuestionBook(engine));
-        services.AddSingleton(new CommandRuleBook(engine));
-        services.AddSingleton(new ToolSwitches(engine));
-        services.AddSingleton((IServiceProvider all) => new OwnSettingsBook(engine, all.GetServices<SettingsSet>(), all, all.GetRequiredService<ISeal>(), all.GetRequiredService<ILogger<OwnSettingsBook>>()));
-        services.AddSingleton((IServiceProvider all) => new Diary(engine, all.GetRequiredService<TimeProvider>(), all.GetRequiredService<ILogger<Diary>>()));
         services.AddSingleton(TimeProvider.System);
-        services.AddSingleton<KnownAgents>();
-        services.AddSingleton<ToolKit>();
-        services.AddSingleton<CommandBook>();
-        services.AddSingleton<QuestionWriter>();
-        services.AddSingleton<HiveLine>();
-        services.AddSingleton<IHive>((IServiceProvider all) => new PatientHive(all.GetRequiredService<HiveLine>(), all.GetRequiredService<TimeProvider>()));
-        services.AddSingleton((IServiceProvider all) => new Lazy<IPlaces>(all.GetRequiredService<IPlaces>));
-        services.AddSingleton<DeskHelp>();
-        services.AddSingleton<DeskRoom>();
-        services.AddSingleton<Listener>();
-        services.AddSingleton<QuestionDesk>();
-        services.AddScoped<CurrentTalk>();
-        services.AddScoped((IServiceProvider all) => all.GetRequiredService<CurrentTalk>().Talk);
-        services.AddScoped<AgentDoor>();
+        services.AddSingleton(new EngineShelf(folder));
+        services.AddSingleton(new BotShelf(Path.Combine(folder, OwnFolder)));
+        services.AddBooks();
+        services.AddHive();
+        services.AddDesks();
+        services.AddCurrentTalk();
         services.AddSettings<Manners>("How patient it is");
         services.AddSettings<BotWords>("What the bot itself says");
         services.AddSingleton(new CommandSet(typeof(StandardCommands), true));
-        return services.AddScoped<StandardCommands>();
+        services.AddScoped<StandardCommands>();
+        return services;
     }
 
     public static IServiceCollection AddCommands<TCommands>(this IServiceCollection services) where TCommands : class
     {
-        services.AddScoped<TCommands>().AddSettingsOf(typeof(TCommands));
+        services.AddScoped<TCommands>();
+        services.AddSettingsOf(typeof(TCommands));
         return services.AddSingleton(new CommandSet(typeof(TCommands)));
     }
 
     public static IServiceCollection AddTools<TTools>(this IServiceCollection services, params string[] onlyFor) where TTools : class
     {
-        services.AddScoped<TTools>().AddSettingsOf(typeof(TTools));
+        services.AddScoped<TTools>();
+        services.AddSettingsOf(typeof(TTools));
         return services.AddSingleton(new ToolBox(typeof(TTools), onlyFor));
     }
 
@@ -72,21 +54,67 @@ public static class CoreServices
         return services.AddSingleton(new SettingsSet(typeof(TSettings), title));
     }
 
+    public static IServiceCollection AddBook<TBook>(this IServiceCollection services) where TBook : class, IBook
+    {
+        services.AddSingleton<TBook>();
+        return services.AddSingleton<IBook>((IServiceProvider all) => all.GetRequiredService<TBook>());
+    }
+
+    public static IServiceCollection AddChangesOf<TSource>(this IServiceCollection services) where TSource : class, IChanges
+    {
+        return services.AddSingleton<IChanges>((IServiceProvider all) => all.GetRequiredService<TSource>());
+    }
+
     public static async Task OpenBooksAsync(this IServiceProvider all, CancellationToken stop)
     {
-        await all.GetRequiredService<ChannelBook>().OpenAsync(stop);
-        await all.GetRequiredService<LeftOutBook>().OpenAsync(stop);
-        await all.GetRequiredService<QuestionBook>().OpenAsync(stop);
-        await all.GetRequiredService<Diary>().OpenAsync(stop);
-        await all.GetRequiredService<CommandRuleBook>().OpenAsync(stop);
-        await all.GetRequiredService<ToolSwitches>().OpenAsync(stop);
-        await all.GetRequiredService<OwnSettingsBook>().OpenAsync(stop);
+        foreach (IBook book in all.GetServices<IBook>())
+        {
+            await book.OpenAsync(stop);
+        }
+    }
+
+    private static void AddBooks(this IServiceCollection services)
+    {
+        services.AddBook<ChannelBook>().AddChangesOf<ChannelBook>();
+        services.AddBook<CommandRuleBook>().AddChangesOf<CommandRuleBook>();
+        services.AddBook<ToolSwitches>().AddChangesOf<ToolSwitches>();
+        services.AddBook<OwnSettingsBook>().AddChangesOf<OwnSettingsBook>();
+        services.AddBook<Diary>().AddChangesOf<Diary>();
+        services.AddBook<QuestionBook>();
+        services.AddBook<LeftOutBook>();
+    }
+
+    private static void AddHive(this IServiceCollection services)
+    {
+        services.AddSingleton<KnownAgents>();
+        services.AddSingleton<ToolKit>();
+        services.AddSingleton<QuestionWriter>();
+        services.AddSingleton<HiveLine>();
+        services.AddSingleton<IHive>((IServiceProvider all) => new PatientHive(all.GetRequiredService<HiveLine>(), all.GetRequiredService<TimeProvider>()));
+    }
+
+    private static void AddDesks(this IServiceCollection services)
+    {
+        services.AddSingleton((IServiceProvider all) => new Lazy<IPlaces>(all.GetRequiredService<IPlaces>));
+        services.AddSingleton<DeskHelp>();
+        services.AddSingleton<DeskRoom>();
+        services.AddSingleton<Listener>();
+        services.AddSingleton<QuestionDesk>();
+        services.AddSingleton<CommandBook>();
+    }
+
+    private static void AddCurrentTalk(this IServiceCollection services)
+    {
+        services.AddScoped<CurrentTalk>();
+        services.AddScoped((IServiceProvider all) => all.GetRequiredService<CurrentTalk>().Talk);
+        services.AddScoped<AgentDoor>();
     }
 
     private static void AddSettingsOf(this IServiceCollection services, Type owner)
     {
-        IEnumerable<Type> asked = owner.GetConstructors().SelectMany((ConstructorInfo one) => one.GetParameters()).Select((ParameterInfo one) => one.ParameterType);
-        foreach (Type settings in asked.Where(SettingMaker.HasSettings).Distinct())
+        IEnumerable<ParameterInfo> wishes = owner.GetConstructors().SelectMany((ConstructorInfo constructor) => constructor.GetParameters());
+        IEnumerable<Type> types = wishes.Select((ParameterInfo wish) => wish.ParameterType).Distinct();
+        foreach (Type settings in types.Where(SettingMaker.HasSettings))
         {
             services.TryAddSingleton(settings);
             services.AddSingleton(new SettingsSet(settings, null, owner));

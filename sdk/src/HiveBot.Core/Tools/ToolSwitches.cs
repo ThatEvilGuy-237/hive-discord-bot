@@ -1,6 +1,6 @@
 namespace HiveBot.Tools;
 
-public sealed class ToolSwitches(BotShelf shelf)
+public sealed class ToolSwitches(EngineShelf shelf) : IBook, IChanges
 {
     private readonly ShelfList<string> off = new ShelfList<string>(shelf, "tools-off");
 

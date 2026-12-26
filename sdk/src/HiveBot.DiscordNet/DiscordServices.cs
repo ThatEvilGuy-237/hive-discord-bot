@@ -9,20 +9,21 @@ namespace HiveBot.DiscordNet;
 
 public static class DiscordServices
 {
-    private const string Pictures = "pictures";
+    private const string PicturesFolder = "pictures";
 
     public static IServiceCollection AddDiscord(this IServiceCollection services, string folder, WhereDiscordIs where)
     {
         services.AddSingleton(where);
-        services.AddSingleton(new PictureBook(Path.Combine(folder, Pictures)));
-        services.AddSingleton<OwnFaces>();
+        services.AddSingleton(new PictureBook(Path.Combine(folder, PicturesFolder)));
+        services.AddBook<OwnFaces>();
         services.AddSingleton<DiscordRooms>();
         services.AddSingleton<MessageReader>();
         services.AddSingleton<TokenCheck>();
         services.AddSingleton<IOnDiscord, Ears>();
         services.AddSingleton<IOnDiscord, Buttons>();
+        services.AddSingleton<IOnDiscord, OldQuestions>();
         services.AddSingleton<IOnDiscord, SlashCommands>();
-        services.AddSingleton<DiscordLine>();
+        services.AddSingleton<DiscordLine>().AddChangesOf<DiscordLine>();
         services.AddSingleton<ServerMap>();
         services.AddSingleton<BotProfile>();
         return services;

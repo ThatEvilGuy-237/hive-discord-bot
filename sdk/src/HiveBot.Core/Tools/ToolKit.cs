@@ -22,6 +22,11 @@ public sealed class ToolKit
 
     public IReadOnlyList<OwnTool> All { get; }
 
+    public OwnTool? Find(string name)
+    {
+        return All.FirstOrDefault((OwnTool tool) => tool.Name == name);
+    }
+
     public ToolHands Open(string agent, Talk talk)
     {
         AsyncServiceScope scope = scopes.CreateAsyncScope();

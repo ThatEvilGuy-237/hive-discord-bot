@@ -9,31 +9,78 @@ public sealed class ServerMap(DiscordLine line)
 {
     public IReadOnlyList<ServerCard> Read()
     {
-        return [.. (line.Client?.Guilds ?? []).OrderBy((SocketGuild server) => server.Name).Select(Describe)];
+        IEnumerable<SocketGuild> servers = line.Client?.Guilds ?? [];
+        return [.. servers.OrderBy((SocketGuild server) => server.Name).Select(Describe)];
+    }
+
+    public FoundChannel? FindChannel(string id)
+    {
+        foreach (ServerCard server in Read())
+        {
+            ChannelCard? found = server.Channels.FirstOrDefault((ChannelCard channel) => channel.Id == id);
+            if (found is not null)
+            {
+                return new FoundChannel(server, found);
+            }
+        }
+
+        return null;
+    }
+
+    public RoleCard? FindRole(string id)
+    {
+        IEnumerable<RoleCard> roles = Read().SelectMany((ServerCard server) => server.Roles);
+        return roles.FirstOrDefault((RoleCard role) => role.Id == id);
     }
 
     private static ServerCard Describe(SocketGuild server)
     {
-        IEnumerable<SocketGuildChannel> places = server.Channels.Where((SocketGuildChannel one) => one is SocketTextChannel and not SocketThreadChannel and not SocketVoiceChannel or SocketForumChannel);
-        IEnumerable<ChannelCard> channels = places.OrderBy(HeightOf).ThenBy((SocketGuildChannel one) => one.Position).Select((SocketGuildChannel one) => Describe(one, server));
-        IEnumerable<RoleCard> roles = server.Roles.Where((SocketRole role) => !role.IsEveryone && !role.IsManaged).OrderByDescending((SocketRole role) => role.Position).Select((SocketRole role) => new RoleCard(role.Id.ToString(), role.Name));
-        return new ServerCard(server.Id.ToString(), server.Name, server.IconUrl, [.. channels], [.. roles]);
+        return new ServerCard(server.Id.ToString(), server.Name, server.IconUrl, ReadChannels(server), ReadRoles(server));
     }
 
-    private static ChannelCard Describe(SocketGuildChannel channel, SocketGuild server)
+    private static IReadOnlyList<ChannelCard> ReadChannels(SocketGuild server)
     {
-        ChannelPermissions mine = server.CurrentUser.GetPermissions(channel);
+        IEnumerable<SocketGuildChannel> channels = server.Channels.Where(IsForTexts);
+        return [.. channels.OrderBy(HeightOfGroup).ThenBy((SocketGuildChannel channel) => channel.Position).Select(Describe)];
+    }
+
+    private static IReadOnlyList<RoleCard> ReadRoles(SocketGuild server)
+    {
+        IEnumerable<SocketRole> roles = server.Roles.Where((SocketRole role) => !role.IsEveryone && !role.IsManaged);
+        return [.. roles.OrderByDescending((SocketRole role) => role.Position).Select(Describe)];
+    }
+
+    private static RoleCard Describe(SocketRole role)
+    {
+        return new RoleCard(role.Id.ToString(), role.Name);
+    }
+
+    private static ChannelCard Describe(SocketGuildChannel channel)
+    {
+        ChannelPermissions mine = channel.Guild.CurrentUser.GetPermissions(channel);
         bool mayWrite = channel is SocketForumChannel ? mine.SendMessagesInThreads : mine.SendMessages;
         return new ChannelCard(channel.Id.ToString(), channel.Name, GroupOf(channel)?.Name, mine.ViewChannel, mine.ViewChannel && mayWrite, PlaceMaker.IsOpen(channel));
     }
 
-    private static int HeightOf(SocketGuildChannel channel)
+    private static bool IsForTexts(SocketGuildChannel channel)
     {
-        return GroupOf(channel) is ICategoryChannel group ? group.Position + 1 : 0;
+        if (channel is SocketForumChannel)
+        {
+            return true;
+        }
+
+        return channel is SocketTextChannel and not SocketThreadChannel and not SocketVoiceChannel;
+    }
+
+    private static int HeightOfGroup(SocketGuildChannel channel)
+    {
+        ICategoryChannel? group = GroupOf(channel);
+        return group is null ? 0 : group.Position + 1;
     }
 
     private static ICategoryChannel? GroupOf(SocketGuildChannel channel)
     {
-        return (channel as INestedChannel)?.CategoryId is ulong id ? channel.Guild.GetCategoryChannel(id) : null;
+        ulong? group = (channel as INestedChannel)?.CategoryId;
+        return group is null ? null : channel.Guild.GetCategoryChannel(group.Value);
     }
 }

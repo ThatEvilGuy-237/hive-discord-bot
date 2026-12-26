@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
+using HiveBot.Host.Look;
 
 namespace HiveBot.Host.Live;
 
@@ -11,6 +12,16 @@ public sealed class LiveLine
     private static readonly TimeSpan LongestSilence = TimeSpan.FromSeconds(20);
 
     private readonly ConcurrentDictionary<Guid, Channel<LiveNews>> listeners = new ConcurrentDictionary<Guid, Channel<LiveNews>>();
+
+    public LiveLine(IEnumerable<IChanges> sources, LookBook look)
+    {
+        foreach (IChanges source in sources)
+        {
+            source.Changed += () => Tell(LiveNews.Home);
+        }
+
+        look.Changed += () => Tell(LiveNews.Look);
+    }
 
     public void Tell(LiveNews news)
     {

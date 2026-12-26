@@ -5,12 +5,11 @@ using Discord.Webhook;
 using Discord.WebSocket;
 using HiveBot.DiscordNet.Lines;
 using HiveBot.Hive;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace HiveBot.DiscordNet.Rooms;
 
-public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, IAgentPictures pictures, [FromKeyedServices(CoreServices.Engine)] BotShelf shelf, ILogger<OwnFaces> log)
+public sealed class OwnFaces(WhereDiscordIs where, KnownAgents agents, IAgentPictures pictures, EngineShelf shelf, ILogger<OwnFaces> log) : IBook
 {
     private const string Name = "faces";
 

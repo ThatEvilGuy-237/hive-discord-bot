@@ -13,4 +13,9 @@ public sealed record ChannelSettings(string Id, string Name, string Agent, Speak
     public bool IsOn { get; init; } = true;
 
     public bool Hears => ListensAlong || Way == SpeakWay.SomethingToAdd;
+
+    public static ChannelSettings Begin(string id, string name)
+    {
+        return new ChannelSettings(id, name, string.Empty, SpeakWay.WhenAsked);
+    }
 }

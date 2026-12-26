@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace HiveBot;
 
-public sealed partial class BotShelf
+public partial class BotShelf
 {
     internal static readonly JsonSerializerOptions Json = CreateJson();
 

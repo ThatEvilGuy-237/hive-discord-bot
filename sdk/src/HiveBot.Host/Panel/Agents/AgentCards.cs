@@ -14,7 +14,13 @@ public sealed class AgentCards(KnownAgents agents, ChannelBook channels, IAgentP
 
     public AgentCard Describe(AgentView agent)
     {
-        IReadOnlyList<string> places = [.. channels.All.Where((ChannelSettings one) => one.Agent == agent.Name && one.IsOn).Select((ChannelSettings one) => one.Name)];
-        return new AgentCard(agent.Name, agent.DisplayName, agent.Remembers, agent.KnowsPeople, agent.Careful, agent.Problem, agent.Page, pictures.MarkOf(agent.Name), places);
+        string? picture = pictures.MarkOf(agent.Name);
+        return new AgentCard(agent.Name, agent.DisplayName, agent.Remembers, agent.KnowsPeople, agent.Careful, agent.Problem, agent.Page, picture, ReadChannels(agent));
+    }
+
+    private IReadOnlyList<string> ReadChannels(AgentView agent)
+    {
+        IEnumerable<ChannelSettings> mine = channels.All.Where((ChannelSettings channel) => channel.IsOn && channel.Agent == agent.Name);
+        return [.. mine.Select((ChannelSettings channel) => channel.Name)];
     }
 }

@@ -58,7 +58,6 @@ public sealed class DiscordStage : IAsyncDisposable
     {
         DiscordStage stage = new DiscordStage(await PretendServer.StartAsync(MadeUpTown.Build()), connects);
         await stage.Services.OpenBooksAsync(CancellationToken.None);
-        await stage.Get<OwnFaces>().OpenAsync(CancellationToken.None);
         if (connects)
         {
             await stage.ConnectAsync();

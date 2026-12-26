@@ -1,28 +1,40 @@
 namespace HiveBot.Questions;
 
-public sealed class QuestionBook(BotShelf shelf)
+public sealed class QuestionBook(EngineShelf shelf) : IBook
 {
     private readonly ShelfList<OpenQuestion> questions = new ShelfList<OpenQuestion>(shelf, "questions");
 
     public IReadOnlyList<OpenQuestion> All => questions.All;
 
-    public Task OpenAsync(CancellationToken stop)
+    public async Task OpenAsync(CancellationToken stop)
     {
-        return questions.OpenAsync(stop);
+        await questions.OpenAsync(stop);
+        await ForgetPracticeAsync(stop);
     }
 
     public OpenQuestion? Find(Guid id)
     {
-        return All.FirstOrDefault((OpenQuestion one) => one.Id == id);
+        return All.FirstOrDefault((OpenQuestion question) => question.Id == id);
     }
 
     public Task SaveAsync(OpenQuestion question, CancellationToken stop)
     {
-        return questions.PutAsync(question, (OpenQuestion one) => one.Id == question.Id, stop);
+        return questions.PutAsync(question, (OpenQuestion known) => known.Id == question.Id, stop);
     }
 
     public Task RemoveAsync(OpenQuestion question, CancellationToken stop)
     {
-        return questions.RemoveAsync((OpenQuestion one) => one.Id == question.Id, stop);
+        return questions.RemoveAsync((OpenQuestion known) => known.Id == question.Id, stop);
+    }
+
+    private Task ForgetPracticeAsync(CancellationToken stop)
+    {
+        bool hasPractice = All.Any(IsPractice);
+        return hasPractice ? questions.RemoveAsync(IsPractice, stop) : Task.CompletedTask;
+    }
+
+    private static bool IsPractice(OpenQuestion question)
+    {
+        return question.Place.Kind == PlaceKind.Practice;
     }
 }

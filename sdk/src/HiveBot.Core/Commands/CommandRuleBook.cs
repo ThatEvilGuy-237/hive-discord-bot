@@ -1,6 +1,6 @@
 namespace HiveBot.Commands;
 
-public sealed class CommandRuleBook(BotShelf shelf)
+public sealed class CommandRuleBook(EngineShelf shelf) : IBook, IChanges
 {
     private readonly ShelfList<CommandRule> rules = new ShelfList<CommandRule>(shelf, "commands");
 

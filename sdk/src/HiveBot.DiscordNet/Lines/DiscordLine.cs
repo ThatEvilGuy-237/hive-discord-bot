@@ -5,13 +5,14 @@ using Microsoft.Extensions.Logging;
 
 namespace HiveBot.DiscordNet.Lines;
 
-public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> hands, Diary diary, ILogger<DiscordLine> log) : IAsyncDisposable
+public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> hands, Diary diary, ILogger<DiscordLine> log) : IChanges, IAsyncDisposable
 {
     private static readonly TimeSpan[] Pauses = [TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(60)];
 
     private readonly SemaphoreSlim gate = new SemaphoreSlim(1, 1);
     private DiscordSocketClient? client;
     private CancellationTokenSource? trying;
+    private bool isDisposed;
 
     public event Action? Changed;
 
@@ -51,6 +52,12 @@ public sealed class DiscordLine(WhereDiscordIs where, IEnumerable<IOnDiscord> ha
 
     public async ValueTask DisposeAsync()
     {
+        if (isDisposed)
+        {
+            return;
+        }
+
+        isDisposed = true;
         await HangUpAsync();
         gate.Dispose();
     }

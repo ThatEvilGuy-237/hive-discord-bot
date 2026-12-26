@@ -4,33 +4,25 @@ using Microsoft.Extensions.Logging;
 
 namespace HiveBot.Settings;
 
-public sealed class OwnSettingsBook
+public sealed class OwnSettingsBook : IBook, IChanges
 {
     private const string Name = "own-settings";
 
-    private readonly BotShelf shelf;
+    private readonly EngineShelf shelf;
     private readonly ILogger<OwnSettingsBook> log;
     private readonly Dictionary<Type, OwnSettings> byOwner = [];
 
-    public OwnSettingsBook(BotShelf shelf, IEnumerable<SettingsSet> sets, IServiceProvider all, ISeal seal, ILogger<OwnSettingsBook> log)
+    public OwnSettingsBook(EngineShelf shelf, IEnumerable<SettingsSet> sets, IServiceProvider services, ISeal seal, ILogger<OwnSettingsBook> log)
     {
         this.shelf = shelf;
         this.log = log;
         IReadOnlyList<SettingsSet> given = [.. sets];
-        IEnumerable<SettingsSet> each = given.OrderBy((SettingsSet one) => one.Title is null).DistinctBy((SettingsSet one) => one.Type);
-        All = [.. each.Select((SettingsSet one) => new OwnSettings(one, all.GetRequiredService(one.Type), seal))];
-        if (All.GroupBy((OwnSettings one) => one.Name).FirstOrDefault((IGrouping<string, OwnSettings> same) => same.Count() > 1) is IGrouping<string, OwnSettings> twice)
+        IEnumerable<SettingsSet> eachOnce = given.OrderBy((SettingsSet set) => set.Title is null).DistinctBy((SettingsSet set) => set.Type);
+        All = [.. eachOnce.Select((SettingsSet set) => new OwnSettings(set, services.GetRequiredService(set.Type), seal))];
+        RefuseTheSameName();
+        foreach (SettingsSet set in given)
         {
-            throw new InvalidOperationException($"Two classes keep their settings under the name \"{twice.Key}\". Give one of them another name.");
-        }
-
-        foreach (SettingsSet one in given.Where((SettingsSet one) => one.Owner is not null))
-        {
-            OwnSettings settings = All.First((OwnSettings known) => known.Type == one.Type);
-            if (settings.Title is null && !byOwner.TryAdd(one.Owner!, settings))
-            {
-                throw new InvalidOperationException($"{one.Owner!.Name} asks for two classes with settings. Put them together, or give one a title with AddSettings.");
-            }
+            RememberOwner(set);
         }
     }
 
@@ -45,15 +37,16 @@ public sealed class OwnSettingsBook
 
     public OwnSettings? Find(string name)
     {
-        return All.FirstOrDefault((OwnSettings one) => one.Name == name);
+        return All.FirstOrDefault((OwnSettings settings) => settings.Name == name);
     }
 
     public async Task OpenAsync(CancellationToken stop)
     {
-        Dictionary<string, Dictionary<string, JsonElement>> kept = await shelf.ReadAsync<Dictionary<string, Dictionary<string, JsonElement>>>(Name, stop) ?? [];
-        foreach (OwnSettings one in All)
+        KeptSettings kept = await shelf.ReadAsync<KeptSettings>(Name, stop) ?? [];
+        foreach (OwnSettings settings in All)
         {
-            foreach (OwnSetting misfit in one.Open(kept.GetValueOrDefault(one.Name) ?? []))
+            IReadOnlyList<OwnSetting> misfits = settings.Open(kept.Of(settings));
+            foreach (OwnSetting misfit in misfits)
             {
                 log.LogWarning("What was kept for \"{Setting}\" does not fit any more, so the usual value counts.", misfit.Title);
             }
@@ -63,12 +56,30 @@ public sealed class OwnSettingsBook
     public async Task SaveAsync(OwnSettings settings, IReadOnlyDictionary<string, JsonElement> right, CancellationToken stop)
     {
         settings.Use(right);
-        await shelf.ChangeAsync<Dictionary<string, Dictionary<string, JsonElement>>>(Name, (Dictionary<string, Dictionary<string, JsonElement>>? before) =>
-        {
-            Dictionary<string, Dictionary<string, JsonElement>> all = before ?? [];
-            all[settings.Name] = settings.Chosen();
-            return all;
-        }, stop);
+        await shelf.ChangeAsync<KeptSettings>(Name, (KeptSettings? before) => (before ?? []).With(settings), stop);
         Changed?.Invoke();
+    }
+
+    private void RefuseTheSameName()
+    {
+        IGrouping<string, OwnSettings>? twice = All.GroupBy((OwnSettings settings) => settings.Name).FirstOrDefault((IGrouping<string, OwnSettings> same) => same.Count() > 1);
+        if (twice is not null)
+        {
+            throw new InvalidOperationException($"Two classes keep their settings under the name \"{twice.Key}\". Give one of them another name.");
+        }
+    }
+
+    private void RememberOwner(SettingsSet set)
+    {
+        OwnSettings settings = All.First((OwnSettings known) => known.Type == set.Type);
+        if (set.Owner is null || settings.Title is not null)
+        {
+            return;
+        }
+
+        if (!byOwner.TryAdd(set.Owner, settings))
+        {
+            throw new InvalidOperationException($"{set.Owner.Name} asks for two classes with settings. Put them together, or give one a title with AddSettings.");
+        }
     }
 }

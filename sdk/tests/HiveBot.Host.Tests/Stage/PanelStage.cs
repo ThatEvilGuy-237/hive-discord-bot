@@ -156,7 +156,7 @@ public sealed class PanelStage : IAsyncDisposable
     private static JsonSerializerOptions CreateJson()
     {
         JsonSerializerOptions options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-        HiveBotBuilder.SetJson(options);
+        PanelServices.SetJson(options);
         return options;
     }
 

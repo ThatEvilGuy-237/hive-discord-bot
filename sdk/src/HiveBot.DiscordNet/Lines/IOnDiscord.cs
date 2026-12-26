@@ -4,7 +4,12 @@ namespace HiveBot.DiscordNet.Lines;
 
 public interface IOnDiscord
 {
-    void Attach(DiscordSocketClient client);
+    void Attach(DiscordSocketClient client)
+    {
+    }
 
-    Task BeginAsync(DiscordSocketClient client);
+    Task BeginAsync(DiscordSocketClient client)
+    {
+        return Task.CompletedTask;
+    }
 }

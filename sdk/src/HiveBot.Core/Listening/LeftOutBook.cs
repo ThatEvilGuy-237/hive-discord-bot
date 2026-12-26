@@ -1,6 +1,6 @@
 namespace HiveBot.Listening;
 
-public sealed class LeftOutBook(BotShelf shelf)
+public sealed class LeftOutBook(EngineShelf shelf) : IBook
 {
     private readonly ShelfList<string> people = new ShelfList<string>(shelf, "left-out");
 

@@ -20,25 +20,19 @@ public sealed class Picks(ServerMap servers, KnownAgents agents) : IPicks
 
     public Place? FindPlace(string id)
     {
-        foreach (ServerCard server in servers.Read())
-        {
-            if (server.Channels.FirstOrDefault((ChannelCard one) => one.Id == id) is ChannelCard channel)
-            {
-                return new Place(channel.Id, channel.Name, PlaceKind.Channel) with { Server = server.Id };
-            }
-        }
-
-        return null;
+        FoundChannel? found = servers.FindChannel(id);
+        return found is null ? null : new Place(id, found.Channel.Name, PlaceKind.Channel) with { Server = found.Server.Id };
     }
 
     public Role? FindRole(string id)
     {
-        RoleCard? role = servers.Read().SelectMany((ServerCard server) => server.Roles).FirstOrDefault((RoleCard one) => one.Id == id);
+        RoleCard? role = servers.FindRole(id);
         return role is null ? null : new Role(role.Id, role.Name);
     }
 
     private Agent? FindAgent(string id)
     {
-        return agents.Find(id) is AgentView agent ? new Agent(agent.Name, agent.DisplayName) : null;
+        AgentView? agent = agents.Find(id);
+        return agent is null ? null : new Agent(agent.Name, agent.DisplayName);
     }
 }

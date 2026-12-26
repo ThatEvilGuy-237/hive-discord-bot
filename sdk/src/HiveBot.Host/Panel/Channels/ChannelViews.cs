@@ -14,10 +14,20 @@ public sealed class ChannelViews(ChannelBook channels, ServerMap servers, Discor
     public ChannelView Describe(ChannelSettings settings)
     {
         bool isPrivate = settings.Id == ChannelSettings.PrivateTalks;
-        ServerCard? server = servers.Read().FirstOrDefault((ServerCard one) => one.Channels.Any((ChannelCard channel) => channel.Id == settings.Id));
-        ChannelCard? channel = server?.Channels.First((ChannelCard one) => one.Id == settings.Id);
-        bool isGone = !isPrivate && discord.State.Status == DiscordStatus.On && channel is not { MayWrite: true };
-        return new ChannelView(
-            settings.Id, channel?.Name ?? settings.Name, server?.Name ?? settings.ServerName, settings.Agent, settings.Way, settings.Hears, settings.IsOn, isPrivate, isGone);
+        FoundChannel? found = servers.FindChannel(settings.Id);
+        bool isGone = !isPrivate && IsGone(found);
+        string name = found?.Channel.Name ?? settings.Name;
+        string? serverName = found?.Server.Name ?? settings.ServerName;
+        return new ChannelView(settings.Id, name, serverName, settings.Agent, settings.Way, settings.Hears, settings.IsOn, isPrivate, isGone);
+    }
+
+    private bool IsGone(FoundChannel? found)
+    {
+        if (discord.State.Status != DiscordStatus.On)
+        {
+            return false;
+        }
+
+        return found is null || !found.Channel.MayWrite;
     }
 }

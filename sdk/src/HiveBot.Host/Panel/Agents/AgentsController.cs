@@ -3,13 +3,14 @@ using Hive.Contracts.Agents;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Hive;
 using HiveBot.Host.Connections;
+using HiveBot.Host.Web;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HiveBot.Host.Panel.Agents;
 
 [ApiController]
 [Route("api/agents")]
-public sealed class AgentsController(IHive hive, AgentCards cards, BotConnections connections, PictureBook own, IAgentPictures pictures) : ControllerBase
+public sealed class AgentsController(IHive hive, AgentCards cards, HiveConnection connection, PictureBook own, IAgentPictures pictures) : ControllerBase
 {
     private const int BiggestPicture = 2_000_000;
     private const byte JpegBegins = 0xFF;
@@ -17,22 +18,15 @@ public sealed class AgentsController(IHive hive, AgentCards cards, BotConnection
     [HttpGet]
     public async Task<AgentsView> List(CancellationToken stop)
     {
-        await connections.TryReadingAgentsAsync(stop);
-        return new AgentsView(cards.Read(), connections.Hive.Host);
+        await connection.TryReadingAgentsAsync(stop);
+        return new AgentsView(cards.Read(), connection.State.Host);
     }
 
     [HttpPost]
     public async Task<AgentCard> Add(NewAgentBody body, CancellationToken stop)
     {
-        NewAgentRequest wish = new NewAgentRequest();
-        wish.DisplayName = body.DisplayName;
-        wish.Instructions = body.Instructions;
-        wish.Remembers = body.Remembers?.ToWord();
-        wish.KnowsPeople = body.KnowsPeople;
-        wish.Careful = body.Careful;
-        wish.Face = body.Face;
-        AgentView made = await hive.AddAgentAsync(wish, stop);
-        await connections.TryReadingAgentsAsync(stop);
+        AgentView made = await hive.AddAgentAsync(body.ToRequest(), stop);
+        await connection.TryReadingAgentsAsync(stop);
         return cards.Describe(made);
     }
 
@@ -40,16 +34,15 @@ public sealed class AgentsController(IHive hive, AgentCards cards, BotConnection
     public async Task<IActionResult> Picture(string name, CancellationToken stop)
     {
         byte[]? picture = await pictures.ReadAsync(name, stop);
-        return picture is null ? NotFound() : File(picture, picture[0] == JpegBegins ? MediaTypeNames.Image.Jpeg : MediaTypeNames.Image.Png);
+        return picture is null ? NotFound() : File(picture, KindOf(picture));
     }
 
     [HttpPut("{name}/picture")]
     [RequestSizeLimit(BiggestPicture)]
     public async Task<IActionResult> ChangePicture(string name, CancellationToken stop)
     {
-        using MemoryStream picture = new MemoryStream();
-        await Request.Body.CopyToAsync(picture, stop);
-        await own.SaveAsync(name, picture.ToArray(), stop);
+        byte[] picture = await Request.ReadBytesAsync(stop);
+        await own.SaveAsync(name, picture, stop);
         return NoContent();
     }
 
@@ -58,5 +51,10 @@ public sealed class AgentsController(IHive hive, AgentCards cards, BotConnection
     {
         own.Remove(name);
         return NoContent();
+    }
+
+    private static string KindOf(byte[] picture)
+    {
+        return picture[0] == JpegBegins ? MediaTypeNames.Image.Jpeg : MediaTypeNames.Image.Png;
     }
 }

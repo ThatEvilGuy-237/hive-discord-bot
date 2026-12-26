@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 
 namespace HiveBot.Diaries;
 
-public sealed class Diary(BotShelf shelf, TimeProvider time, ILogger<Diary> log)
+public sealed class Diary(EngineShelf shelf, TimeProvider time, ILogger<Diary> log) : IBook, IChanges
 {
     private const string Name = "diary";
     private const int EntriesAtMost = 1000;

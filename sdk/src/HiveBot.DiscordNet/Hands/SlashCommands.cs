@@ -7,7 +7,6 @@ using HiveBot.DiscordNet.Lines;
 using HiveBot.DiscordNet.Listening;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Speaking;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace HiveBot.DiscordNet.Hands;
@@ -21,12 +20,12 @@ public sealed class SlashCommands : IOnDiscord
     private readonly SemaphoreSlim sending = new SemaphoreSlim(1, 1);
     private readonly CommandBook commands;
     private readonly CommandRuleBook rules;
-    private readonly BotShelf shelf;
+    private readonly EngineShelf shelf;
     private readonly ILogger<SlashCommands> log;
 
     private DiscordSocketClient? current;
 
-    public SlashCommands(CommandBook commands, CommandRuleBook rules, [FromKeyedServices(CoreServices.Engine)] BotShelf shelf, ILogger<SlashCommands> log)
+    public SlashCommands(CommandBook commands, CommandRuleBook rules, EngineShelf shelf, ILogger<SlashCommands> log)
     {
         this.commands = commands;
         this.rules = rules;
