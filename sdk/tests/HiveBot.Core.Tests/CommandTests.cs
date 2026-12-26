@@ -63,7 +63,7 @@ public sealed class CommandTests : IAsyncLifetime
         CommandAnswer answer = await Book.RunAsync("break", new Dictionary<string, object>(), Mira, TestBot.Attic, CancellationToken.None);
         Assert.Equal((true, "That went wrong. The people who look after this bot can see why."), (answer.IsOnlyForYou, answer.Text));
         Assert.Equal("/break: The oven is broken.", bot.Diary.Single().Text);
-        answer = await Book.RunAsync("secret", new Dictionary<string, object> { ["about"] = TestBot.Jeff }, Mira, TestBot.Attic, CancellationToken.None);
+        answer = await Book.RunAsync("secret", Given("about", TestBot.Jeff), Mira, TestBot.Attic, CancellationToken.None);
         Assert.Equal((true, "About Jeff"), (answer.IsOnlyForYou, answer.Text));
     }
 
@@ -136,6 +136,13 @@ public sealed class CommandTests : IAsyncLifetime
         Assert.DoesNotContain("{", about);
     }
 
+    private static Dictionary<string, object> Given(string name, object value)
+    {
+        Dictionary<string, object> given = [];
+        given[name] = value;
+        return given;
+    }
+
     private async Task<string> UseAsync(string name, Caller caller, Place? place = null)
     {
         return (await Book.RunAsync(name, new Dictionary<string, object>(), caller, place ?? TestBot.Attic, CancellationToken.None)).Text;
@@ -148,7 +155,7 @@ public sealed class CommandTests : IAsyncLifetime
 
     private async Task<string> AskAsync(string question)
     {
-        return (await Book.RunAsync("ask", new Dictionary<string, object> { ["question"] = question }, Mira, TestBot.Attic, CancellationToken.None)).Text;
+        return (await Book.RunAsync("ask", Given("question", question), Mira, TestBot.Attic, CancellationToken.None)).Text;
     }
 
     private async Task<string> AboutAsync()

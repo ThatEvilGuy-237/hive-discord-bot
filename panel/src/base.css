@@ -110,6 +110,12 @@ textarea.box {
   resize: vertical;
 }
 
+@supports (field-sizing: content) {
+  textarea.box {
+    resize: none;
+  }
+}
+
 .box::placeholder {
   color: var(--text-3);
 }

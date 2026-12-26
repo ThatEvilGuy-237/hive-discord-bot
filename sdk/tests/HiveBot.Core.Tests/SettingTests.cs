@@ -109,7 +109,8 @@ public sealed class SettingTests : IAsyncLifetime
     [InlineData("notForThePanel", "8", "There is no setting called \"notForThePanel\" here.")]
     public void WhatDoesNotFitIsRefusedInWords(string name, string value, string expected)
     {
-        Dictionary<string, JsonElement> given = new Dictionary<string, JsonElement> { ["isOpen"] = JsonElement.Parse("false"), [name] = JsonElement.Parse(value) };
+        Dictionary<string, JsonElement> given = Given("""{ "isOpen": false }""");
+        given[name] = JsonElement.Parse(value);
         Assert.Equal(expected, Assert.Throws<SettingRefusedException>(() => Order.Check(given, picks)).Message);
         Assert.True(Now.IsOpen);
     }

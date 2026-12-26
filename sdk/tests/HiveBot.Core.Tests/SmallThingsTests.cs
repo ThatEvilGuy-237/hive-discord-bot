@@ -1,6 +1,7 @@
 using HiveBot.Speaking;
 using HiveBot.Tests.Stage;
 using HiveBot.Tools;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace HiveBot.Tests;
 
@@ -69,7 +70,7 @@ public sealed class SmallThingsTests : IDisposable
     [Fact]
     public async Task AMethodIsATool()
     {
-        await using TestBot bot = await TestBot.StartAsync(null, (services) => services.AddTools<PartyTools>("raven"));
+        await using TestBot bot = await TestBot.StartAsync(null, (IServiceCollection services) => services.AddTools<PartyTools>("raven"));
         IReadOnlyList<OwnTool> tools = bot.Get<ToolKit>().All;
         Assert.Equal([("bring_to_party", false), ("show_party_list", true)], tools.Select((OwnTool one) => (one.Name, one.ReadsOnly)).Order());
         Assert.True(tools[0].Box.IsFor("raven"));
