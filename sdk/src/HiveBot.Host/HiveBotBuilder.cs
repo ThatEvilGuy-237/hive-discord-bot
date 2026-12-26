@@ -47,6 +47,7 @@ public sealed class HiveBotBuilder
         builder.Logging.AddSimpleConsole((SimpleConsoleFormatterOptions options) => options.SingleLine = true);
         builder.Logging.AddFilter("Microsoft", LogLevel.Warning);
         builder.Logging.AddFilter("Microsoft.AspNetCore.DataProtection", LogLevel.Error);
+        builder.Logging.AddFilter("Microsoft.Extensions.Hosting.Internal.Host", LogLevel.Critical);
         Services.AddBotCore(settings.Data);
         Services.AddDiscord(settings.Data, new WhereDiscordIs(settings.DiscordApi, settings.DiscordLive));
         AddPanel();
@@ -87,7 +88,7 @@ public sealed class HiveBotBuilder
         app.UseAuthorization();
         app.MapControllers().RequireAuthorization();
         app.ServePanel(settings.Panel);
-        return new HiveBotApp(app);
+        return new HiveBotApp(app, settings.Http);
     }
 
     private void AddPanel()

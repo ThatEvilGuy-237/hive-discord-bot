@@ -37,7 +37,8 @@ ul,
 ol,
 dl,
 dd,
-fieldset {
+fieldset,
+legend {
   margin: 0;
   padding: 0;
 }

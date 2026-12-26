@@ -24,6 +24,11 @@ public sealed class PlaceVoice(Place place, Manners manners, DeskHelp help, Plac
                 return null;
             }
 
+            if (Open.Reply is not null || Open.IsDropped)
+            {
+                return Now;
+            }
+
             DateTimeOffset end = Open.Question.AskedAt + manners.WaitForAnAnswer;
             return end < Open.LooksElsewhereAt ? end : Open.LooksElsewhereAt;
         }

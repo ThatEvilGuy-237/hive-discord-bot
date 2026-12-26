@@ -12,6 +12,8 @@ public sealed class PretendRoom : IRoom
 
     public bool IsLocked { get; set; }
 
+    public Action? WhileItAsks { get; set; }
+
     public IDisposable ShowTyping()
     {
         return NoTyping.Instance;
@@ -31,6 +33,7 @@ public sealed class PretendRoom : IRoom
     public Task<string> AskAsync(OpenQuestion question, CancellationToken stop)
     {
         said.Enqueue($"? {question.Text}");
+        WhileItAsks?.Invoke();
         return Task.FromResult("message-7");
     }
 

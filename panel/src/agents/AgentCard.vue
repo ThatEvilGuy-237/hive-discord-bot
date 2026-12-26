@@ -18,7 +18,7 @@ const { isBusy, trouble, run } = useWork()
 
 const traits = computed(() => {
   const { remembers, knowsPeople, careful } = props.agent
-  return [remembers ? REMEMBERS[remembers] : 'Remembers nothing', knowsPeople && 'Knows the people', careful && 'Asks first'].filter((one) => typeof one === 'string')
+  return [remembers ? REMEMBERS[remembers] : 'Remembers nothing', knowsPeople && 'knows the people', careful && 'asks first'].filter((one) => typeof one === 'string').join(', ')
 })
 const places = computed(() => (props.agent.channels.length > 0 ? props.agent.channels.map((name) => (name.includes(' ') ? name : `#${name}`)).join(', ') : 'Nowhere yet'))
 
@@ -36,7 +36,7 @@ async function dress(picture: Blob) {
       </PictureButton>
       <div class="words">
         <h2>{{ agent.displayName }}</h2>
-        <p>{{ traits.join(' · ') }}</p>
+        <p>{{ traits }}</p>
       </div>
     </div>
     <p class="places"><IconMark name="bubble" /><span>{{ places }}</span></p>

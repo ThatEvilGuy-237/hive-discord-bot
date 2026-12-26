@@ -41,6 +41,15 @@ public sealed class QuestionTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task APressInTheMomentTheQuestionAppearsCountsAtOnce()
+    {
+        OpenQuestion question = bot.Hive.NextAsks(TestBot.Attic, TestBot.Mira, bot.Time.GetUtcNow());
+        bot.Room.WhileItAsks = () => Assert.Null(Desk.Answer(QuestionReply.Yes(question.Id, TestBot.Mira), MiraPresses));
+        bot.Say(TestBot.Mira, "put crisps on the list", true);
+        await bot.SaysAsync("? May I do this?", "! Mira said yes.", "[m1] Kraa.");
+    }
+
+    [Fact]
     public async Task OneQuestionCanFollowTheOther()
     {
         OpenQuestion first = await AskAsync();

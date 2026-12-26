@@ -240,6 +240,8 @@ async function showMore() {
 
 .place .way {
   color: var(--text-3);
+  line-height: 1.35;
+  white-space: normal;
 }
 
 .more {
