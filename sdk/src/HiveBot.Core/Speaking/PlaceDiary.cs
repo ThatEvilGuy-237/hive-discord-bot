@@ -1,0 +1,21 @@
+using HiveBot.Diaries;
+using Microsoft.Extensions.Logging;
+
+namespace HiveBot.Speaking;
+
+public sealed class PlaceDiary(Place place, Diary diary, ILogger log)
+{
+    public string Agent { get; set; } = string.Empty;
+
+    public Task WriteAsync(DiaryKind kind, string text, Person? person = null, Guid? run = null)
+    {
+        DiaryEntry entry = new DiaryEntry(kind, text);
+        return diary.WriteAsync(entry with { Place = place.Id, PlaceName = place.Name, Agent = Agent, Person = person?.Name, Run = run });
+    }
+
+    public Task WriteAsync(Exception problem)
+    {
+        log.LogError(problem, "Something went wrong in {Place}.", place.Name);
+        return WriteAsync(DiaryKind.WentWrong, problem.Message);
+    }
+}

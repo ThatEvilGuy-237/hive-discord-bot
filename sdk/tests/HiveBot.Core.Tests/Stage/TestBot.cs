@@ -1,0 +1,123 @@
+using HiveBot.Channels;
+using HiveBot.Diaries;
+using HiveBot.Hive;
+using HiveBot.Listening;
+using HiveBot.Questions;
+using HiveBot.Speaking;
+using HiveBot.Talking;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace HiveBot.Tests.Stage;
+
+public sealed class TestBot : IAsyncDisposable
+{
+    public static readonly Person Mira = new Person("1", "Mira");
+    public static readonly Person Jeff = new Person("2", "Jeff");
+    public static readonly Place Attic = new Place("77", "attic", PlaceKind.Channel);
+
+    private readonly string folder;
+    private readonly bool ownsFolder;
+    private int messages;
+
+    private TestBot(string? folder, Action<IServiceCollection>? more)
+    {
+        ownsFolder = folder is null;
+        this.folder = folder ?? Directory.CreateTempSubdirectory("hive-bot-test-").FullName;
+        ServiceCollection services = new ServiceCollection();
+        services.AddLogging();
+        services.AddBotCore(this.folder);
+        services.AddSingleton<TimeProvider>(Time);
+        services.AddSingleton<IHive>(Hive);
+        services.AddSingleton(Room);
+        services.AddSingleton<IPlaces, PretendPlaces>();
+        more?.Invoke(services);
+        Services = services.BuildServiceProvider(true);
+    }
+
+    public ServiceProvider Services { get; }
+
+    public TestTime Time { get; } = new TestTime();
+
+    public PretendHive Hive { get; } = new PretendHive();
+
+    public PretendRoom Room { get; } = new PretendRoom();
+
+    public IReadOnlyList<DiaryEntry> Diary => Get<Diary>().All;
+
+    public string Folder => folder;
+
+    public static async Task<TestBot> StartAsync(string? folder = null, Action<IServiceCollection>? more = null)
+    {
+        TestBot bot = new TestBot(folder, more);
+        await bot.Services.OpenBooksAsync(CancellationToken.None);
+        return bot;
+    }
+
+    public TService Get<TService>() where TService : notnull
+    {
+        return Services.GetRequiredService<TService>();
+    }
+
+    public Task UseAsync(SpeakWay way, bool listens = false, bool isOn = true, string id = "77")
+    {
+        ChannelSettings settings = new ChannelSettings(id, "attic", "raven", way);
+        return Get<ChannelBook>().SaveAsync(settings with { ListensAlong = listens, IsOn = isOn }, CancellationToken.None);
+    }
+
+    public string Say(Person from, string text, bool toTheAgent = false, Place? place = null)
+    {
+        string id = $"m{++messages}";
+        Place where = place ?? Attic;
+        if (Get<ChannelBook>().Find(where) is ChannelSettings settings)
+        {
+            Get<Listener>().Hear(new HeardMessage(id, where, from, text, toTheAgent, Time.GetUtcNow()), settings, Room);
+        }
+
+        return id;
+    }
+
+    public async Task PassAsync(double seconds)
+    {
+        await SettleAsync();
+        Time.Pass(TimeSpan.FromSeconds(seconds));
+        await SettleAsync();
+    }
+
+    public async Task SaysAsync(params string[] expected)
+    {
+        await UntilAsync(() => Room.Said.Count >= expected.Length);
+        await SettleAsync();
+        Assert.Equal(expected, Room.Said);
+    }
+
+    public async Task HappensAsync(params string[] expected)
+    {
+        await UntilAsync(() => Hive.Happened.Count >= expected.Length);
+        await SettleAsync();
+        Assert.Equal(expected, Hive.Happened);
+    }
+
+    public static async Task UntilAsync(Func<bool> isTrue)
+    {
+        for (int tries = 0; !isTrue() && tries < 400; tries += 1)
+        {
+            await Task.Delay(5);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await Get<DeskRoom>().CloseAsync();
+        await Services.DisposeAsync();
+        if (ownsFolder)
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    private static Task SettleAsync()
+    {
+        return Task.Delay(40);
+    }
+}

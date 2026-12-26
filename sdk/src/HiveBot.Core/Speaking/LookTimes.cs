@@ -1,0 +1,74 @@
+using HiveBot.Listening;
+
+namespace HiveBot.Speaking;
+
+public sealed class LookTimes(Manners manners)
+{
+    private DateTimeOffset? firstLine;
+    private DateTimeOffset lastLine;
+    private DateTimeOffset? spoke;
+    private DateTimeOffset? joined;
+    private DateTimeOffset? looked;
+    private string? spokeWith;
+    private int lines;
+
+    public bool IsStillInTalk { get; private set; }
+
+    public DateTimeOffset? Next
+    {
+        get
+        {
+            if (firstLine is not DateTimeOffset first)
+            {
+                return null;
+            }
+
+            DateTimeOffset latest = first + manners.LongestPause;
+            if (IsStillInTalk)
+            {
+                return Earliest(lastLine + manners.ShortPause, latest);
+            }
+
+            if (lastLine < joined + manners.QuietAfterJoining || lastLine < looked + manners.QuietAfterNothing)
+            {
+                return null;
+            }
+
+            return lines >= manners.LinesWithoutPause ? lastLine : Earliest(lastLine + manners.Pause, latest);
+        }
+    }
+
+    public void Hears(HeardMessage message, DateTimeOffset now)
+    {
+        firstLine ??= now;
+        lastLine = now;
+        lines += 1;
+        IsStillInTalk = IsStillInTalk || (message.From.Id == spokeWith && now - spoke < manners.StillInTalk);
+    }
+
+    public void Speaks(string with, bool byItself, DateTimeOffset now)
+    {
+        spoke = now;
+        spokeWith = with;
+        joined = byItself ? now : joined;
+        BeginAgain();
+    }
+
+    public void SaysNothing(DateTimeOffset now)
+    {
+        looked = now;
+        BeginAgain();
+    }
+
+    public void BeginAgain()
+    {
+        firstLine = null;
+        lines = 0;
+        IsStillInTalk = false;
+    }
+
+    private static DateTimeOffset Earliest(DateTimeOffset one, DateTimeOffset other)
+    {
+        return one < other ? one : other;
+    }
+}

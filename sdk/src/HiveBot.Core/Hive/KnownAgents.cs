@@ -1,0 +1,31 @@
+using Hive.Contracts.Agents;
+
+namespace HiveBot.Hive;
+
+public sealed class KnownAgents
+{
+    public string Host { get; private set; } = string.Empty;
+
+    public IReadOnlyList<AgentView> All { get; private set; } = [];
+
+    public void Are(IReadOnlyList<AgentView> now, Uri at)
+    {
+        All = now;
+        Host = at.Host;
+    }
+
+    public string NameOf(string agent)
+    {
+        return Find(agent)?.DisplayName ?? agent;
+    }
+
+    public bool KnowsPeople(string agent)
+    {
+        return Find(agent) is { KnowsPeople: true } or { Remembers: "personal" or "story" };
+    }
+
+    private AgentView? Find(string agent)
+    {
+        return All.FirstOrDefault((AgentView one) => one.Name == agent);
+    }
+}

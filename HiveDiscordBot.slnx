@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/sdk/">
+    <Project Path="sdk/src/HiveBot.Core/HiveBot.Core.csproj" />
+  </Folder>
+  <Folder Name="/sdk/tests/">
+    <Project Path="sdk/tests/HiveBot.Core.Tests/HiveBot.Core.Tests.csproj" />
+  </Folder>
+</Solution>
