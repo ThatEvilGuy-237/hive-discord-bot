@@ -88,7 +88,7 @@ public sealed class HiveBotBuilder
         app.UseAuthorization();
         app.MapControllers().RequireAuthorization();
         app.ServePanel(settings.Panel);
-        return new HiveBotApp(app, settings.Http);
+        return new HiveBotApp(app, settings);
     }
 
     private void AddPanel()

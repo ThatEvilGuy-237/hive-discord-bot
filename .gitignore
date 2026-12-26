@@ -3,6 +3,7 @@ obj/
 node_modules/
 dist/
 data/
+data-*/
 TestResults/
 *.user
 .vs/

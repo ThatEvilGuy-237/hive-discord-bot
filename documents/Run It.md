@@ -37,6 +37,12 @@ The logs hold the link for the first start. Change `Site` in `compose.yml` to th
 
 Each of them also works as an environment variable: `Http`, `Data`, `Site`. Everything else is in the panel.
 
+A second bot is the same program with its own folder and address:
+
+```bash
+./start.sh --Data data-2 --Http http://127.0.0.1:8300
+```
+
 ## A new version
 
 Pull or change the code, then `./start.sh` or `docker compose up -d --build`. The panel tells whoever has it open that there is a new version. The data stays.
@@ -62,4 +68,5 @@ Copy the folder `data/`, or the volume `data` of the container. **Done when** a 
 | "Discord does not let the bot read messages yet" | On the page of your bot at Discord, switch on "Message Content Intent". Then press "I switched it on", or connect again |
 | "Your bot may not write here any more" | Give the bot "View Channel" and "Send Messages" in that channel |
 | "This agent runs on the Claude plan of the owner" | A plan is for one person. Give the agent a model with a key, in the Hive |
+| "Your bot runs already" | It runs in another window or as a service. Two at once would answer everything twice |
 | You forgot the password of the panel | Take the line `password` out of `data/settings.json` and start the bot again. It prints a new link |

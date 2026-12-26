@@ -2,6 +2,7 @@ using System.Net;
 using HiveBot.Host.Entrance;
 using HiveBot.Host.Panel.Start;
 using HiveBot.Host.Tests.Stage;
+using HiveBot.Tests.Stage;
 
 namespace HiveBot.Host.Tests;
 
@@ -53,6 +54,20 @@ public sealed class EntranceTests
         }
 
         Assert.Equal(HttpStatusCode.TooManyRequests, answers[^1]);
+    }
+
+    [Fact]
+    public async Task OneFolderIsForOneBotAtATime()
+    {
+        await using TestFolder data = new TestFolder();
+        using (FolderHold? first = FolderHold.Take(data.FullName))
+        {
+            Assert.NotNull(first);
+            Assert.Null(FolderHold.Take(data.FullName));
+        }
+
+        using FolderHold? next = FolderHold.Take(data.FullName);
+        Assert.NotNull(next);
     }
 
     [Fact]

@@ -65,4 +65,4 @@ Every channel has one desk, and a desk does one thing at a time. So answers neve
 
 ## Not in here
 
-Moderation, counting, levels and give-aways: that is Airy. Pictures in a message. More than one bot in one program: start it twice.
+Moderation, counting, levels and give-aways: that is Airy. Pictures in a message. More than one bot in one program: start it twice, each with its own folder, see [[Run It]].
