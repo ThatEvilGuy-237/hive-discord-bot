@@ -1,4 +1,5 @@
 using HiveBot.Context;
+using HiveBot.Ids;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HiveBot.Tools;
@@ -27,7 +28,7 @@ public sealed class ToolRegistry
         return All.FirstOrDefault((ToolInfo tool) => tool.Name == name);
     }
 
-    public ToolSession Open(string agent, Talk talk)
+    public ToolSession Open(AgentId agent, Talk talk)
     {
         AsyncServiceScope scope = scopes.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<CurrentTalk>().Set(talk);

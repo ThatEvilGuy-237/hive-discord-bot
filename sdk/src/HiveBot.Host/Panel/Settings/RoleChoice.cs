@@ -1,3 +1,5 @@
+using HiveBot.Ids;
+
 namespace HiveBot.Host.Panel.Settings;
 
-public sealed record RoleChoice(string Id, string Name, string ServerName);
+public sealed record RoleChoice(RoleId Id, string Name, string ServerName);

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using HiveBot.Commands;
 using HiveBot.Host.Connections;
+using HiveBot.Ids;
 using HiveBot.Settings;
 using HiveBot.Tools;
 
@@ -56,7 +57,7 @@ public sealed class CommandEditor(
             return null;
         }
 
-        Role? role = picks.FindRole(body.Role ?? string.Empty);
+        Role? role = body.Role is null ? null : picks.FindRole(body.Role);
         if (role is not null)
         {
             return role;
@@ -68,11 +69,11 @@ public sealed class CommandEditor(
 
     private IReadOnlyList<Place> ChoosePlaces(CommandBody body, CommandRule before)
     {
-        IEnumerable<string> ids = body.OnlyIn ?? [];
-        return [.. ids.Select((string id) => ChoosePlace(id, before))];
+        IEnumerable<PlaceId> ids = body.OnlyIn ?? [];
+        return [.. ids.Select((PlaceId id) => ChoosePlace(id, before))];
     }
 
-    private Place ChoosePlace(string id, CommandRule before)
+    private Place ChoosePlace(PlaceId id, CommandRule before)
     {
         Place? place = picks.FindPlace(id) ?? before.OnlyIn.FirstOrDefault((Place old) => old.Id == id);
         return place ?? throw new PanelRefusedException("The bot does not see one of these channels any more. Take it out.");

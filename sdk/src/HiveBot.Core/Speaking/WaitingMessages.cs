@@ -1,5 +1,3 @@
-using HiveBot.Listening;
-
 namespace HiveBot.Speaking;
 
 public sealed class WaitingMessages
@@ -36,12 +34,11 @@ public sealed class WaitingMessages
         return TakeUpTo(FindLastOfTheSamePerson(firstAsking));
     }
 
-    public IReadOnlyList<HeardMessage> TakeOverheard()
+    public IReadOnlyList<WaitingMessage> TakeOverheard()
     {
-        IEnumerable<WaitingMessage> overheard = messages.TakeWhile((WaitingMessage message) => message.Wants == Wants.Nothing);
-        IReadOnlyList<HeardMessage> taken = [.. overheard.Select((WaitingMessage message) => message.Message)];
-        messages.RemoveRange(0, taken.Count);
-        return taken;
+        IReadOnlyList<WaitingMessage> overheard = [.. messages.TakeWhile(IsOverheard)];
+        messages.RemoveRange(0, overheard.Count);
+        return overheard;
     }
 
     private static bool IsAsking(WaitingMessage message)
@@ -52,6 +49,11 @@ public sealed class WaitingMessages
     private static bool IsForAll(WaitingMessage message)
     {
         return message.Wants == Wants.OneAnswerForAll;
+    }
+
+    private static bool IsOverheard(WaitingMessage message)
+    {
+        return message.Wants == Wants.Nothing;
     }
 
     private int FindLastOfTheSamePerson(int firstAsking)
@@ -84,8 +86,7 @@ public sealed class WaitingMessages
             return null;
         }
 
-        IEnumerable<HeardMessage> before = messages.Take(last).Select((WaitingMessage message) => message.Message);
-        Turn turn = new Turn([.. before], messages[last]);
+        Turn turn = new Turn([.. messages.Take(last)], messages[last]);
         messages.RemoveRange(0, last + 1);
         return turn;
     }

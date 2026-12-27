@@ -1,3 +1,5 @@
+using HiveBot.Ids;
+
 namespace HiveBot;
 
-public sealed record Person(string Id, string Name);
+public sealed record Person(PersonId Id, string Name);

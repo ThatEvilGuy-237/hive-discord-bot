@@ -3,6 +3,7 @@ using HiveBot.Context;
 using HiveBot.DiscordNet.Connection;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Hive;
+using HiveBot.Ids;
 using HiveBot.Settings;
 using HiveBot.Speaking;
 using HiveBot.Tests.Stage;
@@ -84,7 +85,7 @@ public sealed class DiscordStage : IAsyncDisposable
 
     public Task UseAsync(Room room, SpeakWay way, bool listens = false)
     {
-        ChannelSettings settings = new ChannelSettings(room.Id, room.Name, "raven", way);
+        ChannelSettings settings = new ChannelSettings(new PlaceId(room.Id), room.Name, new AgentId("raven"), way);
         return Get<ChannelStore>().SaveAsync(settings with { ListensAlong = listens }, CancellationToken.None);
     }
 

@@ -1,3 +1,5 @@
+using HiveBot.Ids;
+
 namespace HiveBot.Speaking;
 
 public sealed class JoinInTimer(BotTiming timing)
@@ -7,7 +9,7 @@ public sealed class JoinInTimer(BotTiming timing)
     private DateTimeOffset? spokeAt;
     private DateTimeOffset? joinedAt;
     private DateTimeOffset? saidNothingAt;
-    private string? spokeWith;
+    private PersonId? spokeWith;
     private int messages;
 
     public bool IsStillInTalk { get; private set; }
@@ -37,7 +39,7 @@ public sealed class JoinInTimer(BotTiming timing)
         }
     }
 
-    public void AddMessage(string from, DateTimeOffset heardAt)
+    public void AddMessage(PersonId from, DateTimeOffset heardAt)
     {
         DateTimeOffset at = heardAt < spokeAt ? spokeAt.Value : heardAt;
         firstMessageAt ??= at;
@@ -46,7 +48,7 @@ public sealed class JoinInTimer(BotTiming timing)
         IsStillInTalk = IsStillInTalk || GoesOnTalking(from, at);
     }
 
-    public void AgentSpoke(string with, bool byItself, DateTimeOffset now)
+    public void AgentSpoke(PersonId with, bool byItself, DateTimeOffset now)
     {
         spokeAt = now;
         spokeWith = with;
@@ -72,7 +74,7 @@ public sealed class JoinInTimer(BotTiming timing)
         return first < second ? first : second;
     }
 
-    private bool GoesOnTalking(string from, DateTimeOffset at)
+    private bool GoesOnTalking(PersonId from, DateTimeOffset at)
     {
         if (spokeAt is null || from != spokeWith)
         {

@@ -1,17 +1,18 @@
 using System.Collections.Concurrent;
+using HiveBot.Ids;
 using HiveBot.Questions;
 
 namespace HiveBot.Speaking;
 
 public sealed class PlaceWorkers(WorkerServices services, BotTiming timing) : IAsyncDisposable
 {
-    private readonly ConcurrentDictionary<string, PlaceWorker> workers = new ConcurrentDictionary<string, PlaceWorker>();
+    private readonly ConcurrentDictionary<PlaceId, PlaceWorker> workers = new ConcurrentDictionary<PlaceId, PlaceWorker>();
     private readonly CancellationTokenSource closing = new CancellationTokenSource();
     private readonly BotTiming practice = BotTiming.ForPractice();
 
     public PlaceWorker Of(Place place)
     {
-        PlaceWorker worker = workers.GetOrAdd(place.Id, (string _) => Make(place));
+        PlaceWorker worker = workers.GetOrAdd(place.Id, (PlaceId _) => Make(place));
         worker.Open(closing.Token);
         return worker;
     }

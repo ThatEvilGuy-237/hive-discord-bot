@@ -2,6 +2,7 @@ using HiveBot.Channels;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.DiscordNet.Tests.Stage;
 using HiveBot.Hive;
+using HiveBot.Ids;
 using PretendDiscord.World;
 
 namespace HiveBot.DiscordNet.Tests;
@@ -35,7 +36,7 @@ public sealed class TalkTests : IAsyncLifetime
         Assert.False(answer.Mentions.RepliedUser);
         Assert.Equal(["raven hears Mira: @Jeff is late again :sigh:", "Jeff asks raven: am I #kitchen late? (picture: clock.png)"], stage.Hive.Happened);
         AgentAsk ask = stage.Hive.Asked.Single();
-        Assert.Equal((stage.Kitchen.Id, "kitchen", PlaceKind.Channel), (ask.Message.Place.Id, ask.Message.Place.Name, ask.Message.Place.Kind));
+        Assert.Equal((stage.Kitchen.Id, "kitchen", PlaceKind.Channel), (ask.Message.Place.Id.Text, ask.Message.Place.Name, ask.Message.Place.Kind));
         Assert.Equal([$"server-{stage.Town.Servers[0].Id}"], ask.Message.Place.HeardBy);
         Assert.True(stage.Town.Typed > 0);
     }
@@ -68,7 +69,7 @@ public sealed class TalkTests : IAsyncLifetime
         await stage.Town.SayAsync(stage.Mira, planning, $"{Raven} a surprise for Jeff?");
         await stage.BotSaysAsync(2);
         AgentAsk[] asked = [.. stage.Hive.Asked];
-        Assert.Equal((snacks.Id, stage.Kitchen.Id, PlaceKind.Thread), (asked[0].Message.Place.Id, asked[0].Message.Place.Parent, asked[0].Message.Place.Kind));
+        Assert.Equal((snacks.Id, stage.Kitchen.Id, PlaceKind.Thread), (asked[0].Message.Place.Id.Text, asked[0].Message.Place.Parent?.Text, asked[0].Message.Place.Kind));
         Assert.Equal([$"server-{stage.Town.Servers[0].Id}"], asked[0].Message.Place.HeardBy);
         Assert.Equal([$"channel-{planning.Id}"], asked[1].Message.Place.HeardBy);
         Assert.Equal([snacks.Id, planning.Id], (await stage.BotSaysAsync(2)).Select((Post post) => post.Room));
@@ -80,7 +81,7 @@ public sealed class TalkTests : IAsyncLifetime
         Room alone = new Room("6000000000000000001", string.Empty, Room.Private);
         await stage.Town.SayAsync(stage.Mira, alone, "are you there?");
         await Task.Delay(150);
-        await stage.UseAsync(new Room(ChannelSettings.PrivateTalks, "Private messages", Room.Private), SpeakWay.WhenAsked);
+        await stage.UseAsync(new Room(PlaceId.PrivateTalks.Text, "Private messages", Room.Private), SpeakWay.WhenAsked);
         await stage.Town.SayAsync(stage.Mira, alone, "and now?");
         Post answer = Assert.Single(await stage.BotSaysAsync(1));
         Assert.Equal(alone.Id, answer.Room);

@@ -1,9 +1,10 @@
 using HiveBot.Channels;
+using HiveBot.Ids;
 
 namespace HiveBot.Host.Practice;
 
 public sealed record PracticeView(
-    string? Agent,
+    AgentId? Agent,
     SpeakWay Way,
     IReadOnlyList<string> People,
     IReadOnlyList<PracticeLine> Lines,

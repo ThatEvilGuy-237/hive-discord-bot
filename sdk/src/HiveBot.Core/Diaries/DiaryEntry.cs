@@ -1,3 +1,5 @@
+using HiveBot.Ids;
+
 namespace HiveBot.Diaries;
 
 public sealed record DiaryEntry(DiaryKind Kind, string Text)
@@ -6,11 +8,11 @@ public sealed record DiaryEntry(DiaryKind Kind, string Text)
 
     public DateTimeOffset At { get; init; }
 
-    public string? Place { get; init; }
+    public PlaceId? Place { get; init; }
 
     public string? PlaceName { get; init; }
 
-    public string? Agent { get; init; }
+    public AgentId? Agent { get; init; }
 
     public string? Person { get; init; }
 

@@ -1,10 +1,10 @@
+using HiveBot.Ids;
+
 namespace HiveBot.Channels;
 
-public sealed record ChannelSettings(string Id, string Name, string Agent, SpeakWay Way)
+public sealed record ChannelSettings(PlaceId Id, string Name, AgentId Agent, SpeakWay Way)
 {
-    public const string PrivateTalks = "private";
-
-    public string? Server { get; init; }
+    public ServerId? Server { get; init; }
 
     public string? ServerName { get; init; }
 
@@ -14,8 +14,8 @@ public sealed record ChannelSettings(string Id, string Name, string Agent, Speak
 
     public bool Hears => ListensAlong || Way == SpeakWay.SomethingToAdd;
 
-    public static ChannelSettings Begin(string id, string name)
+    public static ChannelSettings Begin(PlaceId id, string name, AgentId agent)
     {
-        return new ChannelSettings(id, name, string.Empty, SpeakWay.WhenAsked);
+        return new ChannelSettings(id, name, agent, SpeakWay.WhenAsked);
     }
 }

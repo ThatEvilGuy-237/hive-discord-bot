@@ -5,6 +5,7 @@ using Hive.Contracts.Channels;
 using Hive.Contracts.Conversations;
 using Hive.Contracts.Runs;
 using Hive.Contracts.Runs.Events;
+using HiveBot.Ids;
 using HiveBot.Listening;
 using HiveBot.Questions;
 using HiveBot.Tools;
@@ -65,15 +66,15 @@ public sealed class HiveGateway(ToolRegistry tools, QuestionWriter questions, Bo
         return UnlessItIsOverAsync(Client.CancelRunAsync(question.Wait.Run, stop));
     }
 
-    public Task HearAsync(string agent, Place place, IReadOnlyList<HeardMessage> heard, CancellationToken stop)
+    public Task HearAsync(AgentId agent, Place place, IReadOnlyList<HeardMessage> heard, CancellationToken stop)
     {
         IReadOnlyList<SaidLine> lines = [.. heard.Select(ToSaidLine)];
-        return Client.HearAsync(agent, ChannelOf(place), lines, place.HeardBy, stop);
+        return Client.HearAsync(agent.Text, ChannelOf(place), lines, place.HeardBy, stop);
     }
 
-    public Task<bool> ForgetAsync(string agent, string person, CancellationToken stop)
+    public Task<bool> ForgetAsync(AgentId agent, PersonId person, CancellationToken stop)
     {
-        return Client.ForgetPersonAsync(agent, person, stop);
+        return Client.ForgetPersonAsync(agent.Text, person.Text, stop);
     }
 
     public Task<IReadOnlyList<AgentView>> ListAgentsAsync(CancellationToken stop)
@@ -81,9 +82,9 @@ public sealed class HiveGateway(ToolRegistry tools, QuestionWriter questions, Bo
         return Client.ListAgentsAsync(stop);
     }
 
-    public Task<byte[]?> ReadPictureAsync(string agent, CancellationToken stop)
+    public Task<byte[]?> ReadPictureAsync(AgentId agent, CancellationToken stop)
     {
-        return Client.ReadPictureAsync(agent, stop);
+        return Client.ReadPictureAsync(agent.Text, stop);
     }
 
     public Task<AgentView> AddAgentAsync(NewAgentRequest wish, CancellationToken stop)
@@ -93,13 +94,13 @@ public sealed class HiveGateway(ToolRegistry tools, QuestionWriter questions, Bo
 
     private static string ChannelOf(Place place)
     {
-        return place.Kind == PlaceKind.Practice ? place.Id : $"discord-{place.Id}";
+        return place.Kind == PlaceKind.Practice ? place.Id.Text : $"discord-{place.Id}";
     }
 
     private static SaidLine ToSaidLine(HeardMessage message)
     {
         SaidLine line = new SaidLine();
-        line.User = message.From.Id;
+        line.User = message.From.Id.Text;
         line.Name = message.From.Name;
         line.Text = message.Text;
         line.At = message.At;
@@ -120,8 +121,8 @@ public sealed class HiveGateway(ToolRegistry tools, QuestionWriter questions, Bo
     private HiveRun Prepare(AgentAsk ask)
     {
         HeardMessage message = ask.Message;
-        HiveRun run = Client.Start(ask.Agent, message.Text);
-        run.User = message.From.Id;
+        HiveRun run = Client.Start(ask.Agent.Text, message.Text);
+        run.User = message.From.Id.Text;
         run.Name = message.From.Name;
         run.Note = ask.Note;
         run.Groups = message.Place.HeardBy;
@@ -138,7 +139,7 @@ public sealed class HiveGateway(ToolRegistry tools, QuestionWriter questions, Bo
         return run;
     }
 
-    private async Task<AgentReply> FinishAsync(HiveRun run, string agent, Talk talk, CancellationToken stop)
+    private async Task<AgentReply> FinishAsync(HiveRun run, AgentId agent, Talk talk, CancellationToken stop)
     {
         await using ToolSession session = tools.Open(agent, talk);
         session.GiveTo(run);

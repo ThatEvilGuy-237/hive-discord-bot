@@ -1,5 +1,6 @@
 using Discord;
 using HiveBot.Context;
+using HiveBot.Ids;
 
 namespace HiveBot.DiscordNet.Messages;
 
@@ -9,7 +10,7 @@ public static class PersonMaker
 
     public static Person Of(IUser user)
     {
-        return new Person(user.Id.ToString(), NameOf(user));
+        return new Person(new PersonId(user.Id.ToString()), NameOf(user));
     }
 
     public static string NameOf(IUser user)
@@ -26,7 +27,7 @@ public static class PersonMaker
             return new Caller(Of(user), false, []);
         }
 
-        IEnumerable<string> roles = member.RoleIds.Select((ulong role) => role.ToString());
+        IEnumerable<RoleId> roles = member.RoleIds.Select((ulong role) => new RoleId(role.ToString()));
         return new Caller(Of(user), member.GuildPermissions.ManageGuild, [.. roles]);
     }
 

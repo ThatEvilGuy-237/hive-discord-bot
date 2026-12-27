@@ -1,5 +1,6 @@
 using Discord;
 using Discord.WebSocket;
+using HiveBot.Ids;
 
 namespace HiveBot.DiscordNet.Rooms;
 
@@ -29,22 +30,22 @@ public static class PlaceMaker
     private static Place OfPrivateTalk(IChannel channel, IUser with, DiscordSocketClient client)
     {
         IEnumerable<SocketGuild> shared = client.Guilds.Where((SocketGuild server) => server.GetUser(with.Id) is not null);
-        Place place = new Place(channel.Id.ToString(), with.GlobalName ?? with.Username, PlaceKind.Private);
+        Place place = new Place(new PlaceId(channel.Id.ToString()), with.GlobalName ?? with.Username, PlaceKind.Private);
         return place with { HeardBy = [.. shared.Select(EverybodyOn)] };
     }
 
     private static Place OfChannel(SocketGuildChannel channel)
     {
-        Place place = new Place(channel.Id.ToString(), channel.Name, PlaceKind.Channel);
-        return place with { Server = channel.Guild.Id.ToString(), HeardBy = [WhoHears(channel)] };
+        Place place = new Place(new PlaceId(channel.Id.ToString()), channel.Name, PlaceKind.Channel);
+        return place with { Server = new ServerId(channel.Guild.Id.ToString()), HeardBy = [WhoHears(channel)] };
     }
 
     private static Place OfThread(SocketThreadChannel thread)
     {
         SocketGuildChannel parent = thread.ParentChannel ?? thread;
         string audience = thread.IsPrivateThread ? OnlyWhoIsIn(thread) : WhoHears(parent);
-        Place place = new Place(thread.Id.ToString(), thread.Name, PlaceKind.Thread);
-        return place with { Parent = parent.Id.ToString(), Server = thread.Guild.Id.ToString(), HeardBy = [audience] };
+        Place place = new Place(new PlaceId(thread.Id.ToString()), thread.Name, PlaceKind.Thread);
+        return place with { Parent = new PlaceId(parent.Id.ToString()), Server = new ServerId(thread.Guild.Id.ToString()), HeardBy = [audience] };
     }
 
     private static string WhoHears(SocketGuildChannel channel)

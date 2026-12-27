@@ -1,5 +1,6 @@
 using HiveBot.Context;
 using HiveBot.Host.Panel;
+using HiveBot.Ids;
 
 namespace HiveBot.Host.Practice;
 
@@ -7,9 +8,9 @@ public static class PracticePeople
 {
     public static IReadOnlyList<Person> People { get; } =
     [
-        new Person("practice-mira", "Mira"),
-        new Person("practice-jeff", "Jeff"),
-        new Person("practice-kofi", "Kofi"),
+        new Person(new PersonId("practice-mira"), "Mira"),
+        new Person(new PersonId("practice-jeff"), "Jeff"),
+        new Person(new PersonId("practice-kofi"), "Kofi"),
     ];
 
     public static Person? Find(string name)

@@ -6,6 +6,7 @@ using HiveBot.Host.Panel.Practice;
 using HiveBot.Host.Panel.Settings;
 using HiveBot.Host.Practice;
 using HiveBot.Host.Tests.Stage;
+using HiveBot.Ids;
 using HiveBot.Settings;
 using HiveBot.Tests.Stage;
 
@@ -14,8 +15,8 @@ namespace HiveBot.Host.Tests;
 public sealed class CommandsPageTests
 {
     private const string Commands = "api/commands";
-    private const string Kitchen = "5000000000000000002";
-    private const string Hosts = "4000000000000000001";
+    private static readonly PlaceId Kitchen = new PlaceId("5000000000000000002");
+    private static readonly RoleId Hosts = new RoleId("4000000000000000001");
 
     private static readonly CommandBody Open = new CommandBody(true, WhoMayUse.Everybody, null, null, null);
 
@@ -43,12 +44,12 @@ public sealed class CommandsPageTests
         await stage.ConnectAsync();
         CommandBody wish = Open with { Who = WhoMayUse.OneRole, Role = Hosts, OnlyIn = [Kitchen], Settings = Given("""{ "most": 7, "kitchen": "5000000000000000002" }""") };
         CommandCard saved = await stage.AskAsync<CommandCard>(HttpMethod.Put, $"{Commands}/order", wish);
-        Assert.Equal((new PickCard(Hosts, "Hosts"), new PickCard(Kitchen, "kitchen")), (saved.Role, saved.OnlyIn.Single()));
+        Assert.Equal((new PickCard(Hosts.Text, "Hosts"), new PickCard(Kitchen.Text, "kitchen")), (saved.Role, saved.OnlyIn.Single()));
         Assert.Equal((7, "kitchen"), (stage.Get<OrderSettings>().Most, stage.Get<OrderSettings>().Kitchen!.Name));
 
         Assert.Equal("Most of one thing: choose a number from 1 to 10.", await stage.RefusedAsync(HttpMethod.Put, $"{Commands}/order", Open with { IsOn = false, Settings = Given("""{ "most": 99 }""") }));
         Assert.Equal("Choose the role first.", await stage.RefusedAsync(HttpMethod.Put, $"{Commands}/order", Open with { Who = WhoMayUse.OneRole }));
-        Assert.Contains("does not see one of these channels", await stage.RefusedAsync(HttpMethod.Put, $"{Commands}/order", Open with { OnlyIn = ["1"] }));
+        Assert.Contains("does not see one of these channels", await stage.RefusedAsync(HttpMethod.Put, $"{Commands}/order", Open with { OnlyIn = [new PlaceId("1")] }));
         Assert.Equal("/about is always there, for everybody.", await stage.RefusedAsync(HttpMethod.Put, $"{Commands}/about", Open with { IsOn = false }));
         Assert.Contains("no command /nothing", await stage.RefusedAsync(HttpMethod.Put, $"{Commands}/nothing", Open));
 

@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Hive.Contracts.Agents;
 using HiveBot.Hive;
+using HiveBot.Ids;
 using HiveBot.Listening;
 using HiveBot.Questions;
 
@@ -38,14 +39,14 @@ public sealed class PretendHive : IHive
 
     public OpenQuestion NextAsks(Place place, Person asker, DateTimeOffset at, string text = "May I do this?", bool isYesOrNo = true)
     {
-        OpenQuestion question = new OpenQuestion(Guid.NewGuid(), new HiveWait(Guid.NewGuid(), "w1", "token"), "raven", new Talk(asker, place), text, at) with { IsYesOrNo = isYesOrNo };
+        OpenQuestion question = new OpenQuestion(Guid.NewGuid(), new HiveWait(Guid.NewGuid(), "w1", "token"), TestBot.Raven, new Talk(asker, place), text, at) with { IsYesOrNo = isYesOrNo };
         script.Enqueue(() => AgentReply.Asks(question));
         return question;
     }
 
     public OpenQuestion NextAsks(Place place, Person asker, DateTimeOffset at, string text, params string[] choices)
     {
-        OpenQuestion question = new OpenQuestion(Guid.NewGuid(), new HiveWait(Guid.NewGuid(), "w1", "token"), "raven", new Talk(asker, place), text, at) with { Choices = choices };
+        OpenQuestion question = new OpenQuestion(Guid.NewGuid(), new HiveWait(Guid.NewGuid(), "w1", "token"), TestBot.Raven, new Talk(asker, place), text, at) with { Choices = choices };
         script.Enqueue(() => AgentReply.Asks(question));
         return question;
     }
@@ -85,13 +86,13 @@ public sealed class PretendHive : IHive
         return Task.CompletedTask;
     }
 
-    public Task HearAsync(string agent, Place place, IReadOnlyList<HeardMessage> heard, CancellationToken stop)
+    public Task HearAsync(AgentId agent, Place place, IReadOnlyList<HeardMessage> heard, CancellationToken stop)
     {
         happened.Enqueue($"{agent} hears {string.Join(" | ", heard.Select((HeardMessage one) => $"{one.From.Name}: {one.Text}"))}");
         return Task.CompletedTask;
     }
 
-    public Task<bool> ForgetAsync(string agent, string person, CancellationToken stop)
+    public Task<bool> ForgetAsync(AgentId agent, PersonId person, CancellationToken stop)
     {
         happened.Enqueue($"{agent} forgets {person}");
         return Task.FromResult(true);
@@ -102,7 +103,7 @@ public sealed class PretendHive : IHive
         return Task.FromResult<IReadOnlyList<AgentView>>([new AgentView("raven", "Old raven", "personal", true)]);
     }
 
-    public Task<byte[]?> ReadPictureAsync(string agent, CancellationToken stop)
+    public Task<byte[]?> ReadPictureAsync(AgentId agent, CancellationToken stop)
     {
         return Task.FromResult<byte[]?>(null);
     }

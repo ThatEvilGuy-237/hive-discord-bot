@@ -2,6 +2,7 @@ using Discord;
 using Discord.WebSocket;
 using HiveBot.DiscordNet.Connection;
 using HiveBot.DiscordNet.Rooms;
+using HiveBot.Ids;
 
 namespace HiveBot.DiscordNet.Servers;
 
@@ -13,7 +14,7 @@ public sealed class ServerMap(DiscordGateway gateway)
         return [.. servers.OrderBy((SocketGuild server) => server.Name).Select(Describe)];
     }
 
-    public FoundChannel? FindChannel(string id)
+    public FoundChannel? FindChannel(PlaceId id)
     {
         foreach (ServerCard server in Read())
         {
@@ -27,7 +28,7 @@ public sealed class ServerMap(DiscordGateway gateway)
         return null;
     }
 
-    public RoleCard? FindRole(string id)
+    public RoleCard? FindRole(RoleId id)
     {
         IEnumerable<RoleCard> roles = Read().SelectMany((ServerCard server) => server.Roles);
         return roles.FirstOrDefault((RoleCard role) => role.Id == id);
@@ -35,7 +36,7 @@ public sealed class ServerMap(DiscordGateway gateway)
 
     private static ServerCard Describe(SocketGuild server)
     {
-        return new ServerCard(server.Id.ToString(), server.Name, server.IconUrl, ReadChannels(server), ReadRoles(server));
+        return new ServerCard(new ServerId(server.Id.ToString()), server.Name, server.IconUrl, ReadChannels(server), ReadRoles(server));
     }
 
     private static IReadOnlyList<ChannelCard> ReadChannels(SocketGuild server)
@@ -52,7 +53,7 @@ public sealed class ServerMap(DiscordGateway gateway)
 
     private static RoleCard Describe(SocketRole role)
     {
-        return new RoleCard(role.Id.ToString(), role.Name);
+        return new RoleCard(new RoleId(role.Id.ToString()), role.Name);
     }
 
     private static ChannelCard Describe(SocketGuildChannel channel)
@@ -60,7 +61,7 @@ public sealed class ServerMap(DiscordGateway gateway)
         ChannelPermissions mine = channel.Guild.CurrentUser.GetPermissions(channel);
         bool mayRead = mine.ViewChannel;
         bool mayWrite = mayRead && (channel is SocketForumChannel ? mine.SendMessagesInThreads : mine.SendMessages);
-        return new ChannelCard(channel.Id.ToString(), channel.Name, GroupOf(channel)?.Name, mayRead, mayWrite, PlaceMaker.IsOpen(channel));
+        return new ChannelCard(new PlaceId(channel.Id.ToString()), channel.Name, GroupOf(channel)?.Name, mayRead, mayWrite, PlaceMaker.IsOpen(channel));
     }
 
     private static bool IsForTexts(SocketGuildChannel channel)

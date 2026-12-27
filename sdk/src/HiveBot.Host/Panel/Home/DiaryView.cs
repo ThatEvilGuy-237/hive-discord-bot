@@ -1,4 +1,5 @@
 using HiveBot.Diaries;
+using HiveBot.Ids;
 
 namespace HiveBot.Host.Panel.Home;
 
@@ -7,7 +8,7 @@ public sealed record DiaryView(
     DateTimeOffset At,
     DiaryKind Kind,
     string Text,
-    string? Place,
+    PlaceId? Place,
     string? PlaceName,
     string? Agent,
     string? Person,

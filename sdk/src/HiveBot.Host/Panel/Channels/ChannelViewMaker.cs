@@ -1,6 +1,7 @@
 using HiveBot.Channels;
 using HiveBot.DiscordNet.Connection;
 using HiveBot.DiscordNet.Servers;
+using HiveBot.Ids;
 
 namespace HiveBot.Host.Panel.Channels;
 
@@ -13,7 +14,7 @@ public sealed class ChannelViewMaker(ChannelStore channels, ServerMap servers, D
 
     public ChannelView Describe(ChannelSettings settings)
     {
-        bool isPrivate = settings.Id == ChannelSettings.PrivateTalks;
+        bool isPrivate = settings.Id == PlaceId.PrivateTalks;
         FoundChannel? found = servers.FindChannel(settings.Id);
         bool isGone = !isPrivate && IsGone(found);
         string name = found?.Channel.Name ?? settings.Name;

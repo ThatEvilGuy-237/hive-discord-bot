@@ -1,4 +1,5 @@
 using Hive.Contracts.Agents;
+using HiveBot.Ids;
 
 namespace HiveBot.Hive;
 
@@ -14,19 +15,19 @@ public sealed class KnownAgents
         Host = hive.Host;
     }
 
-    public AgentView? Find(string name)
+    public AgentView? Find(AgentId id)
     {
-        return All.FirstOrDefault((AgentView agent) => agent.Name == name);
+        return All.FirstOrDefault((AgentView agent) => agent.Name == id.Text);
     }
 
-    public string NameOf(string name)
+    public string NameOf(AgentId id)
     {
-        return Find(name)?.DisplayName ?? name;
+        return Find(id)?.DisplayName ?? id.Text;
     }
 
-    public bool KnowsPeople(string name)
+    public bool KnowsPeople(AgentId id)
     {
-        AgentView? agent = Find(name);
+        AgentView? agent = Find(id);
         if (agent is null)
         {
             return false;
@@ -35,9 +36,9 @@ public sealed class KnownAgents
         return agent.KnowsPeople || agent.Remembers == WayToRemember.Personal.ToWord() || agent.Remembers == WayToRemember.Story.ToWord();
     }
 
-    public string? PageOf(string name, Guid run)
+    public string? PageOf(AgentId id, Guid run)
     {
-        string? page = Find(name)?.Page;
+        string? page = Find(id)?.Page;
         return page is null ? null : new Uri(new Uri(page), $"../runs/{run}").AbsoluteUri;
     }
 }

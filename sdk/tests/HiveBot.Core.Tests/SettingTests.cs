@@ -54,8 +54,8 @@ public sealed class SettingTests : IAsyncLifetime
         Assert.Equal(TimeSpan.FromSeconds(90), Now.Wait);
         Assert.Equal(["soup", "cake"], Now.Menu);
         Assert.Equal("attic", Now.Kitchen!.Name);
-        Assert.Equal([new Role("9", "Cooks")], Now.Cooks);
-        Assert.Equal(new Agent("raven", "Old raven"), Now.Waiter);
+        Assert.Equal([new Role(TestBot.Cooks, "Cooks")], Now.Cooks);
+        Assert.Equal(new Agent(TestBot.Raven, "Old raven"), Now.Waiter);
         Assert.Equal("90", Order.ShowNow(Order.All[5]).ToString());
 
         await using TestBot again = await TestBot.StartAsync(bot.Folder, (IServiceCollection services) => services.AddCommands<TestCommands>());

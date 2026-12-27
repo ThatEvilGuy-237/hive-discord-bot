@@ -16,7 +16,7 @@ public sealed class AgentRunner(
     public async Task RunAsync(WaitingMessage asked, WhyItSpeaks why, CancellationToken stop)
     {
         bool byItself = why != WhyItSpeaks.Asked;
-        AgentAsk ask = new AgentAsk(diary.Agent, asked.Message, notes.Write(why, Now));
+        AgentAsk ask = new AgentAsk(asked.Agent, asked.Message, notes.Write(why, Now));
         try
         {
             AgentReply reply;

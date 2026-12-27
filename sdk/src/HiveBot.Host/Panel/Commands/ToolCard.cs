@@ -1,4 +1,5 @@
 using HiveBot.Host.Panel.Fields;
+using HiveBot.Ids;
 
 namespace HiveBot.Host.Panel.Commands;
 
@@ -7,5 +8,5 @@ public sealed record ToolCard(
     string About,
     bool IsOn,
     bool ReadsOnly,
-    IReadOnlyList<string> OnlyFor,
+    IReadOnlyList<AgentId> OnlyFor,
     IReadOnlyList<FieldView> Settings);

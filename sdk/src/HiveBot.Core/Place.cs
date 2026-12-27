@@ -1,13 +1,14 @@
 using System.Text.Json.Serialization;
+using HiveBot.Ids;
 using HiveBot.Settings;
 
 namespace HiveBot;
 
-public sealed record Place(string Id, string Name, PlaceKind Kind) : IPickable
+public sealed record Place(PlaceId Id, string Name, PlaceKind Kind) : IPickable
 {
-    public string? Parent { get; init; }
+    public PlaceId? Parent { get; init; }
 
-    public string? Server { get; init; }
+    public ServerId? Server { get; init; }
 
     public IReadOnlyList<string> HeardBy { get; init; } = [];
 
@@ -21,4 +22,6 @@ public sealed record Place(string Id, string Name, PlaceKind Kind) : IPickable
         PlaceKind.Practice => "practice room",
         _ => $"#{Name}",
     };
+
+    string IPickable.Id => Id.Text;
 }

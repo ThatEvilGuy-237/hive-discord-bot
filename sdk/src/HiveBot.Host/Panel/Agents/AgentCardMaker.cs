@@ -2,6 +2,7 @@ using Hive.Contracts.Agents;
 using HiveBot.Channels;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Hive;
+using HiveBot.Ids;
 
 namespace HiveBot.Host.Panel.Agents;
 
@@ -14,13 +15,13 @@ public sealed class AgentCardMaker(KnownAgents agents, ChannelStore channels, IA
 
     public AgentCard Describe(AgentView agent)
     {
-        string? picture = pictures.MarkOf(agent.Name);
+        string? picture = pictures.MarkOf(new AgentId(agent.Name));
         return new AgentCard(agent.Name, agent.DisplayName, agent.Remembers, agent.KnowsPeople, agent.Careful, agent.Problem, agent.Page, picture, ReadChannels(agent));
     }
 
     private IReadOnlyList<string> ReadChannels(AgentView agent)
     {
-        IEnumerable<ChannelSettings> mine = channels.All.Where((ChannelSettings channel) => channel.IsOn && channel.Agent == agent.Name);
+        IEnumerable<ChannelSettings> mine = channels.All.Where((ChannelSettings channel) => channel.IsOn && channel.Agent.Text == agent.Name);
         return [.. mine.Select((ChannelSettings channel) => channel.Name)];
     }
 }

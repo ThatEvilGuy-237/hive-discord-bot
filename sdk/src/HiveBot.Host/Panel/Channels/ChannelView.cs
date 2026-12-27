@@ -1,12 +1,13 @@
 using HiveBot.Channels;
+using HiveBot.Ids;
 
 namespace HiveBot.Host.Panel.Channels;
 
 public sealed record ChannelView(
-    string Id,
+    PlaceId Id,
     string Name,
     string? ServerName,
-    string Agent,
+    AgentId Agent,
     SpeakWay Way,
     bool ListensAlong,
     bool IsOn,

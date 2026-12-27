@@ -4,7 +4,7 @@ namespace HiveBot.Tests.Stage;
 
 public sealed class PretendPicks : IPickFinder
 {
-    public List<IPickable> Known { get; } = [TestBot.Attic, new Role("9", "Cooks"), new Agent("raven", "Old raven")];
+    public List<IPickable> Known { get; } = [TestBot.Attic, new Role(TestBot.Cooks, "Cooks"), new Agent(TestBot.Raven, "Old raven")];
 
     public IPickable? Find(SettingKind kind, string id)
     {

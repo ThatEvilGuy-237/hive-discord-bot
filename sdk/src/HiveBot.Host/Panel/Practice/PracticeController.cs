@@ -1,4 +1,5 @@
 using HiveBot.Host.Practice;
+using HiveBot.Ids;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HiveBot.Host.Panel.Practice;
@@ -21,7 +22,7 @@ public sealed class PracticeController(PracticeRoom room, PracticeSession sessio
             throw new PanelRefusedException("Choose an agent first.");
         }
 
-        session.Begin(body.Agent, body.Way);
+        session.Begin(new AgentId(body.Agent), body.Way);
         return room.Show();
     }
 

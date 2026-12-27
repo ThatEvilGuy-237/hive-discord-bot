@@ -6,7 +6,7 @@ using HiveBot.Speaking;
 
 namespace HiveBot.DiscordNet.Tests.Stage;
 
-public sealed class DiscordPlaces(ChannelStore channels, DiscordRooms rooms, DiscordGateway line) : IPlaces
+public sealed class DiscordPlaces(ChannelStore channels, DiscordRooms rooms, DiscordGateway gateway) : IPlaces
 {
     public ChannelSettings? SettingsOf(Place place)
     {
@@ -15,6 +15,6 @@ public sealed class DiscordPlaces(ChannelStore channels, DiscordRooms rooms, Dis
 
     public Task<IRoom?> RoomOfAsync(Place place, CancellationToken stop)
     {
-        return rooms.FindAsync(place, line.Client);
+        return rooms.FindAsync(place, gateway.Client);
     }
 }

@@ -3,6 +3,7 @@ using Hive.Client;
 using Hive.Contracts.Agents;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Hive;
+using HiveBot.Ids;
 
 namespace HiveBot.Host.Panel.Agents;
 
@@ -12,9 +13,9 @@ public sealed class AgentPictures(PictureStore chosen, KnownAgents agents, IHive
 
     private readonly ConcurrentDictionary<Guid, byte[]> fetched = new ConcurrentDictionary<Guid, byte[]>();
 
-    public string? MarkOf(string agent)
+    public string? MarkOf(AgentId agent)
     {
-        long? changed = chosen.ChangedAt(agent);
+        long? changed = chosen.ChangedAt(agent.Text);
         if (changed is not null)
         {
             return $"own-{changed}";
@@ -24,9 +25,9 @@ public sealed class AgentPictures(PictureStore chosen, KnownAgents agents, IHive
         return view?.Face ?? view?.Picture?.ToString("N");
     }
 
-    public async Task<byte[]?> ReadAsync(string agent, CancellationToken stop)
+    public async Task<byte[]?> ReadAsync(AgentId agent, CancellationToken stop)
     {
-        byte[]? chosenPicture = await chosen.ReadAsync(agent, stop);
+        byte[]? chosenPicture = await chosen.ReadAsync(agent.Text, stop);
         if (chosenPicture is not null)
         {
             return chosenPicture;
@@ -76,7 +77,7 @@ public sealed class AgentPictures(PictureStore chosen, KnownAgents agents, IHive
     {
         try
         {
-            return await hive.ReadPictureAsync(agent.Name, stop);
+            return await hive.ReadPictureAsync(new AgentId(agent.Name), stop);
         }
         catch (Exception away) when (away is HiveUnreachableException or HiveRefusedException or NoHiveException)
         {

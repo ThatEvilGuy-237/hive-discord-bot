@@ -1,5 +1,6 @@
 using HiveBot.DiscordNet.Servers;
 using HiveBot.Host.Settings;
+using HiveBot.Ids;
 using HiveBot.Questions;
 using Microsoft.AspNetCore.Mvc;
 
@@ -30,7 +31,7 @@ public sealed class SettingsController(SettingsViewMaker views, BotSettingsStore
         return await views.ReadAsync(stop);
     }
 
-    private AnswerRule RuleForRole(string? id)
+    private AnswerRule RuleForRole(RoleId? id)
     {
         RoleCard? role = id is null ? null : servers.FindRole(id);
         if (role is null)

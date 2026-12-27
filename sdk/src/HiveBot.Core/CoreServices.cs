@@ -5,6 +5,7 @@ using HiveBot.Commands.Standard;
 using HiveBot.Context;
 using HiveBot.Diaries;
 using HiveBot.Hive;
+using HiveBot.Ids;
 using HiveBot.Listening;
 using HiveBot.Questions;
 using HiveBot.Settings;
@@ -47,7 +48,7 @@ public static class CoreServices
     {
         services.AddScoped<TTools>();
         services.AddSettingsOf(typeof(TTools));
-        return services.AddSingleton(new ToolSet(typeof(TTools), onlyFor));
+        return services.AddSingleton(new ToolSet(typeof(TTools), [.. onlyFor.Select(AgentId.Of)]));
     }
 
     public static IServiceCollection AddSettings<TSettings>(this IServiceCollection services, string title) where TSettings : class

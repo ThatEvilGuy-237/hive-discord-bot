@@ -1,8 +1,10 @@
+using HiveBot.Ids;
+
 namespace HiveBot.DiscordNet.Rooms;
 
 public interface IAgentPictures
 {
-    string? MarkOf(string agent);
+    string? MarkOf(AgentId agent);
 
-    Task<byte[]?> ReadAsync(string agent, CancellationToken stop);
+    Task<byte[]?> ReadAsync(AgentId agent, CancellationToken stop);
 }

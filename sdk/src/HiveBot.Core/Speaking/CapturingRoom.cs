@@ -1,3 +1,4 @@
+using HiveBot.Ids;
 using HiveBot.Questions;
 
 namespace HiveBot.Speaking;
@@ -18,7 +19,7 @@ public sealed class CapturingRoom(IRoom real) : IRoom
         return caught.TrySetResult(speech.Text) ? Task.CompletedTask : real.SayAsync(speech, stop);
     }
 
-    public Task<string> AskAsync(OpenQuestion question, CancellationToken stop)
+    public Task<MessageId> AskAsync(OpenQuestion question, CancellationToken stop)
     {
         return real.AskAsync(question, stop);
     }

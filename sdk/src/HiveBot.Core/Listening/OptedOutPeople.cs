@@ -1,26 +1,28 @@
+using HiveBot.Ids;
+
 namespace HiveBot.Listening;
 
 public sealed class OptedOutPeople(EngineStorage storage) : IStore
 {
-    private readonly StoredList<string> people = new StoredList<string>(storage, "left-out");
+    private readonly StoredList<PersonId> people = new StoredList<PersonId>(storage, "left-out");
 
     public Task LoadAsync(CancellationToken stop)
     {
         return people.LoadAsync(stop);
     }
 
-    public bool Has(string person)
+    public bool Has(PersonId person)
     {
         return people.All.Contains(person);
     }
 
-    public Task AddAsync(string person, CancellationToken stop)
+    public Task AddAsync(PersonId person, CancellationToken stop)
     {
-        return people.PutAsync(person, (string known) => known == person, stop);
+        return people.PutAsync(person, (PersonId known) => known == person, stop);
     }
 
-    public Task RemoveAsync(string person, CancellationToken stop)
+    public Task RemoveAsync(PersonId person, CancellationToken stop)
     {
-        return people.RemoveAsync((string known) => known == person, stop);
+        return people.RemoveAsync((PersonId known) => known == person, stop);
     }
 }

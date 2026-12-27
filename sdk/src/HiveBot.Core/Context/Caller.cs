@@ -1,6 +1,8 @@
+using HiveBot.Ids;
+
 namespace HiveBot.Context;
 
-public sealed record Caller(Person Person, bool LooksAfterTheServer, IReadOnlyList<string> Roles)
+public sealed record Caller(Person Person, bool LooksAfterTheServer, IReadOnlyList<RoleId> Roles)
 {
     public bool Has(Role? role)
     {

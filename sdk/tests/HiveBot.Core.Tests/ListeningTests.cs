@@ -1,5 +1,6 @@
 using HiveBot.Channels;
 using HiveBot.Diaries;
+using HiveBot.Ids;
 using HiveBot.Listening;
 using HiveBot.Speaking;
 using HiveBot.Tests.Stage;
@@ -175,8 +176,8 @@ public sealed class ListeningTests : IAsyncLifetime
     [Fact]
     public async Task InPrivateQuickMessagesBecomeOneQuestion()
     {
-        await bot.UseAsync(SpeakWay.WhenAsked, false, true, ChannelSettings.PrivateTalks);
-        Place alone = new Place("dm-1", "Mira", PlaceKind.Private);
+        await bot.UseAsync(SpeakWay.WhenAsked, false, true, PlaceId.PrivateTalks);
+        Place alone = new Place(new PlaceId("dm-1"), "Mira", PlaceKind.Private);
         bot.Hive.Hold = new TaskCompletionSource();
         bot.Say(TestBot.Mira, "hi", true, alone);
         await TestBot.UntilAsync(() => bot.Hive.Asked.Count == 1);

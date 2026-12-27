@@ -1,3 +1,5 @@
+using HiveBot.Ids;
+
 namespace HiveBot.Channels;
 
 public sealed class ChannelStore(EngineStorage storage) : IStore, IChanges
@@ -13,7 +15,7 @@ public sealed class ChannelStore(EngineStorage storage) : IStore, IChanges
         return channels.LoadAsync(stop);
     }
 
-    public ChannelSettings? Find(string id)
+    public ChannelSettings? Find(PlaceId id)
     {
         return All.FirstOrDefault((ChannelSettings channel) => channel.Id == id);
     }
@@ -22,7 +24,7 @@ public sealed class ChannelStore(EngineStorage storage) : IStore, IChanges
     {
         if (place.IsPrivate)
         {
-            return Find(ChannelSettings.PrivateTalks);
+            return Find(PlaceId.PrivateTalks);
         }
 
         return Find(place.Id) ?? FindParent(place);
@@ -34,7 +36,7 @@ public sealed class ChannelStore(EngineStorage storage) : IStore, IChanges
         Changed?.Invoke();
     }
 
-    public async Task RemoveAsync(string id, CancellationToken stop)
+    public async Task RemoveAsync(PlaceId id, CancellationToken stop)
     {
         await channels.RemoveAsync((ChannelSettings channel) => channel.Id == id, stop);
         Changed?.Invoke();

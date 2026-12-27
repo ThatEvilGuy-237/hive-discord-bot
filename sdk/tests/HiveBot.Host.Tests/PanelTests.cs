@@ -11,6 +11,7 @@ using HiveBot.Host.Panel.Channels;
 using HiveBot.Host.Panel.Home;
 using HiveBot.Host.Panel.Settings;
 using HiveBot.Host.Tests.Stage;
+using HiveBot.Ids;
 using HiveBot.Questions;
 using PretendDiscord.World;
 
@@ -18,8 +19,8 @@ namespace HiveBot.Host.Tests;
 
 public sealed class PanelTests
 {
-    private const string Kitchen = "5000000000000000002";
-    private const string Hosts = "4000000000000000001";
+    private static readonly PlaceId Kitchen = new PlaceId("5000000000000000002");
+    private static readonly RoleId Hosts = new RoleId("4000000000000000001");
     private const string OnePixel = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
     [Fact]
@@ -54,9 +55,9 @@ public sealed class PanelTests
         Assert.Equal(["kitchen", "film-night", "planning"], view.Servers[0].Channels.Select((ChannelCard one) => one.Name));
         Assert.Contains("does not see this channel", await stage.RefusedAsync(HttpMethod.Put, "api/channels/99", new ChannelBody("raven", SpeakWay.Always, false, true)));
         ChannelView saved = await stage.AskAsync<ChannelView>(HttpMethod.Put, $"api/channels/{Kitchen}", new ChannelBody("raven", SpeakWay.SomethingToAdd, false, true));
-        Assert.Equal(new ChannelView(Kitchen, "kitchen", "The Night Shift", "raven", SpeakWay.SomethingToAdd, true, true, false, false), saved);
+        Assert.Equal(new ChannelView(Kitchen, "kitchen", "The Night Shift", new AgentId("raven"), SpeakWay.SomethingToAdd, true, true, false, false), saved);
 
-        await stage.Town.SayAsync(stage.Town.Servers[0].Members[0], stage.Town.FindRoom(Kitchen), $"<@{stage.Town.Bot.Id}> hi");
+        await stage.Town.SayAsync(stage.Town.Servers[0].Members[0], stage.Town.FindRoom(Kitchen.Text), $"<@{stage.Town.Bot.Id}> hi");
         await PanelStage.UntilAsync(() => stage.Town.Posts.Any((Post one) => one.Content == "Kraa."));
         HomeView home = await stage.ReadUntilAsync("api/home", (HomeView one) => one.Today.Answered == 1);
         Assert.Equal(DiscordStatus.On, home.Discord.Status);
@@ -68,7 +69,7 @@ public sealed class PanelTests
 
         await stage.RestartAsync();
         await stage.UntilConnectedAsync();
-        await stage.Get<ChannelStore>().SaveAsync(new ChannelSettings("99", "old-attic", "raven", SpeakWay.Always), CancellationToken.None);
+        await stage.Get<ChannelStore>().SaveAsync(new ChannelSettings(new PlaceId("99"), "old-attic", new AgentId("raven"), SpeakWay.Always), CancellationToken.None);
         home = await stage.ReadAsync<HomeView>("api/home");
         Assert.Equal(1, home.Today.Answered);
         Assert.Equal([false, true], home.Channels.Select((ChannelView one) => one.IsGone));
@@ -143,7 +144,7 @@ public sealed class PanelTests
         using StreamReader news = new StreamReader(await stage.Client.GetStreamAsync("api/live"));
         Assert.Equal("event: news", await news.ReadLineAsync());
         Assert.Equal("data: still-here", await news.ReadLineAsync());
-        await stage.DoAsync(HttpMethod.Put, $"api/channels/{ChannelSettings.PrivateTalks}", new ChannelBody("raven", SpeakWay.WhenAsked, false, true));
+        await stage.DoAsync(HttpMethod.Put, $"api/channels/{PlaceId.PrivateTalks}", new ChannelBody("raven", SpeakWay.WhenAsked, false, true));
         await news.ReadLineAsync();
         Assert.Equal("event: news", await news.ReadLineAsync());
         Assert.Equal("data: home", await news.ReadLineAsync());

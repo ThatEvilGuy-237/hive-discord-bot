@@ -1,5 +1,6 @@
 using Hive.Contracts.Runs;
 using Hive.Contracts.Runs.Events;
+using HiveBot.Ids;
 using HiveBot.Questions;
 
 namespace HiveBot.Hive;
@@ -8,7 +9,7 @@ public sealed class QuestionWriter(BotWords words, TimeProvider time)
 {
     private const int MostChoices = DiscordLimits.ButtonsInARow - 1;
 
-    public OpenQuestion Write(RunView run, string agent, Talk talk)
+    public OpenQuestion Write(RunView run, AgentId agent, Talk talk)
     {
         WaitView wait = FindWaitForAPerson(run);
         HiveWait place = new HiveWait(run.Id, wait.Id, wait.Token ?? string.Empty);

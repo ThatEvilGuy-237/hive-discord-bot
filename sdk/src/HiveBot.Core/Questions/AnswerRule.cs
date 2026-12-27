@@ -1,8 +1,9 @@
 using HiveBot.Context;
+using HiveBot.Ids;
 
 namespace HiveBot.Questions;
 
-public sealed record AnswerRule(WhoAnswers Who, string? Role = null, string? RoleName = null)
+public sealed record AnswerRule(WhoAnswers Who, RoleId? Role = null, string? RoleName = null)
 {
     public static AnswerRule Usual { get; } = new AnswerRule(WhoAnswers.TheAsker);
 

@@ -2,12 +2,12 @@ using Microsoft.Extensions.Logging;
 
 namespace HiveBot.Speaking;
 
-public sealed class RoomSpeaker(Place place, PlaceDiary diary, ILogger log)
+public sealed class RoomSpeaker(Place place, ILogger log)
 {
     public Task SayAsync(string text, WaitingMessage asked, CancellationToken stop)
     {
-        bool isAnAnswer = asked.Wants == Wants.AnAnswer && asked.Message.Id.Length > 0;
-        Speech speech = new Speech(text, diary.Agent, isAnAnswer ? asked.Message.Id : null);
+        bool isAnAnswer = asked.Wants == Wants.AnAnswer;
+        Speech speech = new Speech(text, asked.Agent, isAnAnswer ? asked.Message.Id : null);
         return asked.Room.SayAsync(speech, stop);
     }
 

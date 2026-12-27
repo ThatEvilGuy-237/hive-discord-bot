@@ -2,6 +2,7 @@ using HiveBot.Channels;
 using HiveBot.Context;
 using HiveBot.Diaries;
 using HiveBot.Hive;
+using HiveBot.Ids;
 using HiveBot.Listening;
 using HiveBot.Settings;
 using HiveBot.Speaking;
@@ -11,9 +12,11 @@ namespace HiveBot.Tests.Stage;
 
 public sealed class TestBot : IAsyncDisposable
 {
-    public static readonly Person Mira = new Person("1", "Mira");
-    public static readonly Person Jeff = new Person("2", "Jeff");
-    public static readonly Place Attic = new Place("77", "attic", PlaceKind.Channel);
+    public static readonly Person Mira = new Person(new PersonId("1"), "Mira");
+    public static readonly Person Jeff = new Person(new PersonId("2"), "Jeff");
+    public static readonly AgentId Raven = new AgentId("raven");
+    public static readonly RoleId Cooks = new RoleId("9");
+    public static readonly Place Attic = new Place(new PlaceId("77"), "attic", PlaceKind.Channel);
 
     private readonly TestFolder? ownFolder;
     private int messages;
@@ -58,9 +61,9 @@ public sealed class TestBot : IAsyncDisposable
         return Services.GetRequiredService<TService>();
     }
 
-    public Task UseAsync(SpeakWay way, bool listens = false, bool isOn = true, string id = "77")
+    public Task UseAsync(SpeakWay way, bool listens = false, bool isOn = true, PlaceId? place = null)
     {
-        ChannelSettings settings = new ChannelSettings(id, "attic", "raven", way);
+        ChannelSettings settings = new ChannelSettings(place ?? Attic.Id, "attic", Raven, way);
         return Get<ChannelStore>().SaveAsync(settings with { ListensAlong = listens, IsOn = isOn }, CancellationToken.None);
     }
 
@@ -70,7 +73,8 @@ public sealed class TestBot : IAsyncDisposable
         Place where = place ?? Attic;
         if (Get<ChannelStore>().Find(where) is ChannelSettings settings)
         {
-            Get<Listener>().Hear(new HeardMessage(id, where, from, text, toTheAgent, Time.GetUtcNow()), settings, Room);
+            HeardMessage message = new HeardMessage(where, from, text, toTheAgent, Time.GetUtcNow());
+            Get<Listener>().Hear(message with { Id = new MessageId(id) }, settings, Room);
         }
 
         return id;

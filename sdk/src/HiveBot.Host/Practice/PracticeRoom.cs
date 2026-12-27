@@ -1,5 +1,6 @@
 using HiveBot.Channels;
 using HiveBot.Host.Live;
+using HiveBot.Ids;
 using HiveBot.Questions;
 using HiveBot.Speaking;
 
@@ -15,7 +16,7 @@ public sealed class PracticeRoom(LiveUpdates live) : IRoom
     private int typing;
     private int lastNumber;
 
-    public static Place Place { get; } = new Place(Name, Name, PlaceKind.Practice) with { HeardBy = [Name] };
+    public static Place Place { get; } = new Place(new PlaceId(Name), Name, PlaceKind.Practice) with { HeardBy = [Name] };
 
     public ChannelSettings? Settings { get; private set; }
 
@@ -29,11 +30,11 @@ public sealed class PracticeRoom(LiveUpdates live) : IRoom
         }
     }
 
-    public void Begin(string agent, SpeakWay way)
+    public void Begin(AgentId agent, SpeakWay way)
     {
         lock (gate)
         {
-            Settings = ChannelSettings.Begin(Name, Name) with { Agent = agent, Way = way, ListensAlong = true };
+            Settings = ChannelSettings.Begin(Place.Id, Name, agent) with { Way = way, ListensAlong = true };
             lines.Clear();
         }
 
@@ -59,15 +60,15 @@ public sealed class PracticeRoom(LiveUpdates live) : IRoom
 
     public Task SayAsync(Speech speech, CancellationToken stop)
     {
-        Add(new PracticeLine(speech.Agent, speech.Text) with { IsAgent = true });
+        Add(new PracticeLine(speech.Agent.Text, speech.Text) with { IsAgent = true });
         return Task.CompletedTask;
     }
 
-    public Task<string> AskAsync(OpenQuestion question, CancellationToken stop)
+    public Task<MessageId> AskAsync(OpenQuestion question, CancellationToken stop)
     {
         PracticeQuestion shown = new PracticeQuestion(question.Id, question.IsYesOrNo, question.Choices, null);
-        Add(new PracticeLine(question.Agent, question.Text) with { IsAgent = true, Question = shown });
-        return Task.FromResult(question.Id.ToString("N"));
+        Add(new PracticeLine(question.Agent.Text, question.Text) with { IsAgent = true, Question = shown });
+        return Task.FromResult(new MessageId(question.Id.ToString("N")));
     }
 
     public Task CloseAsync(OpenQuestion question, string outcome, CancellationToken stop)

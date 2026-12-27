@@ -5,6 +5,7 @@ using Discord.Webhook;
 using Discord.WebSocket;
 using HiveBot.DiscordNet.Connection;
 using HiveBot.Hive;
+using HiveBot.Ids;
 using HiveBot.Questions;
 using HiveBot.Speaking;
 
@@ -24,16 +25,16 @@ public sealed class DiscordRoom(IMessageChannel channel, AgentWebhooks webhooks,
         return TryAsync(() => SpeakAsync(speech, stop));
     }
 
-    public async Task<string> AskAsync(OpenQuestion question, CancellationToken stop)
+    public async Task<MessageId> AskAsync(OpenQuestion question, CancellationToken stop)
     {
         IUserMessage? message = null;
         await TryAsync(async () => message = await SendQuestionAsync(question));
-        return message!.Id.ToString();
+        return new MessageId(message!.Id.ToString());
     }
 
     public async Task CloseAsync(OpenQuestion question, string outcome, CancellationToken stop)
     {
-        bool isShown = ulong.TryParse(question.MessageId, out ulong id);
+        bool isShown = ulong.TryParse(question.MessageId?.Text, out ulong id);
         if (isShown)
         {
             string text = $"{WriteQuestion(question)}\n-# {outcome}";
@@ -55,9 +56,9 @@ public sealed class DiscordRoom(IMessageChannel channel, AgentWebhooks webhooks,
         message.AllowedMentions = Quietly();
     }
 
-    private static MessageReference? ReferTo(string? message)
+    private static MessageReference? ReferTo(MessageId? message)
     {
-        bool isKnown = ulong.TryParse(message, out ulong id);
+        bool isKnown = ulong.TryParse(message?.Text, out ulong id);
         return isKnown ? new MessageReference(id, failIfNotExists: false) : null;
     }
 
@@ -94,7 +95,7 @@ public sealed class DiscordRoom(IMessageChannel channel, AgentWebhooks webhooks,
         }
     }
 
-    private async Task SpeakAsTheBotAsync(IReadOnlyList<string> parts, string? answerTo)
+    private async Task SpeakAsTheBotAsync(IReadOnlyList<string> parts, MessageId? answerTo)
     {
         MessageReference? reference = ReferTo(answerTo);
         foreach (string part in parts)
@@ -104,7 +105,7 @@ public sealed class DiscordRoom(IMessageChannel channel, AgentWebhooks webhooks,
         }
     }
 
-    private async Task<bool> TrySpeakingAsTheAgentAsync(DiscordWebhookClient webhook, IReadOnlyList<string> parts, string agent)
+    private async Task<bool> TrySpeakingAsTheAgentAsync(DiscordWebhookClient webhook, IReadOnlyList<string> parts, AgentId agent)
     {
         ulong? thread = channel is SocketThreadChannel ? channel.Id : null;
         try

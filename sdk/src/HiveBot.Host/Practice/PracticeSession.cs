@@ -2,6 +2,7 @@ using Hive.Client;
 using HiveBot.Channels;
 using HiveBot.Hive;
 using HiveBot.Host.Panel;
+using HiveBot.Ids;
 using HiveBot.Listening;
 using HiveBot.Speaking;
 
@@ -15,7 +16,7 @@ public sealed class PracticeSession(
     IHive hive,
     TimeProvider time)
 {
-    public void Begin(string agent, SpeakWay way)
+    public void Begin(AgentId agent, SpeakWay way)
     {
         workers.Of(PracticeRoom.Place).StartOver();
         room.Begin(agent, way);
@@ -52,12 +53,12 @@ public sealed class PracticeSession(
     private void SayAloud(Person person, string words, bool isForTheAgent)
     {
         ChannelSettings settings = room.Settings ?? throw new PanelRefusedException("Choose an agent first.");
-        HeardMessage message = new HeardMessage(string.Empty, PracticeRoom.Place, person, words, isForTheAgent, time.GetUtcNow());
+        HeardMessage message = new HeardMessage(PracticeRoom.Place, person, words, isForTheAgent, time.GetUtcNow());
         room.Add(new PracticeLine(person.Name, words));
         listener.Hear(message, settings, room);
     }
 
-    private async Task TryForgettingEverybodyAsync(string agent, CancellationToken stop)
+    private async Task TryForgettingEverybodyAsync(AgentId agent, CancellationToken stop)
     {
         try
         {

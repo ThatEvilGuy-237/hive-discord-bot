@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using HiveBot.Ids;
 using HiveBot.Questions;
 using HiveBot.Speaking;
 
@@ -30,11 +31,11 @@ public sealed class PretendRoom : IRoom
         return Task.CompletedTask;
     }
 
-    public Task<string> AskAsync(OpenQuestion question, CancellationToken stop)
+    public Task<MessageId> AskAsync(OpenQuestion question, CancellationToken stop)
     {
         said.Enqueue($"? {question.Text}");
         WhileItAsks?.Invoke();
-        return Task.FromResult("message-7");
+        return Task.FromResult(new MessageId("message-7"));
     }
 
     public Task CloseAsync(OpenQuestion question, string outcome, CancellationToken stop)

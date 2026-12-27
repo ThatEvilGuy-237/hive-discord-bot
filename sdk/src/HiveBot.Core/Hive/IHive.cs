@@ -1,4 +1,5 @@
 using Hive.Contracts.Agents;
+using HiveBot.Ids;
 using HiveBot.Listening;
 using HiveBot.Questions;
 
@@ -18,13 +19,13 @@ public interface IHive
 
     Task WithdrawAsync(OpenQuestion question, CancellationToken stop);
 
-    Task HearAsync(string agent, Place place, IReadOnlyList<HeardMessage> heard, CancellationToken stop);
+    Task HearAsync(AgentId agent, Place place, IReadOnlyList<HeardMessage> heard, CancellationToken stop);
 
-    Task<bool> ForgetAsync(string agent, string person, CancellationToken stop);
+    Task<bool> ForgetAsync(AgentId agent, PersonId person, CancellationToken stop);
 
     Task<IReadOnlyList<AgentView>> ListAgentsAsync(CancellationToken stop);
 
-    Task<byte[]?> ReadPictureAsync(string agent, CancellationToken stop);
+    Task<byte[]?> ReadPictureAsync(AgentId agent, CancellationToken stop);
 
     Task<AgentView> AddAgentAsync(NewAgentRequest wish, CancellationToken stop);
 }

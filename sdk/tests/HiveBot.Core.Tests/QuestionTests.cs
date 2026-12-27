@@ -114,7 +114,7 @@ public sealed class QuestionTests : IAsyncLifetime
     public async Task AQuestionSurvivesARestart()
     {
         OpenQuestion question = await AskAsync();
-        Assert.Equal("message-7", bot.Get<QuestionStore>().Find(question.Id)?.MessageId);
+        Assert.Equal("message-7", bot.Get<QuestionStore>().Find(question.Id)?.MessageId?.Text);
         await bot.Get<PlaceWorkers>().CloseAsync();
         await using TestBot again = await TestBot.StartAsync(bot.Folder);
         again.Get<PlaceWorkers>().ResumeOpenQuestions();
@@ -128,9 +128,9 @@ public sealed class QuestionTests : IAsyncLifetime
     public async Task TheOwnerDecidesWhoMayAnswer()
     {
         OpenQuestion question = await AskAsync();
-        Answers.Rule = new AnswerRule(WhoAnswers.OneRole, "9", "Hosts");
+        Answers.Rule = new AnswerRule(WhoAnswers.OneRole, TestBot.Cooks, "Hosts");
         Assert.Equal("Only somebody with the role Hosts can answer this.", Answers.FindRefusal(question.Id, MiraPresses));
-        Assert.Null(Answers.FindRefusal(question.Id, new Caller(TestBot.Jeff, false, ["9"])));
+        Assert.Null(Answers.FindRefusal(question.Id, new Caller(TestBot.Jeff, false, [TestBot.Cooks])));
         Assert.Null(Answers.FindRefusal(question.Id, new Caller(TestBot.Jeff, true, [])));
         Answers.Rule = new AnswerRule(WhoAnswers.Everybody);
         Assert.Null(Answers.FindRefusal(question.Id, JeffPresses));

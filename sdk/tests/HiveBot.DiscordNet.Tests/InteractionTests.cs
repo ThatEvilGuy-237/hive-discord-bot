@@ -1,6 +1,7 @@
 using HiveBot.Channels;
 using HiveBot.Commands;
 using HiveBot.DiscordNet.Tests.Stage;
+using HiveBot.Ids;
 using PretendDiscord.Payloads;
 using PretendDiscord.World;
 
@@ -17,7 +18,7 @@ public sealed class InteractionTests : IAsyncLifetime
 
     private DiscordStage stage = null!;
 
-    private Place Kitchen => new Place(stage.Kitchen.Id, "kitchen", PlaceKind.Channel);
+    private Place Kitchen => new Place(new PlaceId(stage.Kitchen.Id), "kitchen", PlaceKind.Channel);
 
     public async Task InitializeAsync()
     {
@@ -33,7 +34,7 @@ public sealed class InteractionTests : IAsyncLifetime
     [Fact]
     public async Task AYesIsAButton()
     {
-        stage.Hive.NextAsks(Kitchen, new Person(stage.Mira.Id, "Mira"), stage.Time.GetUtcNow(), "May I do this?\n**Bring to party**\nThing: crisps");
+        stage.Hive.NextAsks(Kitchen, new Person(new PersonId(stage.Mira.Id), "Mira"), stage.Time.GetUtcNow(), "May I do this?\n**Bring to party**\nThing: crisps");
         Post question = await AskAsync();
         Assert.Equal(["Yes, do it", "No"], question.Buttons.Select((Button one) => one.Label));
         await stage.Town.PressAsync(stage.Jeff, stage.Kitchen, question, "Yes, do it");
@@ -51,7 +52,7 @@ public sealed class InteractionTests : IAsyncLifetime
     [Fact]
     public async Task AQuestionWithChoicesTakesOneOrOwnWords()
     {
-        Person mira = new Person(stage.Mira.Id, "Mira");
+        Person mira = new Person(new PersonId(stage.Mira.Id), "Mira");
         stage.Hive.NextAsks(Kitchen, mira, stage.Time.GetUtcNow(), "Which size?", "Small", "Large");
         Post question = await AskAsync();
         Assert.Equal(["Small", "Large", "Something else"], question.Buttons.Select((Button one) => one.Label));
@@ -114,7 +115,7 @@ public sealed class InteractionTests : IAsyncLifetime
         Assert.Equal((true, "Only somebody who looks after this server can use this."), (refusal.IsHidden, refusal.Content));
         await stage.Town.CommandAsync(stage.Mira, stage.Kitchen, "close");
         Assert.Equal("The kitchen is closed.", (await stage.BotSaysAsync(2))[1].Content);
-        await stage.Get<CommandRuleStore>().SaveAsync(new CommandRule("close") with { Who = WhoMayUse.OneRole, Role = new Role(Hosts, "Hosts") }, CancellationToken.None);
+        await stage.Get<CommandRuleStore>().SaveAsync(new CommandRule("close") with { Who = WhoMayUse.OneRole, Role = new Role(new RoleId(Hosts), "Hosts") }, CancellationToken.None);
         await stage.Town.CommandAsync(stage.Kofi, stage.Kitchen, "close");
         Assert.Equal("The kitchen is closed.", (await stage.BotSaysAsync(3))[2].Content);
     }

@@ -1,5 +1,6 @@
 using HiveBot.Diaries;
 using HiveBot.Hive;
+using HiveBot.Ids;
 using HiveBot.Listening;
 using HiveBot.Questions;
 
@@ -66,7 +67,7 @@ public sealed class PendingQuestionHandler(Place place, BotTiming timing, Worker
     {
         Volatile.Write(ref hasReply, false);
         await services.Questions.SaveAsync(question, stop);
-        string message = await asked.Room.AskAsync(question, stop);
+        MessageId message = await asked.Room.AskAsync(question, stop);
         OpenQuestion shown = question with { MessageId = message };
         current = new PendingQuestion(shown, asked, byItself);
         current.ChecksElsewhereAt = Now + timing.CheckElsewhereEvery;
@@ -165,8 +166,8 @@ public sealed class PendingQuestionHandler(Place place, BotTiming timing, Worker
 
     private WaitingMessage RememberAsked(OpenQuestion question, IRoom room)
     {
-        HeardMessage message = new HeardMessage(string.Empty, place, question.Asker, question.Text, true, question.AskedAt);
-        return new WaitingMessage(message, Wants.AnAnswer, room);
+        HeardMessage message = new HeardMessage(place, question.Asker, question.Text, true, question.AskedAt);
+        return new WaitingMessage(message, question.Agent, Wants.AnAnswer, room);
     }
 
     private async Task<IRoom> CloseAsync(PendingQuestion pending, string outcome, CancellationToken stop)

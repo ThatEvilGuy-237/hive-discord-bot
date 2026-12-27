@@ -1,11 +1,12 @@
 using HiveBot.Diaries;
+using HiveBot.Ids;
 using Microsoft.Extensions.Logging;
 
 namespace HiveBot.Speaking;
 
 public sealed class PlaceDiary(Place place, Diary diary, ILogger log)
 {
-    public string Agent { get; set; } = string.Empty;
+    public AgentId? Agent { get; set; }
 
     public Task WriteAsync(DiaryKind kind, string text, Person? person = null, Guid? run = null)
     {

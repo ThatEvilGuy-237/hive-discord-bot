@@ -16,7 +16,7 @@ public sealed class DiscordRooms(AgentWebhooks webhooks, KnownAgents agents, Bot
 
     public async Task<IRoom?> FindAsync(Place place, DiscordSocketClient? client)
     {
-        bool isKnown = ulong.TryParse(place.Id, out ulong id);
+        bool isKnown = ulong.TryParse(place.Id.Text, out ulong id);
         if (!isKnown || client is null)
         {
             return null;

@@ -5,6 +5,7 @@ using Discord.Webhook;
 using Discord.WebSocket;
 using HiveBot.DiscordNet.Connection;
 using HiveBot.Hive;
+using HiveBot.Ids;
 using Microsoft.Extensions.Logging;
 
 namespace HiveBot.DiscordNet.Rooms;
@@ -33,7 +34,7 @@ public sealed class AgentWebhooks(
         return ours.Contains(webhook);
     }
 
-    public async Task<DiscordWebhookClient?> FindAsync(IMessageChannel channel, string agent, CancellationToken stop)
+    public async Task<DiscordWebhookClient?> FindAsync(IMessageChannel channel, AgentId agent, CancellationToken stop)
     {
         IIntegrationChannel? home = FindHome(channel);
         if (!IsOn || home is null)
@@ -54,7 +55,7 @@ public sealed class AgentWebhooks(
         return webhook!.Client;
     }
 
-    public void Forget(IMessageChannel channel, string agent)
+    public void Forget(IMessageChannel channel, AgentId agent)
     {
         IIntegrationChannel? home = FindHome(channel);
         if (home is not null)
@@ -74,7 +75,7 @@ public sealed class AgentWebhooks(
         return picture is null ? null : new MemoryStream(picture);
     }
 
-    private async Task<DiscordWebhookClient?> TryMakingAsync(IIntegrationChannel home, string agent, string name, CancellationToken stop)
+    private async Task<DiscordWebhookClient?> TryMakingAsync(IIntegrationChannel home, AgentId agent, string name, CancellationToken stop)
     {
         try
         {

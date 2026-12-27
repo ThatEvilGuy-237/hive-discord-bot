@@ -1,5 +1,6 @@
 using Hive.Client;
 using Hive.Contracts.Agents;
+using HiveBot.Ids;
 using HiveBot.Listening;
 using HiveBot.Questions;
 
@@ -38,12 +39,12 @@ public sealed class RetryingHive(IHive hive, TimeProvider time) : IHive
         return hive.WithdrawAsync(question, stop);
     }
 
-    public Task HearAsync(string agent, Place place, IReadOnlyList<HeardMessage> heard, CancellationToken stop)
+    public Task HearAsync(AgentId agent, Place place, IReadOnlyList<HeardMessage> heard, CancellationToken stop)
     {
         return hive.HearAsync(agent, place, heard, stop);
     }
 
-    public Task<bool> ForgetAsync(string agent, string person, CancellationToken stop)
+    public Task<bool> ForgetAsync(AgentId agent, PersonId person, CancellationToken stop)
     {
         return hive.ForgetAsync(agent, person, stop);
     }
@@ -53,7 +54,7 @@ public sealed class RetryingHive(IHive hive, TimeProvider time) : IHive
         return hive.ListAgentsAsync(stop);
     }
 
-    public Task<byte[]?> ReadPictureAsync(string agent, CancellationToken stop)
+    public Task<byte[]?> ReadPictureAsync(AgentId agent, CancellationToken stop)
     {
         return hive.ReadPictureAsync(agent, stop);
     }

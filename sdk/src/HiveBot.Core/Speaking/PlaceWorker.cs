@@ -30,7 +30,7 @@ public sealed class PlaceWorker
         diary = new PlaceDiary(place, services.Diary, services.Log);
         joinIn = new JoinInTimer(timing);
         overheard = new OverheardSender(place, timing, services, diary);
-        RoomSpeaker speaker = new RoomSpeaker(place, diary, services.Log);
+        RoomSpeaker speaker = new RoomSpeaker(place, services.Log);
         pending = new PendingQuestionHandler(place, timing, services, diary, speaker);
         agent = new AgentRunner(new AgentNotes(place, timing), services, diary, joinIn, pending, speaker);
     }
@@ -145,7 +145,7 @@ public sealed class PlaceWorker
         HeardMessage message = heard.Message;
         diary.Agent = heard.Settings.Agent;
         Wants wants = FindWhatItWants(heard);
-        messages.Add(new WaitingMessage(message, wants, heard.Room));
+        messages.Add(new WaitingMessage(message, heard.Settings.Agent, wants, heard.Room));
         if (wants != Wants.Nothing)
         {
             return;

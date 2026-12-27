@@ -4,6 +4,7 @@ using HiveBot.DiscordNet.Rooms;
 using HiveBot.Hive;
 using HiveBot.Host.Connections;
 using HiveBot.Host.Web;
+using HiveBot.Ids;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HiveBot.Host.Panel.Agents;
@@ -37,7 +38,7 @@ public sealed class AgentsController(
     [HttpGet("{name}/picture")]
     public async Task<IActionResult> Picture(string name, CancellationToken stop)
     {
-        byte[]? picture = await pictures.ReadAsync(name, stop);
+        byte[]? picture = await pictures.ReadAsync(new AgentId(name), stop);
         return picture is null ? NotFound() : File(picture, KindOf(picture));
     }
 

@@ -16,7 +16,7 @@ public sealed class AgentClient(Talk talk, IPlaces places, Listener listener, Bo
             return words.NobodyHere;
         }
 
-        HeardMessage message = new HeardMessage(string.Empty, talk.Place, talk.Person, question, true, time.GetUtcNow());
+        HeardMessage message = new HeardMessage(talk.Place, talk.Person, question, true, time.GetUtcNow());
         CapturingRoom capturing = new CapturingRoom(room);
         listener.Hear(message, settings, capturing);
         return await capturing.Answer.WaitAsync(stop);
@@ -30,6 +30,6 @@ public sealed class AgentClient(Talk talk, IPlaces places, Listener listener, Bo
             return settings;
         }
 
-        return elsewhere is null ? null : ChannelSettings.Begin(talk.Place.Id, talk.Place.Name) with { Agent = elsewhere.Id };
+        return elsewhere is null ? null : ChannelSettings.Begin(talk.Place.Id, talk.Place.Name, elsewhere.Id);
     }
 }

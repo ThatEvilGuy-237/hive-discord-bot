@@ -2,6 +2,7 @@ using HiveBot.Channels;
 using HiveBot.Commands;
 using HiveBot.Context;
 using HiveBot.Hive;
+using HiveBot.Ids;
 using HiveBot.Listening;
 using HiveBot.Tests.Stage;
 using Microsoft.Extensions.DependencyInjection;
@@ -81,7 +82,7 @@ public sealed class CommandTests : IAsyncLifetime
     [Fact]
     public async Task WhereNoAgentTalksAnotherOneCanAnswer()
     {
-        bot.Get<OrderSettings>().Waiter = new Agent("raven", "Old raven");
+        bot.Get<OrderSettings>().Waiter = new Agent(TestBot.Raven, "Old raven");
         bot.Hive.NextSays("Worms, mostly.");
         Assert.Equal("Worms, mostly.", await AskAsync("what do ravens eat?"));
     }
@@ -91,12 +92,12 @@ public sealed class CommandTests : IAsyncLifetime
     {
         Assert.Equal("Only somebody who looks after this server can use this.", await UseAsync("close", Mira));
         Assert.Equal("The kitchen is closed.", await UseAsync("close", new Caller(TestBot.Jeff, true, [])));
-        await RuleAsync(new CommandRule("close") with { Who = WhoMayUse.OneRole, Role = new Role("9", "Cooks") });
+        await RuleAsync(new CommandRule("close") with { Who = WhoMayUse.OneRole, Role = new Role(TestBot.Cooks, "Cooks") });
         Assert.Equal("Only somebody with the role Cooks can use this.", await UseAsync("close", Mira));
-        Assert.Equal("The kitchen is closed.", await UseAsync("close", new Caller(TestBot.Mira, false, ["9"])));
-        await RuleAsync(new CommandRule("close") with { OnlyIn = [new Place("5", "kitchen", PlaceKind.Channel), new Place("6", "bar", PlaceKind.Channel)] });
+        Assert.Equal("The kitchen is closed.", await UseAsync("close", new Caller(TestBot.Mira, false, [TestBot.Cooks])));
+        await RuleAsync(new CommandRule("close") with { OnlyIn = [new Place(new PlaceId("5"), "kitchen", PlaceKind.Channel), new Place(new PlaceId("6"), "bar", PlaceKind.Channel)] });
         Assert.Equal("This works in #kitchen, #bar.", await UseAsync("close", Mira));
-        Assert.Equal("The kitchen is closed.", await UseAsync("close", Mira, new Place("8", "orders", PlaceKind.Thread) with { Parent = "5" }));
+        Assert.Equal("The kitchen is closed.", await UseAsync("close", Mira, new Place(new PlaceId("8"), "orders", PlaceKind.Thread) with { Parent = new PlaceId("5") }));
     }
 
     [Fact]

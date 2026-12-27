@@ -1,6 +1,7 @@
 using Discord;
 using Discord.WebSocket;
 using HiveBot.DiscordNet.Rooms;
+using HiveBot.Ids;
 using HiveBot.Listening;
 
 namespace HiveBot.DiscordNet.Messages;
@@ -28,8 +29,9 @@ public sealed class MessageReader(AgentWebhooks webhooks)
             return null;
         }
 
-        string heard = text.Length == 0 ? OnlyNamed : text.Shorten(LongestText);
-        return new HeardMessage(said.Id.ToString(), place, PersonMaker.Of(said.Author), heard, isForTheAgent, said.Timestamp);
+        string words = text.Length == 0 ? OnlyNamed : text.Shorten(LongestText);
+        HeardMessage heard = new HeardMessage(place, PersonMaker.Of(said.Author), words, isForTheAgent, said.Timestamp);
+        return heard with { Id = new MessageId(said.Id.ToString()) };
     }
 
     private static bool IsSaidByAPerson(SocketUserMessage message)
