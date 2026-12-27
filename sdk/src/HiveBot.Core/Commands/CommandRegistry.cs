@@ -1,5 +1,6 @@
 using HiveBot.Context;
 using HiveBot.Diaries;
+using HiveBot.Texts;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HiveBot.Commands;
@@ -74,13 +75,13 @@ public sealed class CommandRegistry
 
     private string SayForWhomItIs(CommandRule rule)
     {
-        return rule.Role is null ? words.CommandNotForYou : words.CommandNotForYourRole.Fill("name", rule.Role.Name);
+        return rule.Role is null ? words.CommandNotForYou : words.CommandNotForYourRole.Fill(Mark.Name, rule.Role.Name);
     }
 
     private string SayWhereItWorks(CommandRule rule)
     {
         IEnumerable<string> places = rule.OnlyIn.Select((Place place) => place.Label);
-        return words.CommandNotHere.Fill("name", string.Join(", ", places));
+        return words.CommandNotHere.Fill(Mark.Name, string.Join(", ", places));
     }
 
     private async Task<CommandAnswer> RunAsync(CommandInfo command, IReadOnlyDictionary<string, object> given, Talk talk, CancellationToken stop)

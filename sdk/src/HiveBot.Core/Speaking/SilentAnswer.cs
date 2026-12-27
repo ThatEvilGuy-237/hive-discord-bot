@@ -2,7 +2,7 @@ namespace HiveBot.Speaking;
 
 public static class SilentAnswer
 {
-    private const string Words = "nothing to add";
+    public const string Words = "nothing to add";
     private const int LongestSilence = 30;
 
     public static bool IsSilent(string text)

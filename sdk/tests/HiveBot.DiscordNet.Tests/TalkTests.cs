@@ -3,6 +3,7 @@ using HiveBot.DiscordNet.Rooms;
 using HiveBot.DiscordNet.Tests.Stage;
 using HiveBot.Hive;
 using HiveBot.Ids;
+using HiveBot.Storage;
 using PretendDiscord.World;
 
 namespace HiveBot.DiscordNet.Tests;
@@ -140,6 +141,6 @@ public sealed class TalkTests : IAsyncLifetime
         await stage.UseAsync(stage.Kitchen, SpeakWay.WhenAsked);
         stage.Town.RefusesPosts = stage.Kitchen.Id;
         await stage.Town.SayAsync(stage.Mira, stage.Kitchen, $"{Raven} hi");
-        await stage.UntilAsync(() => stage.Get<HiveBot.Diaries.Diary>().All.Any((HiveBot.Diaries.DiaryEntry one) => one.Text.Contains("may not write", StringComparison.Ordinal)));
+        await stage.UntilAsync(() => stage.Get<HiveBot.Diaries.Diary>().All.Any((HiveBot.Diaries.DiaryEntry entry) => entry.Text.Contains("may not write", StringComparison.Ordinal)));
     }
 }

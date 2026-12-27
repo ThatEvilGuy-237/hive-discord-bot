@@ -23,12 +23,12 @@ const { trouble, run } = useWork()
 const roles = computed(() => {
   const { roles: known, answers } = props.settings
   if (known.length === 0 && answers.role) return [{ title: '', choices: [{ id: answers.role, label: answers.roleName ?? 'That role' }] }]
-  return [...new Set(known.map((one) => one.serverName))].map((title) => ({ title, choices: known.filter((one) => one.serverName === title).map((one) => ({ id: one.id, label: one.name })) }))
+  return [...new Set(known.map((role) => role.serverName))].map((title) => ({ title, choices: known.filter((role) => role.serverName === title).map((role) => ({ id: role.id, label: role.name })) }))
 })
 
-watch([who, role], async ([now, one]) => {
-  if (now === 'one-role' && !one) return
-  const fresh = await run(() => api.changeAnswers(now, now === 'one-role' ? one : undefined))
+watch([who, role], async ([now, chosen]) => {
+  if (now === 'one-role' && !chosen) return
+  const fresh = await run(() => api.changeAnswers(now, now === 'one-role' ? chosen : undefined))
   if (fresh) emit('changed', fresh)
 })
 </script>

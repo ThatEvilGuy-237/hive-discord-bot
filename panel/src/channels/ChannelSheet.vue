@@ -10,11 +10,11 @@ import type { Channel, ChannelsView } from '~/shapes.ts'
 import { bodyOf, draftOf, PRIVATE } from './channel-draft.ts'
 import ChannelForm from './ChannelForm.vue'
 
-const props = defineProps<{ view: ChannelsView; channel: Channel | null; id: string; wanted?: string }>()
+const props = defineProps<{ view: ChannelsView; channel: Channel | null; id?: string; wanted?: string }>()
 const emit = defineEmits<{ close: []; changed: [] }>()
 
 const sheet = useTemplateRef('sheet')
-const draft = ref(draftOf(props.channel, props.id, props.view.agents, props.wanted))
+const draft = ref(draftOf(props.channel, props.id ?? '', props.view.agents, props.wanted))
 const asksAgain = ref(false)
 const { isBusy, trouble, run } = useWork()
 

@@ -19,9 +19,9 @@ public sealed class PracticeTests
         await stage.DoAsync(HttpMethod.Post, Lines, new PracticeWords("Mira", "what a day", false));
         await stage.DoAsync(HttpMethod.Post, Lines, new PracticeWords("Jeff", "raven?", true));
         PracticeView view = await UntilAsync(stage, 3);
-        Assert.Equal(["Mira: what a day", "Jeff: raven?", "raven: Kraa."], view.Lines.Select((PracticeLine one) => $"{one.Name}: {one.Text}"));
-        Assert.Single(stage.Hive.Asked, (string one) => one.StartsWith("POST /api/v1/agents/raven/channels/practice/lines", StringComparison.Ordinal));
-        string run = Assert.Single(stage.Hive.Asked, (string one) => one.StartsWith("POST /api/v1/agents/raven/runs", StringComparison.Ordinal));
+        Assert.Equal(["Mira: what a day", "Jeff: raven?", "raven: Kraa."], view.Lines.Select((PracticeLine line) => $"{line.Name}: {line.Text}"));
+        Assert.Single(stage.Hive.Asked, (string text) => text.StartsWith("POST /api/v1/agents/raven/channels/practice/lines", StringComparison.Ordinal));
+        string run = Assert.Single(stage.Hive.Asked, (string text) => text.StartsWith("POST /api/v1/agents/raven/runs", StringComparison.Ordinal));
         Assert.Contains("\"channel\":\"practice\"", run);
         Assert.Contains("bring_to_party", run);
 
@@ -39,6 +39,6 @@ public sealed class PracticeTests
 
     private static Task<PracticeView> UntilAsync(PanelStage stage, int lines)
     {
-        return stage.ReadUntilAsync("api/practice", (PracticeView one) => one.Lines.Count >= lines && !one.IsTyping);
+        return stage.ReadUntilAsync("api/practice", (PracticeView view) => view.Lines.Count >= lines && !view.IsTyping);
     }
 }

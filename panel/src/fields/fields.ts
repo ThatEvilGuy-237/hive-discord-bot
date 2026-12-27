@@ -1,5 +1,5 @@
 import type { ChoiceGroup } from '~/parts/picks.ts'
-import type { AvailableChoices, Draft, Field, FieldValue, Picked } from '~/shapes.ts'
+import type { AvailableChoices, Draft, Field, FieldValue, Picked, PickKind } from '~/shapes.ts'
 import { counted } from '../words.ts'
 
 type Kept = Field['value']
@@ -8,14 +8,14 @@ const isPick = (value: unknown): value is Picked => typeof value === 'object' &&
 const same = (one: FieldValue, other: FieldValue) => JSON.stringify(one) === JSON.stringify(other)
 
 export function plainOf(value: Kept): FieldValue {
-  if (Array.isArray(value)) return value.map((one) => (isPick(one) ? one.id : one))
+  if (Array.isArray(value)) return value.map((item) => (isPick(item) ? item.id : item))
   return isPick(value) ? value.id : value
 }
 
-export const draftOf = (fields: Field[]): Draft => Object.fromEntries(fields.map((one) => [one.name, plainOf(one.value)]))
+export const draftOf = (fields: Field[]): Draft => Object.fromEntries(fields.map((field) => [field.name, plainOf(field.value)]))
 
 export function changesOf(fields: Field[], draft: Draft): Draft {
-  return Object.fromEntries(fields.filter((one) => !same(plainOf(one.value), draft[one.name] ?? null)).map((one) => [one.name, draft[one.name] ?? null]))
+  return Object.fromEntries(fields.filter((field) => !same(plainOf(field.value), draft[field.name] ?? null)).map((field) => [field.name, draft[field.name] ?? null]))
 }
 
 export interface FieldSection {
@@ -24,7 +24,7 @@ export interface FieldSection {
 }
 
 export function sectionsOf(fields: Field[]): FieldSection[] {
-  return [...new Set(fields.map((one) => one.group ?? ''))].map((title) => ({ title, fields: fields.filter((one) => (one.group ?? '') === title) }))
+  return [...new Set(fields.map((field) => field.group ?? ''))].map((title) => ({ title, fields: fields.filter((field) => (field.group ?? '') === title) }))
 }
 
 export const UNITS = [
@@ -36,10 +36,10 @@ export const UNITS = [
 
 export type UnitName = (typeof UNITS)[number]['name']
 
-export const secondsIn = (unit: UnitName) => UNITS.find((one) => one.name === unit)!.seconds
+export const secondsIn = (unit: UnitName) => UNITS.find((known) => known.name === unit)!.seconds
 
 export function unitOf(seconds: number): UnitName {
-  return UNITS.findLast((one) => seconds >= one.seconds && seconds % one.seconds === 0)?.name ?? 'second'
+  return UNITS.findLast((unit) => seconds >= unit.seconds && seconds % unit.seconds === 0)?.name ?? 'second'
 }
 
 export function timeWords(seconds: number): string {
@@ -47,7 +47,7 @@ export function timeWords(seconds: number): string {
   return counted(seconds / secondsIn(unit), unit)
 }
 
-export const changedIn = (fields: Field[]) => fields.filter((one) => !same(plainOf(one.value), plainOf(one.usual))).length
+export const changedIn = (fields: Field[]) => fields.filter((field) => !same(plainOf(field.value), plainOf(field.usual))).length
 
 export function backWords(field: Field, now: FieldValue): string | null {
   const usual = plainOf(field.usual)
@@ -69,21 +69,23 @@ export function rangeWords(field: Limits): string | undefined {
 
 const keptPicks = (value: Kept): Picked[] => (Array.isArray(value) ? value.filter(isPick) : isPick(value) ? [value] : [])
 
-function groupsIn(kind: Field['kind'], available: AvailableChoices): ChoiceGroup[] {
-  if (kind === 'agent') return [{ title: '', choices: available.agents.map((one) => ({ id: one.name, label: one.displayName })) }]
-  if (kind === 'role') return available.servers.map((server) => ({ title: server.name, choices: server.roles.map((one) => ({ id: one.id, label: one.name })) }))
+function groupsIn(kind: PickKind, available: AvailableChoices): ChoiceGroup[] {
+  if (kind === 'agent') return [{ title: '', choices: available.agents.map((agent) => ({ id: agent.name, label: agent.displayName })) }]
+  if (kind === 'role') return available.servers.map((server) => ({ title: server.name, choices: server.roles.map((role) => ({ id: role.id, label: role.name })) }))
   return available.servers.flatMap((server) =>
-    [...new Set(server.channels.map((one) => one.group ?? ''))].map((group) => ({
+    [...new Set(server.channels.map((channel) => channel.group ?? ''))].map((group) => ({
       title: [server.name, group].filter(Boolean).join(' · '),
-      choices: server.channels.filter((one) => (one.group ?? '') === group).map((one) => ({ id: one.id, label: `#${one.name}` })),
+      choices: server.channels.filter((channel) => (channel.group ?? '') === group).map((channel) => ({ id: channel.id, label: `#${channel.name}` })),
     })),
   )
 }
 
-export function picksOf(kind: Field['kind'], value: Kept, available: AvailableChoices): ChoiceGroup[] {
-  const groups = groupsIn(kind, available).filter((one) => one.choices.length > 0)
-  const known = new Set(groups.flatMap((group) => group.choices.map((one) => one.id)))
-  const gone = keptPicks(value).filter((one) => !known.has(one.id))
+export const isPickKind = (kind: Field['kind']): kind is PickKind => kind === 'channel' || kind === 'role' || kind === 'agent'
+
+export function picksOf(kind: PickKind, value: Kept, available: AvailableChoices): ChoiceGroup[] {
+  const groups = groupsIn(kind, available).filter((group) => group.choices.length > 0)
+  const known = new Set(groups.flatMap((group) => group.choices.map((choice) => choice.id)))
+  const gone = keptPicks(value).filter((pick) => !known.has(pick.id))
   const sign = kind === 'channel' ? '#' : ''
-  return gone.length === 0 ? groups : [...groups, { title: 'Not there any more', choices: gone.map((one) => ({ id: one.id, label: `${sign}${one.name} (gone)` })) }]
+  return gone.length === 0 ? groups : [...groups, { title: 'Not there any more', choices: gone.map((pick) => ({ id: pick.id, label: `${sign}${pick.name} (gone)` })) }]
 }

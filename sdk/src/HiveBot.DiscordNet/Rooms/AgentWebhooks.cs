@@ -6,6 +6,7 @@ using Discord.WebSocket;
 using HiveBot.DiscordNet.Connection;
 using HiveBot.Hive;
 using HiveBot.Ids;
+using HiveBot.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace HiveBot.DiscordNet.Rooms;

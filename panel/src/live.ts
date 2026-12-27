@@ -11,7 +11,7 @@ let line: EventSource | null = null
 let wasAway = false
 let isWatching = false
 
-const tell = (what: News) => listeners.get(what)?.forEach((one) => one())
+const tell = (what: News) => listeners.get(what)?.forEach((listener) => listener())
 const isNeeded = () => [...listeners.values()].some((group) => group.size > 0)
 
 function open() {

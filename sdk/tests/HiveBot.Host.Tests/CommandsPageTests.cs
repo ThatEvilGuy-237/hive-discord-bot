@@ -25,16 +25,16 @@ public sealed class CommandsPageTests
     {
         await using PanelStage stage = await PanelStage.StartAsync();
         CommandsView view = await stage.ReadAsync<CommandsView>(Commands);
-        Assert.Equal(["ask", "order", "secret", "close", "break", "about", "forget-me", "listen-again"], view.Commands.Select((CommandCard one) => one.Name));
-        Assert.Equal([false, false, false, false, false, true, true, true], view.Commands.Select((CommandCard one) => one.IsAlwaysThere));
+        Assert.Equal(["ask", "order", "secret", "close", "break", "about", "forget-me", "listen-again"], view.Commands.Select((CommandCard command) => command.Name));
+        Assert.Equal([false, false, false, false, false, true, true, true], view.Commands.Select((CommandCard command) => command.IsAlwaysThere));
         CommandCard order = view.Commands[1];
-        Assert.Equal(["what", "how-many = 1", "size = Large", "warm = False"], order.Options.Select((OptionCard one) => one.IsNeeded ? one.Name : $"{one.Name} = {one.Usual}"));
+        Assert.Equal(["what", "how-many = 1", "size = Large", "warm = False"], order.Options.Select((OptionCard option) => option.IsNeeded ? option.Name : $"{option.Name} = {option.Usual}"));
         Assert.Equal(11, order.Settings.Count);
         FieldView most = order.Settings[1];
         Assert.Equal(("most", "Most of one thing", "For one person.", SettingKind.WholeNumber, 1, 10, "5"), (most.Name, most.Title, most.Hint, most.Kind, most.Least, most.Most, most.Value.ToString()));
         Assert.Equal(WhoMayUse.Caretakers, view.Commands[3].Who);
-        Assert.Equal(["show_party_list", "bring_to_party"], view.Tools.Select((ToolCard one) => one.Name));
-        Assert.All(view.Tools, (ToolCard one) => Assert.True(one.IsOn));
+        Assert.Equal(["show_party_list", "bring_to_party"], view.Tools.Select((ToolCard tool) => tool.Name));
+        Assert.All(view.Tools, (ToolCard tool) => Assert.True(tool.IsOn));
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public sealed class CommandsPageTests
 
         await stage.RestartAsync();
         await stage.UntilConnectedAsync();
-        CommandCard kept = (await stage.ReadAsync<CommandsView>(Commands)).Commands.Single((CommandCard one) => one.Name == "order");
+        CommandCard kept = (await stage.ReadAsync<CommandsView>(Commands)).Commands.Single((CommandCard command) => command.Name == "order");
         Assert.Equal((true, WhoMayUse.OneRole, "7", "5"), (kept.IsOn, kept.Who, kept.Settings[1].Value.ToString(), kept.Settings[1].Usual.ToString()));
     }
 
@@ -82,8 +82,8 @@ public sealed class CommandsPageTests
         Assert.False(saved.IsOn);
         await stage.DoAsync(HttpMethod.Put, "api/practice", new PracticeBody("raven", SpeakWay.WhenAsked));
         await stage.DoAsync(HttpMethod.Post, "api/practice/lines", new PracticeWords("Mira", "I bring crisps", true));
-        await stage.ReadUntilAsync("api/practice", (PracticeView one) => one.Lines.Count == 2);
-        string run = Assert.Single(stage.Hive.Asked, (string one) => one.StartsWith("POST /api/v1/agents/raven/runs", StringComparison.Ordinal));
+        await stage.ReadUntilAsync("api/practice", (PracticeView view) => view.Lines.Count == 2);
+        string run = Assert.Single(stage.Hive.Asked, (string text) => text.StartsWith("POST /api/v1/agents/raven/runs", StringComparison.Ordinal));
         Assert.Contains("show_party_list", run);
         Assert.DoesNotContain("bring_to_party", run);
     }
@@ -93,13 +93,13 @@ public sealed class CommandsPageTests
     {
         await using PanelStage stage = await PanelStage.StartAsync();
         SettingsFormsView view = await stage.ReadAsync<SettingsFormsView>("api/settings-forms");
-        Assert.Equal(["How patient it is", "What the bot itself says"], view.All.Select((SettingsCard one) => one.Title));
+        Assert.Equal(["How patient it is", "What the bot itself says"], view.All.Select((SettingsCard card) => card.Title));
         FieldView pause = view.All[0].Settings[0];
         Assert.Equal((SettingKind.Time, "20", 3), (pause.Kind, pause.Value.ToString(), pause.Least));
         SettingsCard saved = await stage.AskAsync<SettingsCard>(HttpMethod.Put, "api/settings-forms/bot-words", Given("""{ "wentWrong": "Dat ging mis." }"""));
-        Assert.Equal("Dat ging mis.", saved.Settings.Single((FieldView one) => one.Name == "wentWrong").Value.ToString());
+        Assert.Equal("Dat ging mis.", saved.Settings.Single((FieldView field) => field.Name == "wentWrong").Value.ToString());
         await stage.DoAsync(HttpMethod.Post, "api/practice/lines", new PracticeWords("Mira", "/break", false));
-        PracticeView practice = await stage.ReadUntilAsync("api/practice", (PracticeView one) => one.Lines.Count == 2);
+        PracticeView practice = await stage.ReadUntilAsync("api/practice", (PracticeView view) => view.Lines.Count == 2);
         Assert.Equal("Dat ging mis.", practice.Lines[1].Text);
         Assert.Contains("no settings called", await stage.RefusedAsync(HttpMethod.Put, "api/settings-forms/nothing", Given("{}")));
     }

@@ -16,15 +16,17 @@ const route = useRoute()
 const router = useRouter()
 const { value: view, trouble, refresh } = useRemote('channels', api.channels, 'home')
 const { trouble: turning, run } = useWork()
-const open = ref<string | null>(null)
+const openId = ref<string | null>(null)
+const isAdding = ref(false)
 
-const places = computed(() => view.value?.channels.filter((one) => !one.isPrivate) ?? [])
-const servers = computed(() => [...new Set(places.value.map((one) => one.serverName ?? 'Elsewhere'))].map((name) => ({ name, channels: places.value.filter((one) => (one.serverName ?? 'Elsewhere') === name) })))
-const alone = computed(() => view.value?.channels.find((one) => one.isPrivate))
-const chosen = computed(() => view.value?.channels.find((one) => one.id === open.value) ?? null)
+const serverOf = (channel: Channel) => channel.serverName ?? 'Elsewhere'
+const places = computed(() => view.value?.channels.filter((channel) => !channel.isPrivate) ?? [])
+const servers = computed(() => [...new Set(places.value.map(serverOf))].map((name) => ({ name, channels: places.value.filter((channel) => serverOf(channel) === name) })))
+const alone = computed(() => view.value?.channels.find((channel) => channel.isPrivate))
+const chosen = computed(() => view.value?.channels.find((channel) => channel.id === openId.value) ?? null)
 const isOnAServer = computed(() => (view.value?.servers.length ?? 0) > 0)
 
-const agentOf = (channel: Channel) => view.value?.agents.find((one) => one.name === channel.agent)
+const agentOf = (channel: Channel) => view.value?.agents.find((agent) => agent.name === channel.agent)
 const isWithoutAgent = (channel: Channel) => (view.value?.agents.length ?? 0) > 0 && !agentOf(channel)
 
 async function turn(channel: Channel, isOn: boolean) {
@@ -35,7 +37,8 @@ async function turn(channel: Channel, isOn: boolean) {
 const wanted = computed(() => (typeof route.query.add === 'string' ? route.query.add : undefined))
 
 function close() {
-  open.value = null
+  openId.value = null
+  isAdding.value = false
   if (route.fullPath !== '/channels') void router.replace('/channels')
 }
 
@@ -43,8 +46,8 @@ watch(
   [view, () => route.query.open, wanted],
   ([known, place, agent]) => {
     if (!known) return
-    if (typeof place === 'string') open.value = place
-    else if (agent && isOnAServer.value) open.value = ''
+    if (typeof place === 'string') openId.value = place
+    else if (agent && isOnAServer.value) isAdding.value = true
   },
   { immediate: true },
 )
@@ -53,7 +56,7 @@ watch(
 <template>
   <div class="page">
     <PageHead title="Channels" line="Where your agents talk, and when.">
-      <PushButton v-if="isOnAServer && places.length > 0" look="main" icon="plus" @click="open = ''">Add a channel</PushButton>
+      <PushButton v-if="isOnAServer && places.length > 0" look="main" icon="plus" @click="isAdding = true">Add a channel</PushButton>
     </PageHead>
     <TroubleNote v-if="trouble ?? turning" :words="(trouble ?? turning)!" />
 
@@ -63,27 +66,27 @@ watch(
         <PushButton to="/practice" icon="bubble">Practice room</PushButton>
       </EmptyNote>
       <EmptyNote v-else-if="places.length === 0" title="Choose its first channel" words="Until then it is quiet everywhere.">
-        <PushButton look="main" icon="plus" @click="open = ''">Add a channel</PushButton>
+        <PushButton look="main" icon="plus" @click="isAdding = true">Add a channel</PushButton>
       </EmptyNote>
 
       <section v-for="server in servers" :key="server.name">
         <h2>{{ server.name }}</h2>
         <ul>
-          <ChannelRow v-for="channel in server.channels" :key="channel.id" :channel="channel" :agent="agentOf(channel)" :is-without-agent="isWithoutAgent(channel)" @open="open = channel.id" @turn="(isOn) => turn(channel, isOn)" />
+          <ChannelRow v-for="channel in server.channels" :key="channel.id" :channel="channel" :agent="agentOf(channel)" :is-without-agent="isWithoutAgent(channel)" @open="openId = channel.id" @turn="(isOn) => turn(channel, isOn)" />
         </ul>
       </section>
 
       <section v-if="isOnAServer || alone">
         <h2>Alone with somebody</h2>
         <ul v-if="alone">
-          <ChannelRow :channel="alone" :agent="agentOf(alone)" :is-without-agent="isWithoutAgent(alone)" @open="open = PRIVATE" @turn="(isOn) => turn(alone!, isOn)" />
+          <ChannelRow :channel="alone" :agent="agentOf(alone)" :is-without-agent="isWithoutAgent(alone)" @open="openId = PRIVATE" @turn="(isOn) => turn(alone!, isOn)" />
         </ul>
         <div v-else class="closed">
           <p>Private messages to your bot stay without an answer.</p>
-          <PushButton @click="open = PRIVATE">Answer them too</PushButton>
+          <PushButton @click="openId = PRIVATE">Answer them too</PushButton>
         </div>
       </section>
-      <ChannelSheet v-if="open !== null && (open === '' || open === PRIVATE || chosen)" :key="open" :id="open" :view="view" :channel="chosen" :wanted="wanted" @close="close" @changed="refresh" />
+      <ChannelSheet v-if="isAdding || openId === PRIVATE || chosen" :key="openId ?? 'new'" :id="openId ?? undefined" :view="view" :channel="chosen" :wanted="wanted" @close="close" @changed="refresh" />
     </template>
   </div>
 </template>

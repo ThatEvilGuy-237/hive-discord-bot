@@ -39,7 +39,7 @@ public sealed class RoomsController(Town town) : PretendController(town)
     [HttpGet("webhooks")]
     public IActionResult Hooks(string room)
     {
-        return Town.AllowsHooks ? Ok(Town.Hooks.Where((Hook one) => one.Room == room).Select((Hook one) => one.Describe(Town))) : NotAllowed();
+        return Town.AllowsHooks ? Ok(Town.Hooks.Where((Hook hook) => hook.Room == room).Select((Hook hook) => hook.Describe(Town))) : NotAllowed();
     }
 
     [HttpPost("webhooks")]

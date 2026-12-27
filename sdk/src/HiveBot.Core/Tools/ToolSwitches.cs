@@ -1,3 +1,5 @@
+using HiveBot.Storage;
+
 namespace HiveBot.Tools;
 
 public sealed class ToolSwitches(EngineStorage storage) : IStore, IChanges

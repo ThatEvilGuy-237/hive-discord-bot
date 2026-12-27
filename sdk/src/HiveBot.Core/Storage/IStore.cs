@@ -1,4 +1,4 @@
-namespace HiveBot;
+namespace HiveBot.Storage;
 
 public interface IStore
 {

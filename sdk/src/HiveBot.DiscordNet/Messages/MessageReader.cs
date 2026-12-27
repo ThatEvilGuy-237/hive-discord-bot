@@ -3,6 +3,7 @@ using Discord.WebSocket;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Ids;
 using HiveBot.Listening;
+using HiveBot.Texts;
 
 namespace HiveBot.DiscordNet.Messages;
 
@@ -64,23 +65,23 @@ public sealed class MessageReader(AgentWebhooks webhooks)
 
     private static string Describe(Attachment file)
     {
-        return $"({KindOf(file)}: {file.Filename})";
+        return $"({KindOf(file).ToWord()}: {file.Filename})";
     }
 
-    private static string KindOf(Attachment file)
+    private static AttachmentKind KindOf(Attachment file)
     {
         string type = file.ContentType ?? string.Empty;
         if (type.StartsWith("image/", StringComparison.Ordinal))
         {
-            return "picture";
+            return AttachmentKind.Picture;
         }
 
         if (type.StartsWith("audio/", StringComparison.Ordinal))
         {
-            return "sound";
+            return AttachmentKind.Sound;
         }
 
-        return type.StartsWith("video/", StringComparison.Ordinal) ? "video" : "file";
+        return type.StartsWith("video/", StringComparison.Ordinal) ? AttachmentKind.Video : AttachmentKind.File;
     }
 
     private bool IsOurs(IUserMessage message, ulong me)

@@ -22,8 +22,8 @@ const end = useTemplateRef('end')
 const speaker = ref('')
 const start = typeof route.query.write === 'string' ? route.query.write : undefined
 
-const usable = computed(() => view.value?.agents.filter((one) => !one.problem) ?? [])
-const agent = computed(() => view.value?.agents.find((one) => one.name === room.value?.agent))
+const usable = computed(() => view.value?.agents.filter((known) => !known.problem) ?? [])
+const agent = computed(() => view.value?.agents.find((known) => known.name === room.value?.agent))
 const hint = computed(() => {
   if (room.value?.way === 'something-to-add') return 'Let two of them talk to each other. After a pause of four seconds it thinks about joining in. On Discord that takes twenty.'
   return room.value?.way === 'always' ? 'It answers everything you write here.' : 'Talk to it, or let the others talk to each other first. Your own commands work too, like /roll.'
@@ -47,7 +47,7 @@ async function answer(question: string, isYes: boolean, words?: string) {
 
 watch([usable, room], ([agents, now]) => {
   if (!now || agents.length === 0 || isBusy.value || refused.value) return
-  const wanted = agents.find((one) => one.name === route.query.agent)?.name
+  const wanted = agents.find((known) => known.name === route.query.agent)?.name
   if (!now.agent || (wanted && wanted !== now.agent && !speaker.value)) void begin(wanted ?? agents[0]!.name, now.way)
 })
 
@@ -75,7 +75,7 @@ watch(
           <span>Agent</span>
           <PickBox>
             <select :value="room.agent" @change="(event) => begin((event.target as HTMLSelectElement).value, room!.way)">
-              <option v-for="one in usable" :key="one.name" :value="one.name">{{ one.displayName }}</option>
+              <option v-for="choice in usable" :key="choice.name" :value="choice.name">{{ choice.displayName }}</option>
             </select>
           </PickBox>
         </label>

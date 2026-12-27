@@ -18,6 +18,6 @@ internal static class AnswerWriter
             return RunAnswer.GoOn;
         }
 
-        return RunAnswer.Instead(TextFiles.Read("said-no").Fill("name", reply.By.Name));
+        return RunAnswer.Instead(TextFiles.Read(TextFile.SaidNo).Fill(Mark.Name, reply.By.Name));
     }
 }

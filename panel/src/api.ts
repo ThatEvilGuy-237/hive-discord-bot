@@ -38,7 +38,7 @@ async function ask<T>(method: string, path: string, body?: unknown): Promise<T> 
   throw new Refusal(given?.title ?? 'That did not work. Try it again.', answer.status)
 }
 
-const one = encodeURIComponent
+const inPath = encodeURIComponent
 
 export const api = {
   start: () => ask<StartView>('GET', 'start'),
@@ -51,16 +51,16 @@ export const api = {
   diary: (before: number) => ask<DiaryEntry[]>('GET', `diary?before=${before}`),
 
   channels: () => ask<ChannelsView>('GET', 'channels'),
-  saveChannel: (id: string, body: ChannelBody) => ask<Channel>('PUT', `channels/${one(id)}`, body),
-  removeChannel: (id: string) => ask<void>('DELETE', `channels/${one(id)}`),
+  saveChannel: (id: string, body: ChannelBody) => ask<Channel>('PUT', `channels/${inPath(id)}`, body),
+  removeChannel: (id: string) => ask<void>('DELETE', `channels/${inPath(id)}`),
 
   commands: () => ask<CommandsView>('GET', 'commands'),
-  saveCommand: (name: string, body: CommandBody) => ask<Command>('PUT', `commands/${one(name)}`, body),
-  saveTool: (name: string, isOn: boolean, settings?: Draft) => ask<Tool>('PUT', `tools/${one(name)}`, { isOn, settings }),
+  saveCommand: (name: string, body: CommandBody) => ask<Command>('PUT', `commands/${inPath(name)}`, body),
+  saveTool: (name: string, isOn: boolean, settings?: Draft) => ask<Tool>('PUT', `tools/${inPath(name)}`, { isOn, settings }),
 
   agents: () => ask<AgentsView>('GET', 'agents'),
   makeAgent: (wish: NewAgent) => ask<Agent>('POST', 'agents', wish),
-  changeFace: (agent: string, picture: Blob) => ask<void>('PUT', `agents/${one(agent)}/picture`, picture),
+  changeFace: (agent: string, picture: Blob) => ask<void>('PUT', `agents/${inPath(agent)}/picture`, picture),
 
   practice: () => ask<PracticeView>('GET', 'practice'),
   beginPractice: (agent: string, way: SpeakWay) => ask<PracticeView>('PUT', 'practice', { agent, way }),
@@ -74,7 +74,7 @@ export const api = {
   removeLook: () => ask<LookView>('DELETE', 'look'),
 
   settingsForms: () => ask<SettingsFormsView>('GET', 'settings-forms'),
-  saveSettingsForm: (name: string, changes: Draft) => ask<SettingsCard>('PUT', `settings-forms/${one(name)}`, changes),
+  saveSettingsForm: (name: string, changes: Draft) => ask<SettingsCard>('PUT', `settings-forms/${inPath(name)}`, changes),
 
   settings: () => ask<SettingsView>('GET', 'settings'),
   useDiscord: (token: string) => ask<SettingsView>('PUT', 'settings/discord', { token }),

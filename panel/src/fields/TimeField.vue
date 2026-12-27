@@ -41,7 +41,7 @@ watch(isInRange, (isRight) => box.value?.setCustomValidity(isRight ? '' : `${ran
       <input :id="id" ref="box" v-model="amount" class="box" type="number" inputmode="decimal" min="0" step="any" :required="!field.mayBeEmpty" :aria-describedby="`${id}-range`">
       <PickBox class="unit">
         <select class="box" :value="unit" :aria-label="`${field.title}: seconds, minutes, hours or days`" @change="use">
-          <option v-for="one in UNITS" :key="one.name" :value="one.name">{{ one.name }}{{ amount === 1 ? '' : 's' }}</option>
+          <option v-for="known in UNITS" :key="known.name" :value="known.name">{{ known.name }}{{ amount === 1 ? '' : 's' }}</option>
         </select>
       </PickBox>
       <span :id="`${id}-range`" class="range">{{ range }}</span>

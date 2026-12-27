@@ -1,12 +1,12 @@
 import { DESIGNS, designFrom, FONTS, isSameDesign, stackOf, tokensOf, type Design } from '@evil-ui/design'
 
-export const titleOf = (design: Design) => DESIGNS.find((one) => isSameDesign(designFrom(one), design))?.title ?? 'Your own'
+export const titleOf = (design: Design) => DESIGNS.find((known) => isSameDesign(designFrom(known), design))?.title ?? 'Your own'
 
 const plainName = (stack: string) => stack.split(',')[0]!.replaceAll(/["']/g, '').trim()
 
 export function fontChoices(now: string) {
-  const known = FONTS.map((one) => ({ value: one.name, title: one.name, font: one.stack }))
-  return known.some((one) => one.value === now) ? known : [...known, { value: now, title: plainName(now), font: stackOf(now) }]
+  const known = FONTS.map((font) => ({ value: font.name, title: font.name, font: font.stack }))
+  return known.some((font) => font.value === now) ? known : [...known, { value: now, title: plainName(now), font: stackOf(now) }]
 }
 
 export interface Moved {

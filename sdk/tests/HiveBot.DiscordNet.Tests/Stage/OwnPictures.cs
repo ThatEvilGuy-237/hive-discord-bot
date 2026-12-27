@@ -1,5 +1,6 @@
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Ids;
+using HiveBot.Storage;
 
 namespace HiveBot.DiscordNet.Tests.Stage;
 

@@ -6,6 +6,8 @@ public sealed record PracticeLine(string Name, string Text)
 
     public bool IsAgent { get; init; }
 
+    public bool IsCommand { get; init; }
+
     public bool IsOnlyForYou { get; init; }
 
     public PracticeQuestion? Question { get; init; }

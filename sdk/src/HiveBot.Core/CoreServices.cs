@@ -10,6 +10,7 @@ using HiveBot.Listening;
 using HiveBot.Questions;
 using HiveBot.Settings;
 using HiveBot.Speaking;
+using HiveBot.Storage;
 using HiveBot.Tools;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;

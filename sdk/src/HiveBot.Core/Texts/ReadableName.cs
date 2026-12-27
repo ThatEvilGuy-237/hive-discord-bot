@@ -1,4 +1,4 @@
-namespace HiveBot;
+namespace HiveBot.Texts;
 
 public static class ReadableName
 {

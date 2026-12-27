@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace HiveBot;
+namespace HiveBot.Storage;
 
 public sealed partial class PictureStore
 {

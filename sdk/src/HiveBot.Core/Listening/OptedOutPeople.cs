@@ -1,4 +1,5 @@
 using HiveBot.Ids;
+using HiveBot.Storage;
 
 namespace HiveBot.Listening;
 

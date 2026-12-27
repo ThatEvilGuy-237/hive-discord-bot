@@ -30,12 +30,12 @@ public sealed class CommandTests : IAsyncLifetime
     [Fact]
     public void AMethodIsACommand()
     {
-        CommandInfo order = Assert.Single(Commands.All, (CommandInfo one) => one.Name == "order");
-        Assert.Equal(["what", "how-many", "size", "warm"], order.Options.Select((OptionInfo one) => one.Name));
-        Assert.Equal([OptionKind.Text, OptionKind.WholeNumber, OptionKind.Text, OptionKind.YesOrNo], order.Options.Select((OptionInfo one) => one.Kind));
-        Assert.Equal([true, false, false, false], order.Options.Select((OptionInfo one) => one.IsNeeded));
+        CommandInfo order = Assert.Single(Commands.All, (CommandInfo command) => command.Name == "order");
+        Assert.Equal(["what", "how-many", "size", "warm"], order.Options.Select((OptionInfo option) => option.Name));
+        Assert.Equal([OptionKind.Text, OptionKind.WholeNumber, OptionKind.Text, OptionKind.YesOrNo], order.Options.Select((OptionInfo option) => option.Kind));
+        Assert.Equal([true, false, false, false], order.Options.Select((OptionInfo option) => option.IsNeeded));
         Assert.Equal(["Small", "Large"], order.Options[2].Choices);
-        Assert.Equal(["about", "ask", "break", "close", "forget-me", "listen-again", "order", "secret"], Commands.All.Select((CommandInfo one) => one.Name).Order());
+        Assert.Equal(["about", "ask", "break", "close", "forget-me", "listen-again", "order", "secret"], Commands.All.Select((CommandInfo command) => command.Name).Order());
     }
 
     [Theory]
@@ -106,9 +106,9 @@ public sealed class CommandTests : IAsyncLifetime
         await RuleAsync(new CommandRule("close") with { IsOn = false });
         await RuleAsync(new CommandRule("about") with { IsOn = false });
         Assert.Equal("There is no command /close.", await UseAsync("close", new Caller(TestBot.Jeff, true, [])));
-        Assert.Equal(["about", "ask", "break", "forget-me", "listen-again", "order", "secret"], Commands.On.Select((CommandInfo one) => one.Name).Order());
+        Assert.Equal(["about", "ask", "break", "forget-me", "listen-again", "order", "secret"], Commands.On.Select((CommandInfo command) => command.Name).Order());
         await using TestBot again = await TestBot.StartAsync(bot.Folder, (IServiceCollection services) => services.AddCommands<TestCommands>());
-        Assert.DoesNotContain(again.Get<CommandRegistry>().On, (CommandInfo one) => one.Name == "close");
+        Assert.DoesNotContain(again.Get<CommandRegistry>().On, (CommandInfo command) => command.Name == "close");
     }
 
     [Fact]

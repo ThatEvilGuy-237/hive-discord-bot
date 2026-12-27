@@ -31,7 +31,7 @@ public sealed class OptionInfo
 
     public IReadOnlyList<string> Choices { get; }
 
-    public string? Usual => usual is null ? null : Convert.ToString(usual, CultureInfo.InvariantCulture);
+    public object? Usual => type.IsEnum ? usual?.ToString() : usual;
 
     public object? Read(object? given)
     {

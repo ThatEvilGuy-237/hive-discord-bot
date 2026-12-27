@@ -3,6 +3,7 @@ using HiveBot.Hive;
 using HiveBot.Ids;
 using HiveBot.Listening;
 using HiveBot.Questions;
+using HiveBot.Texts;
 
 namespace HiveBot.Speaking;
 
@@ -190,10 +191,10 @@ public sealed class PendingQuestionHandler(Place place, BotTiming timing, Worker
     {
         if (!question.IsYesOrNo)
         {
-            return services.Words.SaidWords.Fill("name", reply.By.Name).Fill("words", reply.Words ?? string.Empty);
+            return services.Words.SaidWords.Fill(Mark.Name, reply.By.Name).Fill(Mark.Words, reply.Words ?? string.Empty);
         }
 
         string sentence = reply.IsYes ? services.Words.SaidYes : services.Words.SaidNo;
-        return sentence.Fill("name", reply.By.Name);
+        return sentence.Fill(Mark.Name, reply.By.Name);
     }
 }

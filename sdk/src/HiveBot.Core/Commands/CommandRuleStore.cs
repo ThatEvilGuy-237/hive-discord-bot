@@ -1,3 +1,5 @@
+using HiveBot.Storage;
+
 namespace HiveBot.Commands;
 
 public sealed class CommandRuleStore(EngineStorage storage) : IStore, IChanges

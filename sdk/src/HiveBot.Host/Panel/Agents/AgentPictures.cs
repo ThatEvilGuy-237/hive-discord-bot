@@ -4,6 +4,7 @@ using Hive.Contracts.Agents;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Hive;
 using HiveBot.Ids;
+using HiveBot.Storage;
 
 namespace HiveBot.Host.Panel.Agents;
 

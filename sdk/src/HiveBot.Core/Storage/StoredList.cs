@@ -1,4 +1,4 @@
-namespace HiveBot;
+namespace HiveBot.Storage;
 
 public sealed class StoredList<TItem>(BotStorage storage, string name)
 {

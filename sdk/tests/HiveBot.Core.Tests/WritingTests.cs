@@ -6,6 +6,7 @@ using HiveBot.Hive;
 using HiveBot.Ids;
 using HiveBot.Questions;
 using HiveBot.Tests.Stage;
+using HiveBot.Texts;
 
 namespace HiveBot.Tests;
 
@@ -52,6 +53,12 @@ public sealed class WritingTests
         Assert.Same(RunAnswer.GoOn, AnswerWriter.Write(permission, QuestionReply.Yes(permission.Id, Talk.Person)));
         Assert.NotSame(RunAnswer.GoOn, AnswerWriter.Write(permission, QuestionReply.No(permission.Id, Talk.Person)));
         Assert.NotSame(RunAnswer.GoOn, AnswerWriter.Write(permission with { IsYesOrNo = false }, QuestionReply.Yes(permission.Id, Talk.Person)));
+    }
+
+    [Fact]
+    public void EveryTextForAModelIsThere()
+    {
+        Assert.All(Enum.GetValues<TextFile>(), (TextFile file) => Assert.NotEmpty(TextFiles.Read(file)));
     }
 
     [Theory]

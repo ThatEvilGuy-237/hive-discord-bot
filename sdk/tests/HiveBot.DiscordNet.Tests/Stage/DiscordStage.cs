@@ -74,7 +74,7 @@ public sealed class DiscordStage : IAsyncDisposable
 
     public Room RoomCalled(string name)
     {
-        return Town.Servers[0].Rooms.First((Room one) => one.Name == name);
+        return Town.Servers[0].Rooms.First((Room room) => room.Name == name);
     }
 
     public async Task ConnectAsync()
@@ -120,6 +120,6 @@ public sealed class DiscordStage : IAsyncDisposable
 
     private IReadOnlyList<Post> FromTheBot()
     {
-        return [.. Town.Posts.Where((Post post) => Town.Servers[0].Members.All((Member one) => one.Id != post.Author))];
+        return [.. Town.Posts.Where((Post post) => Town.Servers[0].Members.All((Member member) => member.Id != post.Author))];
     }
 }

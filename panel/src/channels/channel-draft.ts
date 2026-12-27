@@ -8,8 +8,8 @@ export interface Draft extends ChannelBody {
 }
 
 function firstOf(agents: Agent[], wanted?: string) {
-  const usable = agents.filter((one) => !one.problem)
-  return (usable.find((one) => one.name === wanted) ?? usable[0])?.name ?? ''
+  const usable = agents.filter((agent) => !agent.problem)
+  return (usable.find((agent) => agent.name === wanted) ?? usable[0])?.name ?? ''
 }
 
 export function draftOf(channel: Channel | null, id: string, agents: Agent[], wanted?: string): Draft {
@@ -29,13 +29,13 @@ function choiceOf(channel: ServerChannel): Choice {
 }
 
 export function choicesIn(view: ChannelsView): ChoiceGroup[] {
-  const taken = new Set(view.channels.map((one) => one.id))
+  const taken = new Set(view.channels.map((channel) => channel.id))
   const groups: ChoiceGroup[] = []
   for (const server of view.servers) {
     for (const channel of server.channels) {
       if (taken.has(channel.id)) continue
       const title = [server.name, channel.group].filter(Boolean).join(' · ')
-      const group = groups.find((one) => one.title === title) ?? { title, choices: [] }
+      const group = groups.find((known) => known.title === title) ?? { title, choices: [] }
       if (group.choices.length === 0) groups.push(group)
       group.choices.push(choiceOf(channel))
     }
@@ -43,4 +43,4 @@ export function choicesIn(view: ChannelsView): ChoiceGroup[] {
   return groups
 }
 
-export const channelNamed = (view: ChannelsView, id: string) => view.servers.flatMap((one) => one.channels).find((one) => one.id === id)
+export const channelNamed = (view: ChannelsView, id: string) => view.servers.flatMap((server) => server.channels).find((channel) => channel.id === id)

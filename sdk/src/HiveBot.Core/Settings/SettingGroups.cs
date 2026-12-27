@@ -1,4 +1,4 @@
-namespace HiveBot;
+namespace HiveBot.Settings;
 
 internal static class SettingGroups
 {

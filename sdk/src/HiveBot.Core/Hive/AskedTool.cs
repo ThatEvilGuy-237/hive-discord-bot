@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Hive.Contracts.Runs.Events;
+using HiveBot.Texts;
 
 namespace HiveBot.Hive;
 

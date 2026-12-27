@@ -1,5 +1,6 @@
 using HiveBot.Context;
 using HiveBot.Speaking;
+using HiveBot.Texts;
 
 namespace HiveBot.Questions;
 
@@ -40,9 +41,9 @@ public sealed class AnswerReceiver(QuestionStore openQuestions, PlaceWorkers wor
     {
         if (Rule.Who == WhoAnswers.OneRole)
         {
-            return words.NotForYourRole.Fill("name", Rule.RoleName ?? string.Empty);
+            return words.NotForYourRole.Fill(Mark.Name, Rule.RoleName ?? string.Empty);
         }
 
-        return words.NotForYou.Fill("name", question.Asker.Name);
+        return words.NotForYou.Fill(Mark.Name, question.Asker.Name);
     }
 }

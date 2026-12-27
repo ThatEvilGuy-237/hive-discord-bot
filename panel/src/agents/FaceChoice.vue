@@ -10,9 +10,9 @@ const name = useId()
   <fieldset>
     <legend>Its face</legend>
     <div>
-      <label v-for="one in FACES" :key="one" :title="one">
-        <input v-model="face" type="radio" :name="name" :value="one">
-        <img :src="`/faces/${one}.png`" :alt="one" width="64" height="64">
+      <label v-for="choice in FACES" :key="choice" :title="choice">
+        <input v-model="face" type="radio" :name="name" :value="choice">
+        <img :src="`/faces/${choice}.png`" :alt="choice" width="64" height="64">
       </label>
     </div>
   </fieldset>

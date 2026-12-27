@@ -9,6 +9,8 @@ export type WhoMayUse = 'everybody' | 'caretakers' | 'one-role'
 export type OptionKind = 'text' | 'whole-number' | 'number' | 'yes-or-no' | 'person'
 export type FieldKind = 'switch' | 'whole-number' | 'number' | 'text' | 'secret' | 'choice' | 'time' | 'list' | 'channel' | 'role' | 'agent'
 
+export type PickKind = Extract<FieldKind, 'channel' | 'role' | 'agent'>
+
 export interface StartView {
   isNew: boolean
   isSignedIn: boolean
@@ -51,7 +53,7 @@ export interface Agent {
   problem?: string
   page?: string
   picture?: string
-  channels: string[]
+  channels: { name: string; isPrivate: boolean }[]
 }
 
 export interface DiaryEntry {
@@ -150,7 +152,7 @@ export interface Option {
   about: string
   kind: OptionKind
   isNeeded: boolean
-  usual?: string
+  usual?: string | number | boolean
   choices: string[]
 }
 
@@ -229,6 +231,7 @@ export interface PracticeLine {
   number: number
   name: string
   isAgent: boolean
+  isCommand: boolean
   text: string
   isOnlyForYou: boolean
   question?: { id: string; isYesOrNo: boolean; choices: string[]; outcome?: string }

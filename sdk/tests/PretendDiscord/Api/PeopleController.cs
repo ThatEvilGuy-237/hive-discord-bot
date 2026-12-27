@@ -19,7 +19,7 @@ public sealed class PeopleController(Town town) : ControllerBase
     [HttpPost("press")]
     public async Task<IActionResult> Press(string who, string room, string button)
     {
-        Post asked = town.Posts.Last((Post one) => one.Buttons.Any((Button each) => each.Label == button));
+        Post asked = town.Posts.Last((Post post) => post.Buttons.Any((Button each) => each.Label == button));
         await town.PressAsync(PersonCalled(who), PlaceCalled(room), asked, button);
         return NoContent();
     }
@@ -27,16 +27,16 @@ public sealed class PeopleController(Town town) : ControllerBase
     [HttpGet("posts")]
     public IReadOnlyList<PostCard> Posts()
     {
-        return [.. town.Posts.Select((Post post) => new PostCard(post.Room, post.Author, post.Content, post.AnswerTo, [.. post.Buttons.Select((Button one) => one.Label)]))];
+        return [.. town.Posts.Select((Post post) => new PostCard(post.Room, post.Author, post.Content, post.AnswerTo, [.. post.Buttons.Select((Button button) => button.Label)]))];
     }
 
     private Member PersonCalled(string name)
     {
-        return town.Servers[0].Members.First((Member one) => one.Name == name);
+        return town.Servers[0].Members.First((Member member) => member.Name == name);
     }
 
     private Room PlaceCalled(string name)
     {
-        return name == Alone ? new Room("6000000000000000001", string.Empty, Room.Private) : town.Servers[0].Rooms.First((Room one) => one.Name == name);
+        return name == Alone ? new Room("6000000000000000001", string.Empty, Room.Private) : town.Servers[0].Rooms.First((Room room) => room.Name == name);
     }
 }

@@ -32,7 +32,7 @@ public sealed class TroubleTests : IAsyncLifetime
         bot.Hive.NextFails("There is no key for Claude yet.");
         bot.Say(TestBot.Mira, "raven?", true);
         await bot.SaysAsync($"[m1] {Sorry}", $"[m2] {Sorry}");
-        Assert.Equal(["The Hive at hive.test did not answer.", "There is no key for Claude yet."], bot.Diary.Select((DiaryEntry one) => one.Text));
+        Assert.Equal(["The Hive at hive.test did not answer.", "There is no key for Claude yet."], bot.Diary.Select((DiaryEntry entry) => entry.Text));
     }
 
     [Fact]

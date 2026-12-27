@@ -5,6 +5,7 @@ using HiveBot.Hive;
 using HiveBot.Host.Connections;
 using HiveBot.Host.Web;
 using HiveBot.Ids;
+using HiveBot.Storage;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HiveBot.Host.Panel.Agents;

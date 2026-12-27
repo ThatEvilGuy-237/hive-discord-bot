@@ -88,7 +88,7 @@ public sealed class PretendHive : IHive
 
     public Task HearAsync(AgentId agent, Place place, IReadOnlyList<HeardMessage> heard, CancellationToken stop)
     {
-        happened.Enqueue($"{agent} hears {string.Join(" | ", heard.Select((HeardMessage one) => $"{one.From.Name}: {one.Text}"))}");
+        happened.Enqueue($"{agent} hears {string.Join(" | ", heard.Select((HeardMessage message) => $"{message.From.Name}: {message.Text}"))}");
         return Task.CompletedTask;
     }
 

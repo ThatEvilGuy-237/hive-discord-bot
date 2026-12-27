@@ -45,12 +45,12 @@ public sealed class Town
 
     public Server FindServerOf(string room)
     {
-        return Servers.First((Server server) => server.Rooms.Any((Room one) => one.Id == room));
+        return Servers.First((Server server) => server.Rooms.Any((Room known) => known.Id == room));
     }
 
     public Room FindRoom(string id)
     {
-        return Servers.SelectMany((Server server) => server.Rooms).FirstOrDefault((Room one) => one.Id == id) ?? new Room(id, string.Empty, Room.Private);
+        return Servers.SelectMany((Server server) => server.Rooms).FirstOrDefault((Room room) => room.Id == id) ?? new Room(id, string.Empty, Room.Private);
     }
 
     public Hook AddHook(string room, string name, bool hasPicture)
@@ -96,7 +96,7 @@ public sealed class Town
 
     public Task PressAsync(Member who, Room room, Post post, string label)
     {
-        Button button = post.Buttons.First((Button one) => one.Label == label);
+        Button button = post.Buttons.First((Button shown) => shown.Label == label);
         CallPayload call = Call(3, who, room, new CallDataPayload(button.Name, 2));
         return Wire.SendAsync("INTERACTION_CREATE", call with { Message = Describe(post, Bot, room) });
     }
@@ -124,7 +124,7 @@ public sealed class Town
             post.Content,
             DateTimeOffset.UtcNow.ToString("O"),
             hook is null ? author.User : new UserPayload(hook.Id, hook.Name, null, "0000", true),
-            [.. (server?.Members ?? []).Append(Bot).Where((Member one) => post.Content.Contains($"<@{one.Id}>", StringComparison.Ordinal)).Select((Member one) => one.User)],
+            [.. (server?.Members ?? []).Append(Bot).Where((Member member) => post.Content.Contains($"<@{member.Id}>", StringComparison.Ordinal)).Select((Member member) => member.User)],
             [.. files.Select(FileOf)],
             post.Components,
             GuildId: server?.Id,
@@ -142,7 +142,7 @@ public sealed class Town
 
     private Member WriterOf(Post post, Server? server)
     {
-        return server?.Members.FirstOrDefault((Member one) => one.Id == post.Author) ?? Bot;
+        return server?.Members.FirstOrDefault((Member member) => member.Id == post.Author) ?? Bot;
     }
 
     private CallPayload Call(int type, Member who, Room room, CallDataPayload data)

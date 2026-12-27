@@ -5,14 +5,15 @@ import FieldGroup from '~/parts/FieldGroup.vue'
 import IconMark from '~/parts/IconMark.vue'
 import PickBox from '~/parts/PickBox.vue'
 import type { ChoiceGroup } from '~/parts/picks.ts'
+import type { PickKind } from '~/shapes.ts'
 
-const props = defineProps<{ label: string; hint?: string; groups: ChoiceGroup[]; kind: string; none?: string }>()
+const props = defineProps<{ label: string; hint?: string; groups: ChoiceGroup[]; kind: PickKind; none?: string }>()
 const chosen = defineModel<string[]>({ required: true })
 
 const next = ref('')
 const all = computed(() => props.groups.flatMap((group) => group.choices))
-const picked = computed(() => chosen.value.map((one) => all.value.find((choice) => choice.id === one) ?? { id: one, label: one }))
-const left = computed(() => props.groups.map((group) => ({ ...group, choices: group.choices.filter((one) => !chosen.value.includes(one.id)) })).filter((group) => group.choices.length > 0))
+const picked = computed(() => chosen.value.map((id) => all.value.find((choice) => choice.id === id) ?? { id, label: id }))
+const left = computed(() => props.groups.map((group) => ({ ...group, choices: group.choices.filter((choice) => !chosen.value.includes(choice.id)) })).filter((group) => group.choices.length > 0))
 
 function take() {
   if (next.value) chosen.value = [...chosen.value, next.value]
@@ -23,9 +24,9 @@ function take() {
 <template>
   <FieldGroup :label="label" :hint="hint">
     <ul v-if="picked.length > 0">
-      <li v-for="one in picked" :key="one.id">
-        {{ one.label }}
-        <button type="button" @click="chosen = chosen.filter((other) => other !== one.id)"><IconMark name="cross" /><span class="only-heard">Take out {{ one.label }}</span></button>
+      <li v-for="choice in picked" :key="choice.id">
+        {{ choice.label }}
+        <button type="button" @click="chosen = chosen.filter((id) => id !== choice.id)"><IconMark name="cross" /><span class="only-heard">Take out {{ choice.label }}</span></button>
       </li>
     </ul>
     <PickBox v-if="left.length > 0">

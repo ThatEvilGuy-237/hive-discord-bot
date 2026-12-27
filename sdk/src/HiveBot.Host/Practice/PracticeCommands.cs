@@ -27,7 +27,7 @@ public sealed class PracticeCommands(PracticeRoom room, CommandRegistry commands
             answer = await commands.RunAsync(command.Name, ReadPeople(command), caller, PracticeRoom.Place, CancellationToken.None);
         }
 
-        room.Add(new PracticeLine($"/{command.Name}", answer.Text) with { IsAgent = true, IsOnlyForYou = answer.IsOnlyForYou });
+        room.Add(new PracticeLine($"/{command.Name}", answer.Text) with { IsAgent = true, IsCommand = true, IsOnlyForYou = answer.IsOnlyForYou });
     }
 
     private Dictionary<string, object> ReadPeople(TypedCommand command)

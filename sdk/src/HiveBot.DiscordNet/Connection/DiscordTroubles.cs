@@ -15,6 +15,7 @@ public static class DiscordTroubles
         "Discord does not let the bot read messages yet. Switch on \"Message Content Intent\" on the page of your bot, and connect again.";
 
     private const string MayNotDoThat = "Discord does not allow the bot to do that. Give it the right to do so on your server.";
+    private const string TokenParameter = "token";
     private const int ClosedForItsToken = 4004;
     private const int ClosedForItsIntents = 4014;
 
@@ -50,7 +51,7 @@ public static class DiscordTroubles
         {
             WebSocketClosedException closed => closed.CloseCode == ClosedForItsToken,
             HttpException refused => refused.HttpCode == HttpStatusCode.Unauthorized,
-            ArgumentException wrong => wrong.ParamName == "token",
+            ArgumentException wrong => wrong.ParamName == TokenParameter,
             _ => false,
         };
     }

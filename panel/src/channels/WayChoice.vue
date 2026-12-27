@@ -11,12 +11,12 @@ const name = useId()
 <template>
   <fieldset>
     <legend>When does it speak?</legend>
-    <label v-for="one in WAYS" :key="one.value">
-      <input v-model="way" type="radio" :name="name" :value="one.value">
-      <WayPicture :way="one.value" />
+    <label v-for="choice in WAYS" :key="choice.value">
+      <input v-model="way" type="radio" :name="name" :value="choice.value">
+      <WayPicture :way="choice.value" />
       <span>
-        <strong>{{ one.title }}</strong>
-        <span class="about">{{ one.about }}</span>
+        <strong>{{ choice.title }}</strong>
+        <span class="about">{{ choice.about }}</span>
       </span>
     </label>
   </fieldset>

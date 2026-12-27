@@ -1,9 +1,11 @@
 import { ref, shallowRef, type ShallowRef } from 'vue'
 import { onNews, type News } from './live.ts'
 
-const kept = new Map<string, ShallowRef>()
+type RemoteName = 'agents' | 'channels' | 'commands' | 'home' | 'look' | 'practice' | 'settings' | 'settings-forms'
 
-function keptRef<T>(name: string): ShallowRef<T | undefined> {
+const kept = new Map<RemoteName, ShallowRef>()
+
+function keptRef<T>(name: RemoteName): ShallowRef<T | undefined> {
   const known = kept.get(name) ?? shallowRef<T>()
   kept.set(name, known)
   return known as ShallowRef<T | undefined>
@@ -13,7 +15,7 @@ export function forgetEverything() {
   kept.clear()
 }
 
-export function useRemote<T>(name: string, load: () => Promise<T>, news?: News) {
+export function useRemote<T>(name: RemoteName, load: () => Promise<T>, news?: News) {
   const value = keptRef<T>(name)
   const trouble = ref<string | null>(null)
   let asked = 0

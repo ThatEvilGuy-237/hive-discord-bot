@@ -9,4 +9,4 @@ public sealed record AgentCard(
     string? Problem,
     string? Page,
     string? Picture,
-    IReadOnlyList<string> Channels);
+    IReadOnlyList<AgentChannel> Channels);

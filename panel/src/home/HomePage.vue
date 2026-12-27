@@ -30,11 +30,11 @@ const title = computed(() => {
   if (!name) return 'Hello'
   return status === 'on' ? `${name} is on` : status === 'connecting' || status === 'away' ? `${name} is on its way` : `${name} is off`
 })
-const talking = computed(() => home.value?.channels.filter((one) => one.isOn) ?? [])
+const talking = computed(() => home.value?.channels.filter((channel) => channel.isOn) ?? [])
 const entries = computed(() => {
   const fresh = home.value?.diary ?? []
   const last = fresh.at(-1)?.number ?? 0
-  return [...fresh, ...older.value.filter((one) => one.number < last)]
+  return [...fresh, ...older.value.filter((entry) => entry.number < last)]
 })
 const numbers = computed(() => {
   const today = home.value?.today
@@ -47,7 +47,7 @@ const numbers = computed(() => {
     : []
 })
 
-const agentOf = (channel: Channel) => home.value?.agents.find((one) => one.name === channel.agent)
+const agentOf = (channel: Channel) => home.value?.agents.find((agent) => agent.name === channel.agent)
 
 async function showMore() {
   const last = entries.value.at(-1)
@@ -85,7 +85,7 @@ async function showMore() {
       <section v-if="numbers.length > 0">
         <h2 class="when">The last 24 hours</h2>
         <ul class="numbers">
-          <li v-for="one in numbers" :key="one.words" :class="{ bad: one.isBad }"><strong>{{ one.number }}</strong> {{ one.words }}</li>
+          <li v-for="count in numbers" :key="count.words" :class="{ bad: count.isBad }"><strong>{{ count.number }}</strong> {{ count.words }}</li>
         </ul>
       </section>
 

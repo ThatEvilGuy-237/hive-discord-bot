@@ -6,6 +6,7 @@ using HiveBot.DiscordNet.Connection;
 using HiveBot.DiscordNet.Messages;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Speaking;
+using HiveBot.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace HiveBot.DiscordNet.Interactions;

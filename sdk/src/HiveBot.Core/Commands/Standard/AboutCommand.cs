@@ -13,15 +13,15 @@ public sealed class AboutCommand(Talk talk, IPlaces places, KnownAgents agents, 
         ChannelSettings? settings = places.SettingsOf(talk.Place);
         if (settings is null || !settings.IsOn)
         {
-            return TextFiles.Read("about-nobody");
+            return TextFiles.Read(TextFile.AboutNobody);
         }
 
-        string text = TextFiles.Read("about")
-            .Fill("agent", agents.NameOf(settings.Agent))
-            .Fill("hive", agents.Host)
-            .Fill("when", SayWhenItSpeaks(settings))
-            .Fill("listens", SayWhetherItListens(settings))
-            .Fill("remembers", SayWhatItRemembers(settings));
+        string text = TextFiles.Read(TextFile.About)
+            .Fill(Mark.Agent, agents.NameOf(settings.Agent))
+            .Fill(Mark.Hive, agents.Host)
+            .Fill(Mark.When, SayWhenItSpeaks(settings))
+            .Fill(Mark.Listens, SayWhetherItListens(settings))
+            .Fill(Mark.Remembers, SayWhatItRemembers(settings));
         return WithoutSpacesAtTheEnd(text);
     }
 

@@ -25,7 +25,8 @@ public sealed class AgentNotes(Place place, BotTiming timing)
 
     private static string SayWhy(WhyItSpeaks why)
     {
-        return TextFiles.Read(why == WhyItSpeaks.StillInTalk ? "still-in-talk" : "something-to-add");
+        TextFile file = why == WhyItSpeaks.StillInTalk ? TextFile.StillInTalk : TextFile.SomethingToAdd;
+        return TextFiles.Read(file).Fill(Mark.Silence, SilentAnswer.Words);
     }
 
     private bool HasToSayWhere(DateTimeOffset now)
@@ -35,7 +36,7 @@ public sealed class AgentNotes(Place place, BotTiming timing)
 
     private string SayWhere()
     {
-        string text = TextFiles.Read(place.IsPrivate ? "where-in-private" : "where-in-a-channel");
-        return text.Fill("place", place.Name);
+        TextFile file = place.IsPrivate ? TextFile.WhereInPrivate : TextFile.WhereInAChannel;
+        return TextFiles.Read(file).Fill(Mark.Place, place.Name);
     }
 }

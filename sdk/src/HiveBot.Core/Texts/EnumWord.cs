@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace HiveBot;
+namespace HiveBot.Texts;
 
 public static class EnumWord
 {

@@ -22,7 +22,7 @@ public sealed class Post(string id, string room, string author, string content)
 
     public IReadOnlyList<Button> Buttons =>
     [
-        .. Components.SelectMany((RowPayload row) => row.Components).Select((ButtonPayload one) => new Button(one.Label ?? string.Empty, one.CustomId ?? string.Empty)),
+        .. Components.SelectMany((RowPayload row) => row.Components).Select((ButtonPayload payload) => new Button(payload.Label ?? string.Empty, payload.CustomId ?? string.Empty)),
     ];
 
     public void Take(SaidPayload said)

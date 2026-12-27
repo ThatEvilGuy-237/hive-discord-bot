@@ -38,7 +38,7 @@ public sealed class QuestionTests : IAsyncLifetime
         await bot.SaysAsync("? May I do this?", "! Mira said yes.", "[m1] Crisps are on the list.");
         await bot.HappensAsync("Mira asks raven: put crisps on the list", "Mira says yes");
         Assert.Empty(bot.Get<QuestionStore>().All);
-        Assert.Equal([DiaryKind.AskedFirst, DiaryKind.GotAReply, DiaryKind.Answered], bot.Diary.Select((DiaryEntry one) => one.Kind));
+        Assert.Equal([DiaryKind.AskedFirst, DiaryKind.GotAReply, DiaryKind.Answered], bot.Diary.Select((DiaryEntry entry) => entry.Kind));
     }
 
     [Fact]

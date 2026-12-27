@@ -1,3 +1,4 @@
+using HiveBot.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace HiveBot.Diaries;

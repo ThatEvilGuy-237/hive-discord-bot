@@ -1,5 +1,6 @@
 using HiveBot.Context;
 using HiveBot.Ids;
+using HiveBot.Texts;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HiveBot.Tools;

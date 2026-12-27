@@ -1,4 +1,5 @@
 using HiveBot.Host.Look;
+using HiveBot.Storage;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HiveBot.Host.Panel.Look;

@@ -15,25 +15,25 @@ import ToolSheet from './ToolSheet.vue'
 const SHOWN = 3
 const { value: view, trouble, refresh } = useRemote('commands', api.commands, 'home')
 const { trouble: turning, run } = useWork()
-const openCommand = ref<string | null>(null)
-const openTool = ref<string | null>(null)
+const openCommandName = ref<string | null>(null)
+const openToolName = ref<string | null>(null)
 
-const own = computed(() => view.value?.commands.filter((one) => !one.isAlwaysThere) ?? [])
-const always = computed(() => view.value?.commands.filter((one) => one.isAlwaysThere) ?? [])
-const command = computed(() => view.value?.commands.find((one) => one.name === openCommand.value))
-const tool = computed(() => view.value?.tools.find((one) => one.name === openTool.value))
+const own = computed(() => view.value?.commands.filter((command) => !command.isAlwaysThere) ?? [])
+const always = computed(() => view.value?.commands.filter((command) => command.isAlwaysThere) ?? [])
+const openCommand = computed(() => view.value?.commands.find((command) => command.name === openCommandName.value))
+const openTool = computed(() => view.value?.tools.find((tool) => tool.name === openToolName.value))
 const alsoFor = computed(() => {
-  const names = JSON.stringify(tool.value?.settings.map((one) => one.title))
-  return (view.value?.tools ?? []).filter((one) => one.name !== openTool.value && JSON.stringify(one.settings.map((field) => field.title)) === names).map((one) => toolName(one.name))
+  const names = JSON.stringify(openTool.value?.settings.map((field) => field.title))
+  return (view.value?.tools ?? []).filter((tool) => tool.name !== openToolName.value && JSON.stringify(tool.settings.map((field) => field.title)) === names).map((tool) => toolName(tool.name))
 })
 
-async function turnCommand(one: Command, isOn: boolean) {
-  await run(() => api.saveCommand(one.name, bodyOf(isOn, ruleOf(one))))
+async function turnCommand(command: Command, isOn: boolean) {
+  await run(() => api.saveCommand(command.name, bodyOf(isOn, ruleOf(command))))
   await refresh()
 }
 
-async function turnTool(one: Tool, isOn: boolean) {
-  await run(() => api.saveTool(one.name, isOn))
+async function turnTool(tool: Tool, isOn: boolean) {
+  await run(() => api.saveTool(tool.name, isOn))
   await refresh()
 }
 </script>
@@ -48,11 +48,11 @@ async function turnTool(one: Tool, isOn: boolean) {
         <h2>What people type</h2>
         <EmptyNote v-if="own.length === 0" title="No command of your own yet" words="Every method with [Command] in the folder bot/Commands shows up here, with its settings." />
         <ul v-else>
-          <TurnRow v-for="one in own" :key="one.name" :title="`/${one.name}`" :is-on="one.isOn" @open="openCommand = one.name" @turn="(isOn) => turnCommand(one, isOn)">
+          <TurnRow v-for="command in own" :key="command.name" :title="`/${command.name}`" :is-on="command.isOn" @open="openCommandName = command.name" @turn="(isOn) => turnCommand(command, isOn)">
             <template #face><IconTile name="slash" /></template>
-            <span class="wraps">{{ one.about }}</span>
-            <span class="small wraps">{{ commandLine(one) }}</span>
-            <template #aside><span v-if="one.options.length > 0" class="options"><i v-for="option in one.options.slice(0, SHOWN)" :key="option.name">{{ option.name }}</i></span></template>
+            <span class="wraps">{{ command.about }}</span>
+            <span class="small wraps">{{ commandLine(command) }}</span>
+            <template #aside><span v-if="command.options.length > 0" class="options"><i v-for="option in command.options.slice(0, SHOWN)" :key="option.name">{{ option.name }}</i></span></template>
           </TurnRow>
         </ul>
       </section>
@@ -60,10 +60,10 @@ async function turnTool(one: Tool, isOn: boolean) {
       <section v-if="view.tools.length > 0">
         <h2>What your agents can do</h2>
         <ul>
-          <TurnRow v-for="one in view.tools" :key="one.name" :title="toolName(one.name)" :is-on="one.isOn" @open="openTool = one.name" @turn="(isOn) => turnTool(one, isOn)">
+          <TurnRow v-for="tool in view.tools" :key="tool.name" :title="toolName(tool.name)" :is-on="tool.isOn" @open="openToolName = tool.name" @turn="(isOn) => turnTool(tool, isOn)">
             <template #face><IconTile name="tool" /></template>
-            <span class="wraps">{{ one.about }}</span>
-            <span class="small wraps">{{ toolLine(one) }}</span>
+            <span class="wraps">{{ tool.about }}</span>
+            <span class="small wraps">{{ toolLine(tool) }}</span>
           </TurnRow>
         </ul>
       </section>
@@ -71,15 +71,15 @@ async function turnTool(one: Tool, isOn: boolean) {
       <section>
         <h2>Always there</h2>
         <ul>
-          <TurnRow v-for="one in always" :key="one.name" :title="`/${one.name}`" :can-turn="false" @open="openCommand = one.name">
+          <TurnRow v-for="command in always" :key="command.name" :title="`/${command.name}`" :can-turn="false" @open="openCommandName = command.name">
             <template #face><IconTile name="slash" /></template>
-            <span class="wraps">{{ one.about }}</span>
+            <span class="wraps">{{ command.about }}</span>
           </TurnRow>
         </ul>
       </section>
 
-      <CommandSheet v-if="command" :key="command.name" :command="command" :available="view" @close="openCommand = null" @changed="refresh" />
-      <ToolSheet v-if="tool" :key="tool.name" :tool="tool" :available="view" :also-for="alsoFor" @close="openTool = null" @changed="refresh" />
+      <CommandSheet v-if="openCommand" :key="openCommand.name" :command="openCommand" :available="view" @close="openCommandName = null" @changed="refresh" />
+      <ToolSheet v-if="openTool" :key="openTool.name" :tool="openTool" :available="view" :also-for="alsoFor" @close="openToolName = null" @changed="refresh" />
     </template>
   </div>
 </template>

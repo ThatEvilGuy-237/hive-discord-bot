@@ -21,7 +21,7 @@ public sealed record Server(string Id, string Name)
         roles.AddRange(Roles.Select((KeyValuePair<string, string> role, int at) => Role(role.Key, role.Value, at + 2, UsualRights, null)));
         IReadOnlyList<RoomPayload> rooms = [.. Rooms.Where((Room room) => room.Type != Room.PublicThread).Select((Room room, int at) => room.Describe(Id, bot.Id, at))];
         IReadOnlyList<RoomPayload> threads = [.. Rooms.Where((Room room) => room.Type == Room.PublicThread).Select((Room room) => room.Describe(Id, bot.Id, 0))];
-        string owner = Members.FirstOrDefault((Member one) => one.ManagesTheServer)?.Id ?? bot.Id;
+        string owner = Members.FirstOrDefault((Member member) => member.ManagesTheServer)?.Id ?? bot.Id;
         return new ServerPayload(Id, Name, owner, Members.Count + 1, roles, rooms, threads, [bot.Describe([BotRole])]);
     }
 

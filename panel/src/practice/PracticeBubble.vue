@@ -11,8 +11,7 @@ const emit = defineEmits<{ answer: [isYes: boolean, words?: string] }>()
 
 const own = ref('')
 const isOwn = ref(false)
-const isCommand = computed(() => props.line.name.startsWith('/'))
-const name = computed(() => (props.line.isAgent && !isCommand.value ? (props.agent?.displayName ?? props.line.name) : props.line.name))
+const name = computed(() => (props.line.isAgent && !props.line.isCommand ? (props.agent?.displayName ?? props.line.name) : props.line.name))
 const question = computed(() => props.line.question)
 const form = useTemplateRef('form')
 const isOpen = computed(() => question.value !== undefined && question.value.outcome === undefined)
@@ -30,8 +29,8 @@ function sendOwn() {
 </script>
 
 <template>
-  <li :class="{ agent: line.isAgent, command: isCommand }">
-    <FaceDot v-if="!isCommand" :name="line.isAgent ? (agent?.name ?? line.name) : line.name" :title="name" :picture="line.isAgent ? agent?.picture : undefined" :size="36" />
+  <li :class="{ agent: line.isAgent, command: line.isCommand }">
+    <FaceDot v-if="!line.isCommand" :name="line.isAgent ? (agent?.name ?? line.name) : line.name" :title="name" :picture="line.isAgent ? agent?.picture : undefined" :size="36" />
     <div class="said">
       <p class="name">{{ name }}<span v-if="line.isOnlyForYou"> · only you would see this</span></p>
       <div class="bubble">

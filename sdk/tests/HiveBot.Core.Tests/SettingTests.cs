@@ -7,7 +7,7 @@ namespace HiveBot.Tests;
 
 public sealed class SettingTests : IAsyncLifetime
 {
-    private readonly PretendPicks picks = new PretendPicks();
+    private readonly PretendPickFinder picks = new PretendPickFinder();
 
     private TestBot bot = null!;
 
@@ -34,7 +34,7 @@ public sealed class SettingTests : IAsyncLifetime
             [
                 "isOpen Switch", "most WholeNumber", "tip Number", "thanks Text", "speed Choice", "wait Time", "menu List", "kitchen Channel", "cooks Role many", "waiter Agent", "key Secret",
             ],
-            Order.All.Select((SettingField one) => $"{one.Name} {one.Kind}{(one.IsMany && one.Kind != SettingKind.List ? " many" : string.Empty)}"));
+            Order.All.Select((SettingField field) => $"{field.Name} {field.Kind}{(field.IsMany && field.Kind != SettingKind.List ? " many" : string.Empty)}"));
         SettingField most = Order.All[1];
         Assert.Equal(("Most of one thing", "For one person.", 1, 10), (most.Title, most.Hint, most.Least, most.Most));
         Assert.Equal(["{name}", "{what}"], Order.All[3].Marks);
@@ -139,7 +139,7 @@ public sealed class SettingTests : IAsyncLifetime
     [Fact]
     public async Task TheWordsAndThePausesOfTheBotAreSettingsToo()
     {
-        Assert.Equal(["bot-timing", "bot-words"], Forms.All.Where((SettingsForm one) => one.Title is not null).Select((SettingsForm one) => one.Name));
+        Assert.Equal(["bot-timing", "bot-words"], Forms.All.Where((SettingsForm form) => form.Title is not null).Select((SettingsForm form) => form.Name));
         SettingsForm words = Forms.Find("bot-words")!;
         Assert.Equal(typeof(BotWords).GetProperties().Length, words.All.Count);
         await Forms.SaveAsync(words, words.Check(Given("""{ "mayIDoThis": "Mag ik dit doen?" }"""), picks), CancellationToken.None);

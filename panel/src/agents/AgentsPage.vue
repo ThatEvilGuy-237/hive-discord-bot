@@ -18,7 +18,7 @@ const isMaking = ref(route.query.make !== undefined)
 const made = ref<Agent | null>(null)
 
 const hasHive = computed(() => Boolean(view.value?.hiveHost))
-const inOrder = computed(() => [...(view.value?.agents ?? [])].sort((one, other) => Number(other.channels.length > 0) - Number(one.channels.length > 0) || one.displayName.localeCompare(other.displayName)))
+const inOrder = computed(() => [...(view.value?.agents ?? [])].sort((agent, other) => Number(other.channels.length > 0) - Number(agent.channels.length > 0) || agent.displayName.localeCompare(other.displayName)))
 
 function close() {
   isMaking.value = false

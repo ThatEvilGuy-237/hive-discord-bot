@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue'
+import type { ChoiceGroup } from '~/parts/picks.ts'
 import RadioList from '~/parts/RadioList.vue'
 import SelectField from '~/parts/SelectField.vue'
 import SwitchRow from '~/parts/SwitchRow.vue'
 import type { AvailableChoices, Field, FieldKind, FieldValue } from '~/shapes.ts'
-import { backWords, picksOf, plainOf } from './fields.ts'
+import { backWords, isPickKind, picksOf, plainOf } from './fields.ts'
 import LinesField from './LinesField.vue'
 import NumberField from './NumberField.vue'
 import PicksField from './PicksField.vue'
@@ -23,7 +24,11 @@ const many = computed({ get: () => (Array.isArray(value.value) ? value.value : [
 const one = computed({ get: () => (typeof value.value === 'string' ? value.value : ''), set: (now) => (value.value = now || null) })
 
 const isChoice = computed(() => props.field.kind === 'choice')
-const groups = computed(() => (isChoice.value ? [{ title: '', choices: props.field.choices.map((choice) => ({ id: choice.value, label: choice.title })) }] : picksOf(props.field.kind, props.field.value, props.available)))
+const groups = computed<ChoiceGroup[]>(() => {
+  const { kind, choices, value: saved } = props.field
+  if (isChoice.value) return [{ title: '', choices: choices.map((choice) => ({ id: choice.value, label: choice.title })) }]
+  return isPickKind(kind) ? picksOf(kind, saved, props.available) : []
+})
 const back = computed(() => backWords(props.field, value.value))
 </script>
 
@@ -33,7 +38,7 @@ const back = computed(() => backWords(props.field, value.value))
   </component>
   <SwitchRow v-else-if="field.kind === 'switch'" v-model="flag" :title="field.title" :about="field.hint" />
   <RadioList v-else-if="isChoice && !field.mayBeEmpty && field.choices.length <= MOST_RADIOS" v-model="one" :label="field.title" :hint="field.hint" :choices="field.choices" />
-  <PicksField v-else-if="field.isMany" v-model="many" :label="field.title" :hint="field.hint" :groups="groups" :kind="field.kind" />
+  <PicksField v-else-if="field.isMany && isPickKind(field.kind)" v-model="many" :label="field.title" :hint="field.hint" :groups="groups" :kind="field.kind" />
   <SelectField v-else v-model="one" :label="field.title" :hint="field.hint" :groups="groups" :empty="field.mayBeEmpty ? (isChoice ? 'Nothing' : `No ${field.kind}`) : undefined" />
 </template>
 

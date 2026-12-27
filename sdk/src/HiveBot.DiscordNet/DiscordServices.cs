@@ -3,6 +3,7 @@ using HiveBot.DiscordNet.Interactions;
 using HiveBot.DiscordNet.Messages;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.DiscordNet.Servers;
+using HiveBot.Storage;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HiveBot.DiscordNet;

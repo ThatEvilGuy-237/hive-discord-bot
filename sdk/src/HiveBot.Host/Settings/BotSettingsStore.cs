@@ -1,5 +1,6 @@
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Questions;
+using HiveBot.Storage;
 
 namespace HiveBot.Host.Settings;
 

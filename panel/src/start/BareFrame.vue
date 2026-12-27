@@ -9,7 +9,7 @@ defineProps<{ title: string; line?: string; steps?: number; step?: number }>()
     <div class="sheet">
       <BotMark :size="64" />
       <div v-if="steps && step" class="steps" role="img" :aria-label="`Step ${step} of ${steps}`">
-        <i v-for="one in steps" :key="one" :class="{ done: one < step, now: one === step }" />
+        <i v-for="number in steps" :key="number" :class="{ done: number < step, now: number === step }" />
       </div>
       <header>
         <h1>{{ title }}</h1>

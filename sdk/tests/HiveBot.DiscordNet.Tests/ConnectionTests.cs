@@ -12,11 +12,11 @@ public sealed class ConnectionTests
         await using DiscordStage stage = await DiscordStage.StartAsync();
         ServerCard server = Assert.Single(stage.Get<ServerMap>().Read());
         Assert.Equal("The Night Shift", server.Name);
-        Assert.Equal(["kitchen", "film-night", "planning"], server.Channels.Select((ChannelCard one) => one.Name));
-        Assert.Equal(["Hanging out", "Hanging out", "Behind the scenes"], server.Channels.Select((ChannelCard one) => one.Group));
-        Assert.Equal([true, true, false], server.Channels.Select((ChannelCard one) => one.IsOpen));
-        Assert.All(server.Channels, (ChannelCard one) => Assert.True(one.MayRead && one.MayWrite));
-        Assert.Equal(["Hosts"], server.Roles.Select((RoleCard one) => one.Name));
+        Assert.Equal(["kitchen", "film-night", "planning"], server.Channels.Select((ChannelCard channel) => channel.Name));
+        Assert.Equal(["Hanging out", "Hanging out", "Behind the scenes"], server.Channels.Select((ChannelCard channel) => channel.Group));
+        Assert.Equal([true, true, false], server.Channels.Select((ChannelCard channel) => channel.IsOpen));
+        Assert.All(server.Channels, (ChannelCard channel) => Assert.True(channel.MayRead && channel.MayWrite));
+        Assert.Equal(["Hosts"], server.Roles.Select((RoleCard role) => role.Name));
     }
 
     [Fact]

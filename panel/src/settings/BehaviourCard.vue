@@ -11,12 +11,12 @@ import type { SettingsCard } from '~/shapes.ts'
 import { counted } from '~/words.ts'
 
 const { value: view, trouble, refresh } = useRemote('settings-forms', api.settingsForms, 'home')
-const open = ref<string | null>(null)
-const card = computed(() => view.value?.all.find((one) => one.name === open.value))
+const openName = ref<string | null>(null)
+const opened = computed(() => view.value?.all.find((card) => card.name === openName.value))
 
-function lineOf(one: SettingsCard) {
-  const changed = changedIn(one.settings)
-  return `${counted(one.settings.length, 'setting')}${changed > 0 ? `, ${changed} changed` : ''}`
+function lineOf(card: SettingsCard) {
+  const changed = changedIn(card.settings)
+  return `${counted(card.settings.length, 'setting')}${changed > 0 ? `, ${changed} changed` : ''}`
 }
 </script>
 
@@ -24,17 +24,17 @@ function lineOf(one: SettingsCard) {
   <CardBox title="How it behaves">
     <TroubleNote v-if="trouble" :words="trouble" />
     <ul v-if="view">
-      <li v-for="one in view.all" :key="one.name">
-        <button type="button" @click="open = one.name">
+      <li v-for="card in view.all" :key="card.name">
+        <button type="button" @click="openName = card.name">
           <span class="words">
-            <strong>{{ one.title }}</strong>
-            <span>{{ lineOf(one) }}</span>
+            <strong>{{ card.title }}</strong>
+            <span>{{ lineOf(card) }}</span>
           </span>
           <IconMark name="next" />
         </button>
       </li>
     </ul>
-    <FieldSheet v-if="view && card" :key="card.name" :title="card.title" :fields="card.settings" :available="view" :save="(changes) => api.saveSettingsForm(card!.name, changes)" @close="open = null" @changed="refresh" />
+    <FieldSheet v-if="view && opened" :key="opened.name" :title="opened.title" :fields="opened.settings" :available="view" :save="(changes) => api.saveSettingsForm(opened!.name, changes)" @close="openName = null" @changed="refresh" />
   </CardBox>
 </template>
 

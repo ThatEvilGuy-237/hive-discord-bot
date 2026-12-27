@@ -1,3 +1,5 @@
+using HiveBot.Storage;
+
 namespace HiveBot.Questions;
 
 public sealed class QuestionStore(EngineStorage storage) : IStore

@@ -36,7 +36,7 @@ public sealed class InteractionTests : IAsyncLifetime
     {
         stage.Hive.NextAsks(Kitchen, new Person(new PersonId(stage.Mira.Id), "Mira"), stage.Time.GetUtcNow(), "May I do this?\n**Bring to party**\nThing: crisps");
         Post question = await AskAsync();
-        Assert.Equal(["Yes, do it", "No"], question.Buttons.Select((Button one) => one.Label));
+        Assert.Equal(["Yes, do it", "No"], question.Buttons.Select((Button button) => button.Label));
         await stage.Town.PressAsync(stage.Jeff, stage.Kitchen, question, "Yes, do it");
         Post refusal = (await stage.BotSaysAsync(2))[1];
         Assert.Equal((true, "Only Mira or somebody who looks after this server can answer this."), (refusal.IsHidden, refusal.Content));
@@ -55,16 +55,16 @@ public sealed class InteractionTests : IAsyncLifetime
         Person mira = new Person(new PersonId(stage.Mira.Id), "Mira");
         stage.Hive.NextAsks(Kitchen, mira, stage.Time.GetUtcNow(), "Which size?", "Small", "Large");
         Post question = await AskAsync();
-        Assert.Equal(["Small", "Large", "Something else"], question.Buttons.Select((Button one) => one.Label));
+        Assert.Equal(["Small", "Large", "Something else"], question.Buttons.Select((Button button) => button.Label));
         stage.Hive.NextAsks(Kitchen, mira, stage.Time.GetUtcNow(), "What for?", []);
         await stage.Town.PressAsync(stage.Mira, stage.Kitchen, question, "Large");
         Post next = (await stage.BotSaysAsync(2))[1];
         Assert.Equal("Which size?\n-# Mira: Large", question.Content);
-        Assert.Equal(["Answer"], next.Buttons.Select((Button one) => one.Label));
+        Assert.Equal(["Answer"], next.Buttons.Select((Button button) => button.Label));
 
         await stage.Town.PressAsync(stage.Mira, stage.Kitchen, next, "Answer");
-        await stage.UntilAsync(() => stage.Town.CallAnswers.Any((CallAnswerPayload one) => one.Type == AForm));
-        CallAnswerDataPayload form = stage.Town.CallAnswers.First((CallAnswerPayload one) => one.Type == AForm).Data!;
+        await stage.UntilAsync(() => stage.Town.CallAnswers.Any((CallAnswerPayload answer) => answer.Type == AForm));
+        CallAnswerDataPayload form = stage.Town.CallAnswers.First((CallAnswerPayload answer) => answer.Type == AForm).Data!;
         Assert.Equal("What for?", form.Title);
         await stage.Town.FillInAsync(stage.Mira, stage.Kitchen, form.CustomId!, "words", " for the film ");
         await stage.BotSaysAsync(3);
@@ -76,8 +76,8 @@ public sealed class InteractionTests : IAsyncLifetime
     public async Task CommandsAreSentOnceAndAnswerWhereTheyWereAsked()
     {
         Assert.Equal(1, stage.Town.CommandsSent);
-        CommandPayload order = stage.Town.Commands.First((CommandPayload one) => one.Name == "order");
-        Assert.Equal(["what", "how-many", "size", "warm"], order.Options!.Select((OptionPayload one) => one.Name));
+        CommandPayload order = stage.Town.Commands.First((CommandPayload command) => command.Name == "order");
+        Assert.Equal(["what", "how-many", "size", "warm"], order.Options!.Select((OptionPayload option) => option.Name));
         await stage.Town.CommandAsync(stage.Mira, stage.Kitchen, "order", new OptionPayload("what", Text, "soup"), new OptionPayload("how-many", WholeNumber, 2));
         Assert.Equal((false, "Mira: 2 Large soup"), ((await stage.BotSaysAsync(1))[0].IsHidden, (await stage.BotSaysAsync(1))[0].Content));
         await stage.Town.CommandAsync(stage.Mira, stage.Kitchen, "about");
@@ -99,17 +99,17 @@ public sealed class InteractionTests : IAsyncLifetime
         CommandRuleStore rules = stage.Get<CommandRuleStore>();
         await rules.SaveAsync(new CommandRule("order") with { IsOn = false }, CancellationToken.None);
         await stage.UntilAsync(() => stage.Town.CommandsSent == 2);
-        Assert.DoesNotContain(stage.Town.Commands, (CommandPayload one) => one.Name == "order");
+        Assert.DoesNotContain(stage.Town.Commands, (CommandPayload command) => command.Name == "order");
         await rules.SaveAsync(new CommandRule("order"), CancellationToken.None);
         await stage.UntilAsync(() => stage.Town.CommandsSent == 3);
-        Assert.Contains(stage.Town.Commands, (CommandPayload one) => one.Name == "order");
+        Assert.Contains(stage.Town.Commands, (CommandPayload command) => command.Name == "order");
     }
 
     [Fact]
     public async Task ACommandForSomePeopleKnowsThem()
     {
-        Assert.Equal(MayManageTheServer, stage.Town.Commands.First((CommandPayload one) => one.Name == "close").DefaultMemberPermissions);
-        Assert.Null(stage.Town.Commands.First((CommandPayload one) => one.Name == "order").DefaultMemberPermissions);
+        Assert.Equal(MayManageTheServer, stage.Town.Commands.First((CommandPayload command) => command.Name == "close").DefaultMemberPermissions);
+        Assert.Null(stage.Town.Commands.First((CommandPayload command) => command.Name == "order").DefaultMemberPermissions);
         await stage.Town.CommandAsync(stage.Jeff, stage.Kitchen, "close");
         Post refusal = (await stage.BotSaysAsync(1))[0];
         Assert.Equal((true, "Only somebody who looks after this server can use this."), (refusal.IsHidden, refusal.Content));
@@ -125,7 +125,7 @@ public sealed class InteractionTests : IAsyncLifetime
     {
         stage.Hive.Hold = new TaskCompletionSource();
         await stage.Town.CommandAsync(stage.Jeff, stage.Kitchen, "ask", new OptionPayload("question", Text, "think hard"));
-        await stage.UntilAsync(() => stage.Town.CallAnswers.Any((CallAnswerPayload one) => one.Type == ItThinks));
+        await stage.UntilAsync(() => stage.Town.CallAnswers.Any((CallAnswerPayload answer) => answer.Type == ItThinks));
         stage.Hive.Hold.SetResult();
         Assert.Equal("Kraa.", Assert.Single(await stage.BotSaysAsync(1)).Content);
     }

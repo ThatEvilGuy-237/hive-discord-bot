@@ -40,7 +40,7 @@ public sealed class BotController(Town town) : PretendController(town)
     {
         Town.Commands = commands;
         Town.CommandsSent += 1;
-        return [.. commands.Select((CommandPayload one) => one with { Id = Ids.Next(), ApplicationId = id, Version = Ids.Next(), Type = 1 })];
+        return [.. commands.Select((CommandPayload command) => command with { Id = Ids.Next(), ApplicationId = id, Version = Ids.Next(), Type = 1 })];
     }
 
     [Route("/live")]

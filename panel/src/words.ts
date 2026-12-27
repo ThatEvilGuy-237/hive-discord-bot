@@ -13,7 +13,7 @@ export const WAYS: WayWords[] = [
   { value: 'always', title: 'Always', short: 'Always', about: 'It answers everything. Good for a channel of its own.' },
 ]
 
-export const wayWords = (way: SpeakWay) => WAYS.find((one) => one.value === way)?.title ?? way
+export const wayWords = (way: SpeakWay) => WAYS.find((known) => known.value === way)?.title ?? way
 
 export const REMEMBERS: Record<Remembers, string> = {
   professional: 'Looks things up',

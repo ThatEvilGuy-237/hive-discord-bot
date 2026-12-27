@@ -4,22 +4,23 @@ namespace HiveBot.Texts;
 
 public static class TextFiles
 {
-    private static readonly ConcurrentDictionary<string, string> Known = new ConcurrentDictionary<string, string>();
+    private static readonly ConcurrentDictionary<TextFile, string> Known = new ConcurrentDictionary<TextFile, string>();
 
-    public static string Read(string name)
+    public static string Read(TextFile file)
     {
-        return Known.GetOrAdd(name, Load);
+        return Known.GetOrAdd(file, Load);
     }
 
-    private static string Load(string name)
+    private static string Load(TextFile file)
     {
-        using Stream? file = typeof(TextFiles).Assembly.GetManifestResourceStream(name);
-        if (file is null)
+        string name = file.ToWord();
+        using Stream? content = typeof(TextFiles).Assembly.GetManifestResourceStream(name);
+        if (content is null)
         {
             throw new InvalidOperationException($"There is no text called \"{name}\".");
         }
 
-        using StreamReader reader = new StreamReader(file);
+        using StreamReader reader = new StreamReader(content);
         return reader.ReadToEnd().Trim();
     }
 }

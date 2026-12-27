@@ -7,7 +7,7 @@ public sealed record OptionCard(
     string About,
     OptionKind Kind,
     bool IsNeeded,
-    string? Usual,
+    object? Usual,
     IReadOnlyList<string> Choices)
 {
     public static OptionCard Of(OptionInfo option)

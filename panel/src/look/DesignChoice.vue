@@ -5,17 +5,17 @@ import DesignScene from './DesignScene.vue'
 
 const design = defineModel<Design>({ required: true })
 const name = useId()
-const isChosen = (one: Design) => isSameDesign(designFrom(one), design.value)
+const isChosen = (choice: Design) => isSameDesign(designFrom(choice), design.value)
 </script>
 
 <template>
   <fieldset>
     <legend>Ready designs</legend>
     <div class="all">
-      <label v-for="one in DESIGNS" :key="one.name" :style="tokensOf(one)">
-        <input type="radio" :name="name" :checked="isChosen(one)" @change="design = designFrom(one)">
-        <DesignScene :design="one" />
-        <span class="title">{{ one.title }}</span>
+      <label v-for="choice in DESIGNS" :key="choice.name" :style="tokensOf(choice)">
+        <input type="radio" :name="name" :checked="isChosen(choice)" @change="design = designFrom(choice)">
+        <DesignScene :design="choice" />
+        <span class="title">{{ choice.title }}</span>
       </label>
     </div>
   </fieldset>

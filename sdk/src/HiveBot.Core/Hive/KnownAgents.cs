@@ -1,5 +1,6 @@
 using Hive.Contracts.Agents;
 using HiveBot.Ids;
+using HiveBot.Texts;
 
 namespace HiveBot.Hive;
 
