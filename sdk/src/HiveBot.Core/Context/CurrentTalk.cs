@@ -1,4 +1,4 @@
-namespace HiveBot.Talking;
+namespace HiveBot.Context;
 
 public sealed class CurrentTalk
 {

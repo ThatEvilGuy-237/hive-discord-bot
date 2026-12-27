@@ -3,13 +3,13 @@ using HiveBot.Speaking;
 
 namespace HiveBot.Listening;
 
-public sealed class Listener(OptedOutPeople optedOut, DeskRoom desks)
+public sealed class Listener(OptedOutPeople optedOut, PlaceWorkers workers)
 {
     public void Hear(HeardMessage message, ChannelSettings settings, IRoom room)
     {
         if (settings.IsOn && MayHear(message, settings))
         {
-            desks.Of(message.Place).Hear(message, settings, room);
+            workers.Of(message.Place).Hear(message, settings, room);
         }
     }
 

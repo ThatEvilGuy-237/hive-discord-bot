@@ -11,9 +11,9 @@ public sealed class SettingTests : IAsyncLifetime
 
     private TestBot bot = null!;
 
-    private SettingsFormStore Book => bot.Get<SettingsFormStore>();
+    private SettingsFormStore Forms => bot.Get<SettingsFormStore>();
 
-    private SettingsForm Order => Book.Find("order")!;
+    private SettingsForm Order => Forms.Find("order")!;
 
     private OrderSettings Now => bot.Get<OrderSettings>();
 
@@ -41,7 +41,7 @@ public sealed class SettingTests : IAsyncLifetime
         Assert.Equal([new SettingChoice("no-hurry", "No hurry"), new SettingChoice("fast", "As fast as you can")], Order.All[4].Choices);
         Assert.Equal((30, 7200), (Order.All[5].Least, Order.All[5].Most));
         Assert.Equal("Money", Order.All[2].Group);
-        Assert.Same(Order, Book.Of(typeof(TestCommands)));
+        Assert.Same(Order, Forms.Of(typeof(TestCommands)));
     }
 
     [Fact]
@@ -139,13 +139,13 @@ public sealed class SettingTests : IAsyncLifetime
     [Fact]
     public async Task TheWordsAndThePausesOfTheBotAreSettingsToo()
     {
-        Assert.Equal(["bot-timing", "bot-words"], Book.All.Where((SettingsForm one) => one.Title is not null).Select((SettingsForm one) => one.Name));
-        SettingsForm words = Book.Find("bot-words")!;
+        Assert.Equal(["bot-timing", "bot-words"], Forms.All.Where((SettingsForm one) => one.Title is not null).Select((SettingsForm one) => one.Name));
+        SettingsForm words = Forms.Find("bot-words")!;
         Assert.Equal(typeof(BotWords).GetProperties().Length, words.All.Count);
-        await Book.SaveAsync(words, words.Check(Given("""{ "mayIDoThis": "Mag ik dit doen?" }"""), picks), CancellationToken.None);
+        await Forms.SaveAsync(words, words.Check(Given("""{ "mayIDoThis": "Mag ik dit doen?" }"""), picks), CancellationToken.None);
         Assert.Equal("Mag ik dit doen?", bot.Get<BotWords>().MayIDoThis);
-        SettingsForm timing = Book.Find("bot-timing")!;
-        await Book.SaveAsync(timing, timing.Check(Given("""{ "pause": 40 }"""), picks), CancellationToken.None);
+        SettingsForm timing = Forms.Find("bot-timing")!;
+        await Forms.SaveAsync(timing, timing.Check(Given("""{ "pause": 40 }"""), picks), CancellationToken.None);
         Assert.Equal(TimeSpan.FromSeconds(40), bot.Get<BotTiming>().Pause);
     }
 
@@ -163,7 +163,7 @@ public sealed class SettingTests : IAsyncLifetime
 
     private Task SaveAsync(string json)
     {
-        return Book.SaveAsync(Order, Order.Check(Given(json), picks), CancellationToken.None);
+        return Forms.SaveAsync(Order, Order.Check(Given(json), picks), CancellationToken.None);
     }
 
     private async Task<string> KeptAsync()

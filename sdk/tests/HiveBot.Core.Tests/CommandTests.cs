@@ -1,8 +1,8 @@
 using HiveBot.Channels;
 using HiveBot.Commands;
+using HiveBot.Context;
 using HiveBot.Hive;
 using HiveBot.Listening;
-using HiveBot.Talking;
 using HiveBot.Tests.Stage;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,7 +14,7 @@ public sealed class CommandTests : IAsyncLifetime
 
     private TestBot bot = null!;
 
-    private CommandRegistry Book => bot.Get<CommandRegistry>();
+    private CommandRegistry Commands => bot.Get<CommandRegistry>();
 
     public async Task InitializeAsync()
     {
@@ -29,12 +29,12 @@ public sealed class CommandTests : IAsyncLifetime
     [Fact]
     public void AMethodIsACommand()
     {
-        CommandInfo order = Assert.Single(Book.All, (CommandInfo one) => one.Name == "order");
+        CommandInfo order = Assert.Single(Commands.All, (CommandInfo one) => one.Name == "order");
         Assert.Equal(["what", "how-many", "size", "warm"], order.Options.Select((OptionInfo one) => one.Name));
         Assert.Equal([OptionKind.Text, OptionKind.WholeNumber, OptionKind.Text, OptionKind.YesOrNo], order.Options.Select((OptionInfo one) => one.Kind));
         Assert.Equal([true, false, false, false], order.Options.Select((OptionInfo one) => one.IsNeeded));
         Assert.Equal(["Small", "Large"], order.Options[2].Choices);
-        Assert.Equal(["about", "ask", "break", "close", "forget-me", "listen-again", "order", "secret"], Book.All.Select((CommandInfo one) => one.Name).Order());
+        Assert.Equal(["about", "ask", "break", "close", "forget-me", "listen-again", "order", "secret"], Commands.All.Select((CommandInfo one) => one.Name).Order());
     }
 
     [Theory]
@@ -46,24 +46,24 @@ public sealed class CommandTests : IAsyncLifetime
     [InlineData("/nothing", "There is no command /nothing.")]
     public async Task ATypedCommandWorksLikeOnDiscord(string typed, string expected)
     {
-        TypedCommand command = TypedCommand.Read(typed, Book.All)!;
-        Assert.Equal(expected, (await Book.RunAsync(command.Name, command.Given, Mira, TestBot.Attic, CancellationToken.None)).Text);
+        TypedCommand command = TypedCommand.Read(typed, Commands.All)!;
+        Assert.Equal(expected, (await Commands.RunAsync(command.Name, command.Given, Mira, TestBot.Attic, CancellationToken.None)).Text);
     }
 
     [Fact]
     public void OrdinaryWordsAreNoCommand()
     {
-        Assert.Null(TypedCommand.Read("either/or", Book.All));
-        Assert.Null(TypedCommand.Read("/ hello", Book.All));
+        Assert.Null(TypedCommand.Read("either/or", Commands.All));
+        Assert.Null(TypedCommand.Read("/ hello", Commands.All));
     }
 
     [Fact]
     public async Task ACommandThatBreaksIsWrittenDown()
     {
-        CommandAnswer answer = await Book.RunAsync("break", new Dictionary<string, object>(), Mira, TestBot.Attic, CancellationToken.None);
+        CommandAnswer answer = await Commands.RunAsync("break", new Dictionary<string, object>(), Mira, TestBot.Attic, CancellationToken.None);
         Assert.Equal((true, "That went wrong. The people who look after this bot can see why."), (answer.IsOnlyForYou, answer.Text));
         Assert.Equal("/break: The oven is broken.", bot.Diary.Single().Text);
-        answer = await Book.RunAsync("secret", Given("about", TestBot.Jeff), Mira, TestBot.Attic, CancellationToken.None);
+        answer = await Commands.RunAsync("secret", Given("about", TestBot.Jeff), Mira, TestBot.Attic, CancellationToken.None);
         Assert.Equal((true, "About Jeff"), (answer.IsOnlyForYou, answer.Text));
     }
 
@@ -105,7 +105,7 @@ public sealed class CommandTests : IAsyncLifetime
         await RuleAsync(new CommandRule("close") with { IsOn = false });
         await RuleAsync(new CommandRule("about") with { IsOn = false });
         Assert.Equal("There is no command /close.", await UseAsync("close", new Caller(TestBot.Jeff, true, [])));
-        Assert.Equal(["about", "ask", "break", "forget-me", "listen-again", "order", "secret"], Book.On.Select((CommandInfo one) => one.Name).Order());
+        Assert.Equal(["about", "ask", "break", "forget-me", "listen-again", "order", "secret"], Commands.On.Select((CommandInfo one) => one.Name).Order());
         await using TestBot again = await TestBot.StartAsync(bot.Folder, (IServiceCollection services) => services.AddCommands<TestCommands>());
         Assert.DoesNotContain(again.Get<CommandRegistry>().On, (CommandInfo one) => one.Name == "close");
     }
@@ -114,10 +114,10 @@ public sealed class CommandTests : IAsyncLifetime
     public async Task EverybodyCanBeForgotten()
     {
         await bot.UseAsync(SpeakWay.WhenAsked, true);
-        await Book.RunAsync("forget-me", new Dictionary<string, object>(), Mira, TestBot.Attic, CancellationToken.None);
+        await Commands.RunAsync("forget-me", new Dictionary<string, object>(), Mira, TestBot.Attic, CancellationToken.None);
         Assert.True(bot.Get<OptedOutPeople>().Has(TestBot.Mira.Id));
         await bot.HappensAsync("raven forgets 1");
-        await Book.RunAsync("listen-again", new Dictionary<string, object>(), Mira, TestBot.Attic, CancellationToken.None);
+        await Commands.RunAsync("listen-again", new Dictionary<string, object>(), Mira, TestBot.Attic, CancellationToken.None);
         Assert.False(bot.Get<OptedOutPeople>().Has(TestBot.Mira.Id));
     }
 
@@ -145,7 +145,7 @@ public sealed class CommandTests : IAsyncLifetime
 
     private async Task<string> UseAsync(string name, Caller caller, Place? place = null)
     {
-        return (await Book.RunAsync(name, new Dictionary<string, object>(), caller, place ?? TestBot.Attic, CancellationToken.None)).Text;
+        return (await Commands.RunAsync(name, new Dictionary<string, object>(), caller, place ?? TestBot.Attic, CancellationToken.None)).Text;
     }
 
     private Task RuleAsync(CommandRule rule)
@@ -155,11 +155,11 @@ public sealed class CommandTests : IAsyncLifetime
 
     private async Task<string> AskAsync(string question)
     {
-        return (await Book.RunAsync("ask", Given("question", question), Mira, TestBot.Attic, CancellationToken.None)).Text;
+        return (await Commands.RunAsync("ask", Given("question", question), Mira, TestBot.Attic, CancellationToken.None)).Text;
     }
 
     private async Task<string> AboutAsync()
     {
-        return (await Book.RunAsync("about", new Dictionary<string, object>(), Mira, TestBot.Attic, CancellationToken.None)).Text;
+        return (await Commands.RunAsync("about", new Dictionary<string, object>(), Mira, TestBot.Attic, CancellationToken.None)).Text;
     }
 }

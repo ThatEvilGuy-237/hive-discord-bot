@@ -1,10 +1,10 @@
 using HiveBot.Channels;
+using HiveBot.Context;
 using HiveBot.DiscordNet.Lines;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Hive;
 using HiveBot.Settings;
 using HiveBot.Speaking;
-using HiveBot.Talking;
 using HiveBot.Tests.Stage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -27,7 +27,7 @@ public sealed class DiscordStage : IAsyncDisposable
         services.AddDiscord(folder.FullName, new WhereDiscordIs(server.Api, server.Live));
         services.AddCommands<TestCommands>();
         services.AddSingleton<TimeProvider>(Time);
-        services.AddSingleton<IHive>(new PatientHive(Hive, Time));
+        services.AddSingleton<IHive>(new RetryingHive(Hive, Time));
         services.AddSingleton<IPlaces, DiscordPlaces>();
         services.AddSingleton<ISeal, PretendSeal>();
         services.AddSingleton<IAgentPictures, OwnPictures>();
@@ -111,7 +111,7 @@ public sealed class DiscordStage : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        await Get<DeskRoom>().CloseAsync();
+        await Get<PlaceWorkers>().CloseAsync();
         await Services.DisposeAsync();
         await server.DisposeAsync();
         await folder.DisposeAsync();

@@ -1,4 +1,4 @@
-using HiveBot.Talking;
+using HiveBot.Context;
 
 namespace HiveBot.Commands;
 

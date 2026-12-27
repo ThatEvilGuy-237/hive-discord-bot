@@ -5,7 +5,7 @@ using HiveBot.Listening;
 
 namespace HiveBot.Speaking;
 
-public sealed class HandOver(Place place, BotTiming timing, DeskHelp help, PlaceDiary diary)
+public sealed class OverheardSender(Place place, BotTiming timing, WorkerServices services, PlaceDiary diary)
 {
     private const int LinesAtOnce = 100;
 
@@ -28,7 +28,7 @@ public sealed class HandOver(Place place, BotTiming timing, DeskHelp help, Place
         {
             foreach (HeardMessage[] some in heard.Chunk(LinesAtOnce))
             {
-                await help.Hive.HearAsync(diary.Agent, place, some, stop);
+                await services.Hive.HearAsync(diary.Agent, place, some, stop);
             }
         }
         catch (Exception problem) when (problem is HiveRefusedException or HiveUnreachableException or NoHiveException)

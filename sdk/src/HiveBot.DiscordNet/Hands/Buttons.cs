@@ -1,15 +1,15 @@
 using Discord;
 using Discord.WebSocket;
+using HiveBot.Context;
 using HiveBot.DiscordNet.Lines;
 using HiveBot.DiscordNet.Listening;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Questions;
-using HiveBot.Talking;
 using Microsoft.Extensions.Logging;
 
 namespace HiveBot.DiscordNet.Hands;
 
-public sealed class Buttons(QuestionDesk questions, QuestionStore openQuestions, BotWords words, ILogger<Buttons> log) : IOnDiscord
+public sealed class Buttons(AnswerReceiver answers, QuestionStore openQuestions, BotWords words, ILogger<Buttons> log) : IOnDiscord
 {
     private const string AnswerField = "words";
     private const int LongestAnswer = 1000;
@@ -53,7 +53,7 @@ public sealed class Buttons(QuestionDesk questions, QuestionStore openQuestions,
         }
 
         Caller caller = PersonMaker.CallerOf(press.User);
-        string? refusal = questions.Refuse(button.Question, caller);
+        string? refusal = answers.FindRefusal(button.Question, caller);
         if (refusal is not null)
         {
             await press.RespondAsync(refusal, ephemeral: true);
@@ -100,7 +100,7 @@ public sealed class Buttons(QuestionDesk questions, QuestionStore openQuestions,
 
     private async Task FinishAsync(IDiscordInteraction interaction, QuestionReply reply, Caller caller)
     {
-        string? refusal = questions.Answer(reply, caller);
+        string? refusal = answers.TakeOrRefuse(reply, caller);
         if (refusal is not null)
         {
             await interaction.RespondAsync(refusal, ephemeral: true);

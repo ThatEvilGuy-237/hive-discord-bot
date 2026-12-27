@@ -51,7 +51,7 @@ public sealed class SmallThingsTests : IDisposable
     [InlineData("Kraa.", false)]
     public void SilenceIsUnderstood(string text, bool expected)
     {
-        Assert.Equal(expected, Silence.Is(text));
+        Assert.Equal(expected, SilentAnswer.IsSilent(text));
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-using HiveBot.Talking;
+using HiveBot.Context;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HiveBot.Tools;

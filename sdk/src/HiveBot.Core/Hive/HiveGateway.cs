@@ -11,7 +11,7 @@ using HiveBot.Tools;
 
 namespace HiveBot.Hive;
 
-public sealed class HiveLine(ToolRegistry tools, QuestionWriter questions, BotTiming timing) : IHive
+public sealed class HiveGateway(ToolRegistry tools, QuestionWriter questions, BotTiming timing) : IHive
 {
     private HiveClient? client;
 

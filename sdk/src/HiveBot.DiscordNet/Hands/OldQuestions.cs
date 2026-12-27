@@ -4,7 +4,7 @@ using HiveBot.Speaking;
 
 namespace HiveBot.DiscordNet.Hands;
 
-public sealed class OldQuestions(DeskRoom desks) : IOnDiscord
+public sealed class OldQuestions(PlaceWorkers workers) : IOnDiscord
 {
     private int timesOnline;
 
@@ -13,7 +13,7 @@ public sealed class OldQuestions(DeskRoom desks) : IOnDiscord
         bool isFirstTime = Interlocked.Increment(ref timesOnline) == 1;
         if (isFirstTime)
         {
-            desks.PickUp();
+            workers.ResumeOpenQuestions();
         }
 
         return Task.CompletedTask;

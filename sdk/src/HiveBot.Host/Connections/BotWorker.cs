@@ -9,12 +9,12 @@ public sealed class BotWorker(
     HiveConnection hive,
     DiscordConnection discord,
     DiscordLine line,
-    DeskRoom desks,
+    PlaceWorkers workers,
     ILogger<BotWorker> log) : BackgroundService
 {
     public override async Task StopAsync(CancellationToken stop)
     {
-        await desks.CloseAsync();
+        await workers.CloseAsync();
         await line.HangUpAsync();
         await base.StopAsync(stop);
     }

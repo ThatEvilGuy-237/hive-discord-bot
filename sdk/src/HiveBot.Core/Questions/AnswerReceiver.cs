@@ -1,16 +1,16 @@
+using HiveBot.Context;
 using HiveBot.Speaking;
-using HiveBot.Talking;
 
 namespace HiveBot.Questions;
 
-public sealed class QuestionDesk(QuestionStore openQuestions, DeskRoom desks, BotWords words)
+public sealed class AnswerReceiver(QuestionStore openQuestions, PlaceWorkers workers, BotWords words)
 {
     public AnswerRule Rule { get; set; } = AnswerRule.Usual;
 
-    public string? Refuse(Guid id, Caller caller)
+    public string? FindRefusal(Guid id, Caller caller)
     {
         OpenQuestion? question = openQuestions.Find(id);
-        if (question is null || desks.Of(question.Place).HasReply)
+        if (question is null || workers.Of(question.Place).HasReply)
         {
             return words.AlreadyAnswered;
         }
@@ -23,16 +23,16 @@ public sealed class QuestionDesk(QuestionStore openQuestions, DeskRoom desks, Bo
         return SayForWhomItIs(question);
     }
 
-    public string? Answer(QuestionReply reply, Caller caller)
+    public string? TakeOrRefuse(QuestionReply reply, Caller caller)
     {
-        string? refusal = Refuse(reply.Question, caller);
+        string? refusal = FindRefusal(reply.Question, caller);
         if (refusal is not null)
         {
             return refusal;
         }
 
         OpenQuestion? question = openQuestions.Find(reply.Question);
-        bool isTaken = question is not null && desks.Of(question.Place).TakesReply(reply);
+        bool isTaken = question is not null && workers.Of(question.Place).TryTakeReply(reply);
         return isTaken ? null : words.AlreadyAnswered;
     }
 

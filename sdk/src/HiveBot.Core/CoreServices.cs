@@ -2,13 +2,13 @@ using System.Reflection;
 using HiveBot.Channels;
 using HiveBot.Commands;
 using HiveBot.Commands.Standard;
+using HiveBot.Context;
 using HiveBot.Diaries;
 using HiveBot.Hive;
 using HiveBot.Listening;
 using HiveBot.Questions;
 using HiveBot.Settings;
 using HiveBot.Speaking;
-using HiveBot.Talking;
 using HiveBot.Tools;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -26,7 +26,7 @@ public static class CoreServices
         services.AddSingleton(new BotStorage(Path.Combine(folder, OwnFolder)));
         services.AddStores();
         services.AddHive();
-        services.AddDesks();
+        services.AddWorkers();
         services.AddCurrentTalk();
         services.AddSettings<BotTiming>("How patient it is");
         services.AddSettings<BotWords>("What the bot itself says");
@@ -91,22 +91,22 @@ public static class CoreServices
         services.AddSingleton<KnownAgents>();
         services.AddSingleton<ToolRegistry>();
         services.AddSingleton<QuestionWriter>();
-        services.AddSingleton<HiveLine>();
-        services.AddSingleton<IHive>(MakePatientHive);
+        services.AddSingleton<HiveGateway>();
+        services.AddSingleton<IHive>(MakeRetryingHive);
     }
 
-    private static PatientHive MakePatientHive(IServiceProvider all)
+    private static RetryingHive MakeRetryingHive(IServiceProvider all)
     {
-        return new PatientHive(all.GetRequiredService<HiveLine>(), all.GetRequiredService<TimeProvider>());
+        return new RetryingHive(all.GetRequiredService<HiveGateway>(), all.GetRequiredService<TimeProvider>());
     }
 
-    private static void AddDesks(this IServiceCollection services)
+    private static void AddWorkers(this IServiceCollection services)
     {
         services.AddSingleton((IServiceProvider all) => new Lazy<IPlaces>(all.GetRequiredService<IPlaces>));
-        services.AddSingleton<DeskHelp>();
-        services.AddSingleton<DeskRoom>();
+        services.AddSingleton<WorkerServices>();
+        services.AddSingleton<PlaceWorkers>();
         services.AddSingleton<Listener>();
-        services.AddSingleton<QuestionDesk>();
+        services.AddSingleton<AnswerReceiver>();
         services.AddSingleton<CommandRegistry>();
     }
 

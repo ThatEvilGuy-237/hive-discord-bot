@@ -5,7 +5,7 @@ using HiveBot.Questions;
 
 namespace HiveBot.Hive;
 
-public sealed class PatientHive(IHive hive, TimeProvider time) : IHive
+public sealed class RetryingHive(IHive hive, TimeProvider time) : IHive
 {
     private const string Busy = "busy";
 

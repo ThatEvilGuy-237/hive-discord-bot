@@ -1,10 +1,10 @@
 using HiveBot.Channels;
+using HiveBot.Context;
 using HiveBot.Diaries;
 using HiveBot.Hive;
 using HiveBot.Listening;
 using HiveBot.Settings;
 using HiveBot.Speaking;
-using HiveBot.Talking;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HiveBot.Tests.Stage;
@@ -26,7 +26,7 @@ public sealed class TestBot : IAsyncDisposable
         services.AddLogging();
         services.AddBotCore(Folder);
         services.AddSingleton<TimeProvider>(Time);
-        services.AddSingleton<IHive>(new PatientHive(Hive, Time));
+        services.AddSingleton<IHive>(new RetryingHive(Hive, Time));
         services.AddSingleton(Room);
         services.AddSingleton<IPlaces, PretendPlaces>();
         services.AddSingleton<ISeal, PretendSeal>();
@@ -107,7 +107,7 @@ public sealed class TestBot : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        await Get<DeskRoom>().CloseAsync();
+        await Get<PlaceWorkers>().CloseAsync();
         await Services.DisposeAsync();
         if (ownFolder is not null)
         {

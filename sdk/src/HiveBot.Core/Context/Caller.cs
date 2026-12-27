@@ -1,4 +1,4 @@
-namespace HiveBot.Talking;
+namespace HiveBot.Context;
 
 public sealed record Caller(Person Person, bool LooksAfterTheServer, IReadOnlyList<string> Roles)
 {

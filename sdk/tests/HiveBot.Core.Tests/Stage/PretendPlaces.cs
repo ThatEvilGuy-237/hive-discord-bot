@@ -1,6 +1,6 @@
 using HiveBot.Channels;
+using HiveBot.Context;
 using HiveBot.Speaking;
-using HiveBot.Talking;
 
 namespace HiveBot.Tests.Stage;
 

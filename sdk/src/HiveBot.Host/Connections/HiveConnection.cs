@@ -7,7 +7,7 @@ using HiveBot.Host.Settings;
 
 namespace HiveBot.Host.Connections;
 
-public sealed class HiveConnection(BotSettingsStore settings, SecretBox secrets, HiveLine hive, KnownAgents agents, LiveLine live)
+public sealed class HiveConnection(BotSettingsStore settings, SecretBox secrets, HiveGateway hive, KnownAgents agents, LiveLine live)
 {
     public HiveState State { get; private set; } = new HiveState(false);
 

@@ -1,7 +1,7 @@
 using HiveBot.Channels;
 using HiveBot.Speaking;
 
-namespace HiveBot.Talking;
+namespace HiveBot.Context;
 
 public interface IPlaces
 {

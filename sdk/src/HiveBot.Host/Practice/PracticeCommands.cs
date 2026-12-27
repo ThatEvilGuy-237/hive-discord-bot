@@ -1,5 +1,5 @@
 using HiveBot.Commands;
-using HiveBot.Talking;
+using HiveBot.Context;
 
 namespace HiveBot.Host.Practice;
 

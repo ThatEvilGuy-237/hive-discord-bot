@@ -1,5 +1,5 @@
+using HiveBot.Context;
 using HiveBot.Diaries;
-using HiveBot.Talking;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HiveBot.Commands;

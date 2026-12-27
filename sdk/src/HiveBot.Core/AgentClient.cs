@@ -1,7 +1,7 @@
 using HiveBot.Channels;
+using HiveBot.Context;
 using HiveBot.Listening;
 using HiveBot.Speaking;
-using HiveBot.Talking;
 
 namespace HiveBot;
 
@@ -17,9 +17,9 @@ public sealed class AgentClient(Talk talk, IPlaces places, Listener listener, Bo
         }
 
         HeardMessage message = new HeardMessage(string.Empty, talk.Place, talk.Person, question, true, time.GetUtcNow());
-        CatchingRoom catching = new CatchingRoom(room);
-        listener.Hear(message, settings, catching);
-        return await catching.Answer.WaitAsync(stop);
+        CapturingRoom capturing = new CapturingRoom(room);
+        listener.Hear(message, settings, capturing);
+        return await capturing.Answer.WaitAsync(stop);
     }
 
     private ChannelSettings? FindSettings(Agent? elsewhere)

@@ -10,14 +10,14 @@ namespace HiveBot.Host.Practice;
 public sealed class PracticeStage(
     PracticeRoom room,
     PracticeCommands commands,
-    DeskRoom desks,
+    PlaceWorkers workers,
     Listener listener,
     IHive hive,
     TimeProvider time)
 {
     public void Begin(string agent, SpeakWay way)
     {
-        desks.Of(PracticeRoom.Place).StartOver();
+        workers.Of(PracticeRoom.Place).StartOver();
         room.Begin(agent, way);
     }
 

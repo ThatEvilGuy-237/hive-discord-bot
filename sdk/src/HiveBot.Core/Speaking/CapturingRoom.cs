@@ -2,7 +2,7 @@ using HiveBot.Questions;
 
 namespace HiveBot.Speaking;
 
-public sealed class CatchingRoom(IRoom real) : IRoom
+public sealed class CapturingRoom(IRoom real) : IRoom
 {
     private readonly TaskCompletionSource<string> caught = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
 

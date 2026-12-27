@@ -3,7 +3,7 @@ using HiveBot.Questions;
 
 namespace HiveBot.Host.Settings;
 
-public sealed class BotSettingsStore(EngineStorage storage, OwnFaces faces, QuestionDesk questions) : IStore
+public sealed class BotSettingsStore(EngineStorage storage, OwnFaces faces, AnswerReceiver answers) : IStore
 {
     private const string Name = "settings";
 
@@ -25,6 +25,6 @@ public sealed class BotSettingsStore(EngineStorage storage, OwnFaces faces, Ques
     {
         Now = settings;
         faces.AreOn = settings.OwnFaces;
-        questions.Rule = settings.Answers;
+        answers.Rule = settings.Answers;
     }
 }

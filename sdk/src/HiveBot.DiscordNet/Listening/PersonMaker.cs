@@ -1,5 +1,5 @@
 using Discord;
-using HiveBot.Talking;
+using HiveBot.Context;
 
 namespace HiveBot.DiscordNet.Listening;
 

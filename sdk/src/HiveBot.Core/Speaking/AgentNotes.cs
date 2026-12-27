@@ -2,7 +2,7 @@ using HiveBot.Texts;
 
 namespace HiveBot.Speaking;
 
-public sealed class PlaceNotes(Place place, BotTiming timing)
+public sealed class AgentNotes(Place place, BotTiming timing)
 {
     private DateTimeOffset? toldWhereAt;
 

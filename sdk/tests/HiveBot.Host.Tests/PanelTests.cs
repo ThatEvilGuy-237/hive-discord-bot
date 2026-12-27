@@ -128,7 +128,7 @@ public sealed class PanelTests
         Assert.Equal("Choose the role first.", await stage.RefusedAsync(HttpMethod.Put, "api/settings/answers", new AnswersBody(WhoAnswers.OneRole, null)));
         SettingsView settings = await stage.AskAsync<SettingsView>(HttpMethod.Put, "api/settings/answers", new AnswersBody(WhoAnswers.OneRole, Hosts));
         Assert.Equal(new AnswerRule(WhoAnswers.OneRole, Hosts, "Hosts"), settings.Answers);
-        Assert.Equal(settings.Answers, stage.Get<QuestionDesk>().Rule);
+        Assert.Equal(settings.Answers, stage.Get<AnswerReceiver>().Rule);
         Assert.True((await stage.AskAsync<SettingsView>(HttpMethod.Put, "api/settings/faces", new FacesBody(true))).OwnFaces);
         await stage.DoAsync(HttpMethod.Put, "api/settings/name", new NameBody("The Raven"));
         Assert.Equal(["The Raven"], stage.Town.Names);
