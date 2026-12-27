@@ -1,14 +1,14 @@
 namespace HiveBot.Questions;
 
-public sealed class QuestionBook(EngineShelf shelf) : IBook
+public sealed class QuestionStore(EngineStorage storage) : IStore
 {
-    private readonly ShelfList<OpenQuestion> questions = new ShelfList<OpenQuestion>(shelf, "questions");
+    private readonly StoredList<OpenQuestion> questions = new StoredList<OpenQuestion>(storage, "questions");
 
     public IReadOnlyList<OpenQuestion> All => questions.All;
 
-    public async Task OpenAsync(CancellationToken stop)
+    public async Task LoadAsync(CancellationToken stop)
     {
-        await questions.OpenAsync(stop);
+        await questions.LoadAsync(stop);
         await ForgetPracticeAsync(stop);
     }
 

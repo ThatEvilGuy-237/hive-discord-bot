@@ -27,7 +27,7 @@ internal static class PanelServices
     public static void AddPanel(this IServiceCollection services, HostSettings settings)
     {
         services.AddSingleton(settings);
-        services.AddBook<SettingsBook>();
+        services.AddStore<BotSettingsStore>();
         services.AddEntrance(settings.Data);
         services.AddConnections();
         services.AddPractice();
@@ -62,8 +62,8 @@ internal static class PanelServices
 
     private static void AddLook(this IServiceCollection services)
     {
-        services.AddBook<LookBook>();
-        services.AddBook<AppIconBook>();
+        services.AddStore<LookStore>();
+        services.AddStore<AppIconStore>();
         services.AddSingleton<LookPainter>();
     }
 

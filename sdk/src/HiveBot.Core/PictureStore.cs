@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace HiveBot;
 
-public sealed partial class PictureBook
+public sealed partial class PictureStore
 {
     public const int BiggestPicture = 2_000_000;
 
@@ -10,7 +10,7 @@ public sealed partial class PictureBook
 
     private readonly string folder;
 
-    public PictureBook(string folder)
+    public PictureStore(string folder)
     {
         this.folder = folder;
         Directory.CreateDirectory(folder);

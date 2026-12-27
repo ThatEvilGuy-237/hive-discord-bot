@@ -37,7 +37,7 @@ public sealed class PickSetting(SettingProperty property, SettingKind kind, bool
 
         IReadOnlyList<JsonElement> before = [.. now.EnumerateArray()];
         IEnumerable<JsonElement> found = given.EnumerateArray().Select((JsonElement wanted) => Find(wanted, before, picks));
-        return JsonSerializer.SerializeToElement(found.ToList(), BotShelf.Json);
+        return JsonSerializer.SerializeToElement(found.ToList(), BotStorage.Json);
     }
 
     private JsonElement Find(JsonElement wanted, IReadOnlyList<JsonElement> before, IPicks picks)
@@ -46,7 +46,7 @@ public sealed class PickSetting(SettingProperty property, SettingKind kind, bool
         IPick? pick = id is null ? null : picks.Find(kind, id);
         if (pick is not null)
         {
-            return JsonSerializer.SerializeToElement(pick, pick.GetType(), BotShelf.Json);
+            return JsonSerializer.SerializeToElement(pick, pick.GetType(), BotStorage.Json);
         }
 
         foreach (JsonElement known in before)

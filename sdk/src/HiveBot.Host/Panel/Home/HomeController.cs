@@ -12,7 +12,7 @@ public sealed class HomeController(
     DiscordViews discord,
     HiveConnection hive,
     DiaryPages diary,
-    QuestionBook questions,
+    QuestionStore questions,
     ChannelViews channels,
     AgentCards agents) : ControllerBase
 {

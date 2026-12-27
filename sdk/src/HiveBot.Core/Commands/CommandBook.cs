@@ -7,11 +7,11 @@ namespace HiveBot.Commands;
 public sealed class CommandBook
 {
     private readonly IServiceScopeFactory scopes;
-    private readonly CommandRuleBook rules;
+    private readonly CommandRuleStore rules;
     private readonly Diary diary;
     private readonly BotWords words;
 
-    public CommandBook(IServiceScopeFactory scopes, IEnumerable<CommandSet> sets, CommandRuleBook rules, Diary diary, BotWords words)
+    public CommandBook(IServiceScopeFactory scopes, IEnumerable<CommandSet> sets, CommandRuleStore rules, Diary diary, BotWords words)
     {
         this.scopes = scopes;
         this.rules = rules;

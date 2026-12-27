@@ -14,7 +14,7 @@ public sealed class AgentsController(
     IHive hive,
     AgentCards cards,
     HiveConnection connection,
-    PictureBook own,
+    PictureStore own,
     IAgentPictures pictures) : ControllerBase
 {
     private const byte JpegBegins = 0xFF;
@@ -42,7 +42,7 @@ public sealed class AgentsController(
     }
 
     [HttpPut("{name}/picture")]
-    [RequestSizeLimit(PictureBook.BiggestPicture)]
+    [RequestSizeLimit(PictureStore.BiggestPicture)]
     public async Task<IActionResult> ChangePicture(string name, CancellationToken stop)
     {
         byte[] picture = await Request.ReadBytesAsync(stop);

@@ -49,7 +49,7 @@ public sealed class TestBot : IAsyncDisposable
     public static async Task<TestBot> StartAsync(string? folder = null, Action<IServiceCollection>? more = null)
     {
         TestBot bot = new TestBot(folder, more);
-        await bot.Services.OpenBooksAsync(CancellationToken.None);
+        await bot.Services.LoadStoresAsync(CancellationToken.None);
         return bot;
     }
 
@@ -61,14 +61,14 @@ public sealed class TestBot : IAsyncDisposable
     public Task UseAsync(SpeakWay way, bool listens = false, bool isOn = true, string id = "77")
     {
         ChannelSettings settings = new ChannelSettings(id, "attic", "raven", way);
-        return Get<ChannelBook>().SaveAsync(settings with { ListensAlong = listens, IsOn = isOn }, CancellationToken.None);
+        return Get<ChannelStore>().SaveAsync(settings with { ListensAlong = listens, IsOn = isOn }, CancellationToken.None);
     }
 
     public string Say(Person from, string text, bool toTheAgent = false, Place? place = null)
     {
         string id = $"m{++messages}";
         Place where = place ?? Attic;
-        if (Get<ChannelBook>().Find(where) is ChannelSettings settings)
+        if (Get<ChannelStore>().Find(where) is ChannelSettings settings)
         {
             Get<Listener>().Hear(new HeardMessage(id, where, from, text, toTheAgent, Time.GetUtcNow()), settings, Room);
         }

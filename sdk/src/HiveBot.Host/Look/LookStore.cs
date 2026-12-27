@@ -2,7 +2,7 @@ using HiveBot.Host.Panel;
 
 namespace HiveBot.Host.Look;
 
-public sealed class LookBook(EngineShelf shelf) : IBook, IChanges
+public sealed class LookStore(EngineStorage storage) : IStore, IChanges
 {
     private const string Name = "look";
 
@@ -10,9 +10,9 @@ public sealed class LookBook(EngineShelf shelf) : IBook, IChanges
 
     public SavedLook? Now { get; private set; }
 
-    public async Task OpenAsync(CancellationToken stop)
+    public async Task LoadAsync(CancellationToken stop)
     {
-        Now = await shelf.ReadAsync<SavedLook>(Name, stop);
+        Now = await storage.ReadAsync<SavedLook>(Name, stop);
     }
 
     public async Task SaveAsync(SavedLook look, CancellationToken stop)
@@ -22,14 +22,14 @@ public sealed class LookBook(EngineShelf shelf) : IBook, IChanges
             throw new PanelRefusedException("The panel cannot wear this. Choose another design.");
         }
 
-        await shelf.WriteAsync(Name, look, stop);
+        await storage.WriteAsync(Name, look, stop);
         Now = look;
         Changed?.Invoke();
     }
 
     public async Task RemoveAsync(CancellationToken stop)
     {
-        await shelf.RemoveAsync(Name, stop);
+        await storage.RemoveAsync(Name, stop);
         Now = null;
         Changed?.Invoke();
     }

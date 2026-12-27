@@ -5,7 +5,7 @@ namespace HiveBot.Host.Panel.Look;
 
 [ApiController]
 [Route("api/look")]
-public sealed class LookController(LookBook look, AppIconBook icons) : ControllerBase
+public sealed class LookController(LookStore look, AppIconStore icons) : ControllerBase
 {
     [HttpGet]
     public LookView Show()
@@ -28,7 +28,7 @@ public sealed class LookController(LookBook look, AppIconBook icons) : Controlle
     }
 
     [HttpPut("icons")]
-    [RequestSizeLimit(PictureBook.BiggestPicture)]
+    [RequestSizeLimit(PictureStore.BiggestPicture)]
     public async Task<IActionResult> SaveIcons(AppIcons drawn, CancellationToken stop)
     {
         await icons.SaveAsync(drawn, stop);

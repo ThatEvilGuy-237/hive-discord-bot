@@ -1,12 +1,12 @@
 namespace HiveBot.Listening;
 
-public sealed class LeftOutBook(EngineShelf shelf) : IBook
+public sealed class OptedOutPeople(EngineStorage storage) : IStore
 {
-    private readonly ShelfList<string> people = new ShelfList<string>(shelf, "left-out");
+    private readonly StoredList<string> people = new StoredList<string>(storage, "left-out");
 
-    public Task OpenAsync(CancellationToken stop)
+    public Task LoadAsync(CancellationToken stop)
     {
-        return people.OpenAsync(stop);
+        return people.LoadAsync(stop);
     }
 
     public bool Has(string person)

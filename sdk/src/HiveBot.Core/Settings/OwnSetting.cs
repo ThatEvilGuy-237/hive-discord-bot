@@ -54,21 +54,21 @@ public abstract class OwnSetting
         return now;
     }
 
-    public virtual JsonElement Open(JsonElement kept)
+    public virtual JsonElement Open(JsonElement saved)
     {
-        return kept;
+        return saved;
     }
 
     public JsonElement Read(object settings)
     {
-        return JsonSerializer.SerializeToElement(property.GetValue(settings), property.PropertyType, BotShelf.Json);
+        return JsonSerializer.SerializeToElement(property.GetValue(settings), property.PropertyType, BotStorage.Json);
     }
 
     public bool TryWriting(object settings, JsonElement value)
     {
         try
         {
-            property.SetValue(settings, value.Deserialize(property.PropertyType, BotShelf.Json));
+            property.SetValue(settings, value.Deserialize(property.PropertyType, BotStorage.Json));
             return true;
         }
         catch (Exception misfit) when (misfit is JsonException or ArgumentException)

@@ -7,7 +7,7 @@ namespace HiveBot.Host.Panel.Settings;
 
 [ApiController]
 [Route("api/settings")]
-public sealed class SettingsController(SettingsViews views, SettingsBook settings, ServerMap servers) : ControllerBase
+public sealed class SettingsController(SettingsViews views, BotSettingsStore settings, ServerMap servers) : ControllerBase
 {
     [HttpGet]
     public Task<SettingsView> Show(CancellationToken stop)

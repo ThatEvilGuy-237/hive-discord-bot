@@ -3,11 +3,11 @@ using System.Text.RegularExpressions;
 
 namespace HiveBot.Host.Look;
 
-public sealed partial class LookPainter(LookBook book)
+public sealed partial class LookPainter(LookStore looks)
 {
     public string WriteStyles()
     {
-        SavedLook? look = book.Now;
+        SavedLook? look = looks.Now;
         if (look is null)
         {
             return string.Empty;
@@ -31,7 +31,7 @@ public sealed partial class LookPainter(LookBook book)
     {
         string token = place.Groups["token"].Value;
         string usual = place.Groups["usual"].Value;
-        return book.Now?.ColourOf(token) ?? usual;
+        return looks.Now?.ColourOf(token) ?? usual;
     }
 
     [GeneratedRegex(@"var\((?<token>--color-[a-z0-9-]+)(?:\s*,\s*(?<usual>[^()]*))?\)", RegexOptions.CultureInvariant)]

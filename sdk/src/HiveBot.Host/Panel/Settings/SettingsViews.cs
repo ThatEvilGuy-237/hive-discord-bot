@@ -6,7 +6,7 @@ using HiveBot.Host.Settings;
 namespace HiveBot.Host.Panel.Settings;
 
 public sealed class SettingsViews(
-    SettingsBook settings,
+    BotSettingsStore settings,
     HiveConnection hive,
     DiscordConnection discord,
     DiscordLine line,

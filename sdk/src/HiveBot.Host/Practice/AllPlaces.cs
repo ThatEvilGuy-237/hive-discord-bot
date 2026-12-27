@@ -6,7 +6,7 @@ using HiveBot.Talking;
 
 namespace HiveBot.Host.Practice;
 
-public sealed class AllPlaces(ChannelBook channels, DiscordRooms rooms, DiscordLine line, PracticeRoom practice) : IPlaces
+public sealed class AllPlaces(ChannelStore channels, DiscordRooms rooms, DiscordLine line, PracticeRoom practice) : IPlaces
 {
     public ChannelSettings? SettingsOf(Place place)
     {

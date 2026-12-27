@@ -105,7 +105,7 @@ public sealed class TalkTests : IAsyncLifetime
         OwnFaces faces = stage.Get<OwnFaces>();
         faces.AreOn = true;
         stage.Get<KnownAgents>().Replace(await stage.Hive.ListAgentsAsync(CancellationToken.None), new Uri("https://hive.test/api"));
-        await stage.Get<PictureBook>().SaveAsync("raven", Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="), CancellationToken.None);
+        await stage.Get<PictureStore>().SaveAsync("raven", Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="), CancellationToken.None);
         await stage.UseAsync(stage.Kitchen, SpeakWay.WhenAsked);
         await stage.Town.SayAsync(stage.Mira, stage.RoomCalled("snacks"), $"{Raven} hi");
         Post first = Assert.Single(await stage.BotSaysAsync(1));
@@ -114,7 +114,7 @@ public sealed class TalkTests : IAsyncLifetime
         Assert.Equal((face.Id, stage.RoomCalled("snacks").Id), (first.Author, first.Room));
         await stage.Town.SayAsync(stage.Jeff, stage.RoomCalled("snacks"), "well said", first.Id);
         await stage.BotSaysAsync(2);
-        stage.Get<PictureBook>().Remove("raven");
+        stage.Get<PictureStore>().Remove("raven");
         await stage.Town.SayAsync(stage.Jeff, stage.Kitchen, $"{Raven} hi");
         await stage.BotSaysAsync(3);
         Assert.False(Assert.Single(stage.Town.Hooks).HasPicture);

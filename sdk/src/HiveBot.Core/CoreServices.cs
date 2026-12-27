@@ -22,9 +22,9 @@ public static class CoreServices
     public static IServiceCollection AddBotCore(this IServiceCollection services, string folder)
     {
         services.AddSingleton(TimeProvider.System);
-        services.AddSingleton(new EngineShelf(folder));
-        services.AddSingleton(new BotShelf(Path.Combine(folder, OwnFolder)));
-        services.AddBooks();
+        services.AddSingleton(new EngineStorage(folder));
+        services.AddSingleton(new BotStorage(Path.Combine(folder, OwnFolder)));
+        services.AddStores();
         services.AddHive();
         services.AddDesks();
         services.AddCurrentTalk();
@@ -56,10 +56,10 @@ public static class CoreServices
         return services.AddSingleton(new SettingsSet(typeof(TSettings), title));
     }
 
-    public static IServiceCollection AddBook<TBook>(this IServiceCollection services) where TBook : class, IBook
+    public static IServiceCollection AddStore<TStore>(this IServiceCollection services) where TStore : class, IStore
     {
-        services.AddSingleton<TBook>();
-        return services.AddSingleton<IBook>((IServiceProvider all) => all.GetRequiredService<TBook>());
+        services.AddSingleton<TStore>();
+        return services.AddSingleton<IStore>((IServiceProvider all) => all.GetRequiredService<TStore>());
     }
 
     public static IServiceCollection AddChangesOf<TSource>(this IServiceCollection services) where TSource : class, IChanges
@@ -67,23 +67,23 @@ public static class CoreServices
         return services.AddSingleton<IChanges>((IServiceProvider all) => all.GetRequiredService<TSource>());
     }
 
-    public static async Task OpenBooksAsync(this IServiceProvider all, CancellationToken stop)
+    public static async Task LoadStoresAsync(this IServiceProvider all, CancellationToken stop)
     {
-        foreach (IBook book in all.GetServices<IBook>())
+        foreach (IStore store in all.GetServices<IStore>())
         {
-            await book.OpenAsync(stop);
+            await store.LoadAsync(stop);
         }
     }
 
-    private static void AddBooks(this IServiceCollection services)
+    private static void AddStores(this IServiceCollection services)
     {
-        services.AddBook<ChannelBook>().AddChangesOf<ChannelBook>();
-        services.AddBook<CommandRuleBook>().AddChangesOf<CommandRuleBook>();
-        services.AddBook<ToolSwitches>().AddChangesOf<ToolSwitches>();
-        services.AddBook<OwnSettingsBook>().AddChangesOf<OwnSettingsBook>();
-        services.AddBook<Diary>().AddChangesOf<Diary>();
-        services.AddBook<QuestionBook>();
-        services.AddBook<LeftOutBook>();
+        services.AddStore<ChannelStore>().AddChangesOf<ChannelStore>();
+        services.AddStore<CommandRuleStore>().AddChangesOf<CommandRuleStore>();
+        services.AddStore<ToolSwitches>().AddChangesOf<ToolSwitches>();
+        services.AddStore<SettingsFormStore>().AddChangesOf<SettingsFormStore>();
+        services.AddStore<Diary>().AddChangesOf<Diary>();
+        services.AddStore<QuestionStore>();
+        services.AddStore<OptedOutPeople>();
     }
 
     private static void AddHive(this IServiceCollection services)

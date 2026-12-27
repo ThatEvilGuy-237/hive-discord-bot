@@ -1,16 +1,16 @@
 namespace HiveBot.Channels;
 
-public sealed class ChannelBook(EngineShelf shelf) : IBook, IChanges
+public sealed class ChannelStore(EngineStorage storage) : IStore, IChanges
 {
-    private readonly ShelfList<ChannelSettings> channels = new ShelfList<ChannelSettings>(shelf, "channels");
+    private readonly StoredList<ChannelSettings> channels = new StoredList<ChannelSettings>(storage, "channels");
 
     public event Action? Changed;
 
     public IReadOnlyList<ChannelSettings> All => channels.All;
 
-    public Task OpenAsync(CancellationToken stop)
+    public Task LoadAsync(CancellationToken stop)
     {
-        return channels.OpenAsync(stop);
+        return channels.LoadAsync(stop);
     }
 
     public ChannelSettings? Find(string id)

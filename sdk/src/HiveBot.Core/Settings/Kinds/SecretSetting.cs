@@ -40,9 +40,9 @@ public sealed class SecretSetting(SettingProperty property, ISeal seal) : OwnSet
         return JsonSerializer.SerializeToElement(seal.Close(secret));
     }
 
-    public override JsonElement Open(JsonElement kept)
+    public override JsonElement Open(JsonElement saved)
     {
-        string? secret = seal.Open(kept.GetString());
+        string? secret = seal.Open(saved.GetString());
         return JsonSerializer.SerializeToElement(secret ?? string.Empty);
     }
 }

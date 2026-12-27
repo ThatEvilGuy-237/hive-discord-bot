@@ -6,7 +6,7 @@ using HiveBot.Hive;
 
 namespace HiveBot.Host.Panel.Agents;
 
-public sealed class AgentPictures(PictureBook own, KnownAgents agents, IHive hive, HostSettings settings) : IAgentPictures
+public sealed class AgentPictures(PictureStore own, KnownAgents agents, IHive hive, HostSettings settings) : IAgentPictures
 {
     private const string FacesFolder = "faces";
 

@@ -9,7 +9,7 @@ namespace HiveBot.Host.Panel.Channels;
 [ApiController]
 [Route("api/channels")]
 public sealed class ChannelsController(
-    ChannelBook channels,
+    ChannelStore channels,
     ChannelViews views,
     ServerMap servers,
     AroundReader around,

@@ -7,7 +7,7 @@ namespace HiveBot.Tests;
 
 public sealed class SmallThingsTests : IDisposable
 {
-    private readonly string folder = Directory.CreateTempSubdirectory("hive-bot-shelf-").FullName;
+    private readonly string folder = Directory.CreateTempSubdirectory("hive-bot-storage-").FullName;
 
     public void Dispose()
     {
@@ -55,19 +55,19 @@ public sealed class SmallThingsTests : IDisposable
     }
 
     [Fact]
-    public async Task WhatStandsOnTheShelfStaysThere()
+    public async Task WhatIsStoredStaysThere()
     {
-        BotShelf shelf = new BotShelf(folder);
-        Assert.Null(await shelf.ReadAsync<List<string>>("party"));
-        await Task.WhenAll(Enumerable.Range(0, 50).Select((int number) => shelf.ChangeAsync<List<string>>("party", (List<string>? list) => [.. list ?? [], $"thing {number}"])));
-        Assert.Equal(50, (await new BotShelf(folder).ReadAsync<List<string>>("party"))!.Distinct().Count());
+        BotStorage storage = new BotStorage(folder);
+        Assert.Null(await storage.ReadAsync<List<string>>("party"));
+        await Task.WhenAll(Enumerable.Range(0, 50).Select((int number) => storage.ChangeAsync<List<string>>("party", (List<string>? list) => [.. list ?? [], $"thing {number}"])));
+        Assert.Equal(50, (await new BotStorage(folder).ReadAsync<List<string>>("party"))!.Distinct().Count());
         Assert.Equal(["party.json"], Directory.GetFiles(folder).Select(Path.GetFileName));
-        await Assert.ThrowsAsync<ArgumentException>(() => shelf.ReadAsync<List<string>>("../secrets"));
+        await Assert.ThrowsAsync<ArgumentException>(() => storage.ReadAsync<List<string>>("../secrets"));
         await File.WriteAllTextAsync(Path.Combine(folder, "party.json"), "[\"half");
-        Assert.Contains("no longer readable", (await Assert.ThrowsAsync<InvalidDataException>(() => shelf.ReadAsync<List<string>>("party"))).Message);
-        await shelf.RemoveAsync("party");
-        await shelf.RemoveAsync("party");
-        Assert.Empty(await shelf.ListAsync<string>("party"));
+        Assert.Contains("no longer readable", (await Assert.ThrowsAsync<InvalidDataException>(() => storage.ReadAsync<List<string>>("party"))).Message);
+        await storage.RemoveAsync("party");
+        await storage.RemoveAsync("party");
+        Assert.Empty(await storage.ListAsync<string>("party"));
     }
 
     [Fact]

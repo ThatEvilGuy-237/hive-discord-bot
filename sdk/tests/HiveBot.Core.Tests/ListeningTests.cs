@@ -156,7 +156,7 @@ public sealed class ListeningTests : IAsyncLifetime
     public async Task WhoWantsToBeLeftAloneIsOnlyHeardWhenTheyAsk()
     {
         await bot.UseAsync(SpeakWay.WhenAsked, true);
-        await bot.Get<LeftOutBook>().AddAsync(TestBot.Mira.Id, CancellationToken.None);
+        await bot.Get<OptedOutPeople>().AddAsync(TestBot.Mira.Id, CancellationToken.None);
         bot.Say(TestBot.Mira, "a secret");
         bot.Say(TestBot.Jeff, "raven, hi", true);
         bot.Say(TestBot.Mira, "raven, me too", true);

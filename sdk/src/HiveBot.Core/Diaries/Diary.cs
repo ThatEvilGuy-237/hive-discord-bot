@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 
 namespace HiveBot.Diaries;
 
-public sealed class Diary(EngineShelf shelf, TimeProvider time, ILogger<Diary> log) : IBook, IChanges
+public sealed class Diary(EngineStorage storage, TimeProvider time, ILogger<Diary> log) : IStore, IChanges
 {
     private const string Name = "diary";
     private const int MostEntries = 1000;
@@ -16,9 +16,9 @@ public sealed class Diary(EngineShelf shelf, TimeProvider time, ILogger<Diary> l
 
     public IReadOnlyList<DiaryEntry> All => all;
 
-    public async Task OpenAsync(CancellationToken stop)
+    public async Task LoadAsync(CancellationToken stop)
     {
-        all = await shelf.ReadAsync<List<DiaryEntry>>(Name, stop) ?? [];
+        all = await storage.ReadAsync<List<DiaryEntry>>(Name, stop) ?? [];
     }
 
     public async Task WriteAsync(DiaryEntry entry)
@@ -29,7 +29,7 @@ public sealed class Diary(EngineShelf shelf, TimeProvider time, ILogger<Diary> l
         }
 
         DiaryEntry written = entry with { At = time.GetUtcNow(), Text = entry.Text.Shorten(LongestText) };
-        all = await shelf.ChangeAsync<List<DiaryEntry>>(Name, (List<DiaryEntry>? known) => Add(known ?? [], written));
+        all = await storage.ChangeAsync<List<DiaryEntry>>(Name, (List<DiaryEntry>? known) => Add(known ?? [], written));
         Changed?.Invoke();
     }
 

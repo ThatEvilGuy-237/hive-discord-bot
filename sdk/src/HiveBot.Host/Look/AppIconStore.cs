@@ -3,19 +3,19 @@ using HiveBot.Host.Panel;
 
 namespace HiveBot.Host.Look;
 
-public sealed partial class AppIconBook(EngineShelf shelf, HostSettings settings) : IBook
+public sealed partial class AppIconStore(EngineStorage storage, HostSettings settings) : IStore
 {
     private const string Name = "app-icons";
 
     private static readonly string[] IconNames = ["icon-192", "icon-512", "maskable-512", "apple-touch-icon"];
 
-    private readonly PictureBook pictures = new PictureBook(Path.Combine(settings.Data, Name));
+    private readonly PictureStore pictures = new PictureStore(Path.Combine(settings.Data, Name));
 
     public string? DrawnFrom { get; private set; }
 
-    public async Task OpenAsync(CancellationToken stop)
+    public async Task LoadAsync(CancellationToken stop)
     {
-        DrawnFrom = await shelf.ReadAsync<string>(Name, stop);
+        DrawnFrom = await storage.ReadAsync<string>(Name, stop);
     }
 
     public async Task SaveAsync(AppIcons drawn, CancellationToken stop)
@@ -31,7 +31,7 @@ public sealed partial class AppIconBook(EngineShelf shelf, HostSettings settings
             await pictures.SaveAsync(name, picture, stop);
         }
 
-        await shelf.WriteAsync(Name, drawn.From, stop);
+        await storage.WriteAsync(Name, drawn.From, stop);
         DrawnFrom = drawn.From;
     }
 

@@ -13,8 +13,8 @@ public sealed class OwnFaces(
     WhereDiscordIs where,
     KnownAgents agents,
     IAgentPictures pictures,
-    EngineShelf shelf,
-    ILogger<OwnFaces> log) : IBook
+    EngineStorage storage,
+    ILogger<OwnFaces> log) : IStore
 {
     private const string Name = "faces";
 
@@ -23,9 +23,9 @@ public sealed class OwnFaces(
 
     public bool AreOn { get; set; }
 
-    public async Task OpenAsync(CancellationToken stop)
+    public async Task LoadAsync(CancellationToken stop)
     {
-        ours = await shelf.ReadAsync<HashSet<ulong>>(Name, stop) ?? [];
+        ours = await storage.ReadAsync<HashSet<ulong>>(Name, stop) ?? [];
     }
 
     public bool IsOurs(ulong webhook)
@@ -106,7 +106,7 @@ public sealed class OwnFaces(
     {
         using MemoryStream? file = Open(picture);
         IWebhook made = await home.CreateWebhookAsync(name, file);
-        ours = await shelf.ChangeAsync<HashSet<ulong>>(Name, (HashSet<ulong>? known) => [.. known ?? [], made.Id], stop);
+        ours = await storage.ChangeAsync<HashSet<ulong>>(Name, (HashSet<ulong>? known) => [.. known ?? [], made.Id], stop);
         return made;
     }
 

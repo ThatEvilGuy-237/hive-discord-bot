@@ -5,7 +5,7 @@ using HiveBot.Hive;
 
 namespace HiveBot.Host.Panel.Agents;
 
-public sealed class AgentCards(KnownAgents agents, ChannelBook channels, IAgentPictures pictures)
+public sealed class AgentCards(KnownAgents agents, ChannelStore channels, IAgentPictures pictures)
 {
     public IReadOnlyList<AgentCard> Read()
     {

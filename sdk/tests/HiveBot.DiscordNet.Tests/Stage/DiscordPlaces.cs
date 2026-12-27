@@ -6,7 +6,7 @@ using HiveBot.Talking;
 
 namespace HiveBot.DiscordNet.Tests.Stage;
 
-public sealed class DiscordPlaces(ChannelBook channels, DiscordRooms rooms, DiscordLine line) : IPlaces
+public sealed class DiscordPlaces(ChannelStore channels, DiscordRooms rooms, DiscordLine line) : IPlaces
 {
     public ChannelSettings? SettingsOf(Place place)
     {

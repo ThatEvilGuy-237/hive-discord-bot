@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace HiveBot.DiscordNet.Hands;
 
-public sealed class Buttons(QuestionDesk questions, QuestionBook book, BotWords words, ILogger<Buttons> log) : IOnDiscord
+public sealed class Buttons(QuestionDesk questions, QuestionStore openQuestions, BotWords words, ILogger<Buttons> log) : IOnDiscord
 {
     private const string AnswerField = "words";
     private const int LongestAnswer = 1000;
@@ -94,7 +94,7 @@ public sealed class Buttons(QuestionDesk questions, QuestionBook book, BotWords 
 
     private string ReadChoice(ButtonName button)
     {
-        OpenQuestion? question = book.Find(button.Question);
+        OpenQuestion? question = openQuestions.Find(button.Question);
         return question?.Choices.ElementAtOrDefault(button.Number) ?? string.Empty;
     }
 
@@ -120,7 +120,7 @@ public sealed class Buttons(QuestionDesk questions, QuestionBook book, BotWords 
 
     private string MakeTitle(Guid id)
     {
-        string? text = book.Find(id)?.Text;
+        string? text = openQuestions.Find(id)?.Text;
         bool fits = text is not null && text.Length <= DiscordLimits.FormTitle;
         return fits ? text! : words.Answer;
     }

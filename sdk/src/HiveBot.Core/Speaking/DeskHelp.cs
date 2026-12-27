@@ -8,7 +8,7 @@ namespace HiveBot.Speaking;
 
 public sealed record DeskHelp(
     IHive Hive,
-    QuestionBook Questions,
+    QuestionStore Questions,
     Diary Diary,
     BotWords Words,
     TimeProvider Time,

@@ -6,14 +6,14 @@ using System.Text.RegularExpressions;
 
 namespace HiveBot;
 
-public partial class BotShelf
+public partial class BotStorage
 {
     internal static readonly JsonSerializerOptions Json = CreateJson();
 
     private readonly ConcurrentDictionary<string, SemaphoreSlim> gates = new ConcurrentDictionary<string, SemaphoreSlim>();
     private readonly string folder;
 
-    public BotShelf(string folder)
+    public BotStorage(string folder)
     {
         this.folder = folder;
         Directory.CreateDirectory(folder);
@@ -72,7 +72,7 @@ public partial class BotShelf
     {
         if (!Allowed().IsMatch(name))
         {
-            throw new ArgumentException($"\"{name}\" is no name for something on the shelf. Use small letters, digits and dashes.", nameof(name));
+            throw new ArgumentException($"\"{name}\" is no name for something in the storage. Use small letters, digits and dashes.", nameof(name));
         }
 
         SemaphoreSlim gate = gates.GetOrAdd(name, (string _) => new SemaphoreSlim(1, 1));

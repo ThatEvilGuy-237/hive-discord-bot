@@ -1,12 +1,12 @@
 namespace HiveBot;
 
-public sealed class ShelfList<TItem>(BotShelf shelf, string name)
+public sealed class StoredList<TItem>(BotStorage storage, string name)
 {
     public IReadOnlyList<TItem> All { get; private set; } = [];
 
-    public async Task OpenAsync(CancellationToken stop)
+    public async Task LoadAsync(CancellationToken stop)
     {
-        All = await shelf.ListAsync<TItem>(name, stop);
+        All = await storage.ListAsync<TItem>(name, stop);
     }
 
     public Task AddAsync(TItem item, CancellationToken stop)
@@ -36,7 +36,7 @@ public sealed class ShelfList<TItem>(BotShelf shelf, string name)
 
     private async Task ChangeAsync(Action<List<TItem>> change, CancellationToken stop)
     {
-        All = await shelf.ChangeAsync<List<TItem>>(name, (List<TItem>? before) =>
+        All = await storage.ChangeAsync<List<TItem>>(name, (List<TItem>? before) =>
         {
             List<TItem> items = [.. before ?? []];
             change(items);

@@ -7,10 +7,10 @@ namespace HiveBot.Host.Panel.Commands;
 
 public sealed class CommandCards(
     CommandBook commands,
-    CommandRuleBook rules,
+    CommandRuleStore rules,
     ToolKit tools,
     ToolSwitches switches,
-    OwnSettingsBook settings)
+    SettingsFormStore settings)
 {
     public IReadOnlyList<CommandCard> ReadCommands()
     {

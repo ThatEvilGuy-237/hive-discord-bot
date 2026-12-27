@@ -1,14 +1,14 @@
 namespace HiveBot.Tools;
 
-public sealed class ToolSwitches(EngineShelf shelf) : IBook, IChanges
+public sealed class ToolSwitches(EngineStorage storage) : IStore, IChanges
 {
-    private readonly ShelfList<string> off = new ShelfList<string>(shelf, "tools-off");
+    private readonly StoredList<string> off = new StoredList<string>(storage, "tools-off");
 
     public event Action? Changed;
 
-    public Task OpenAsync(CancellationToken stop)
+    public Task LoadAsync(CancellationToken stop)
     {
-        return off.OpenAsync(stop);
+        return off.LoadAsync(stop);
     }
 
     public bool IsOn(OwnTool tool)

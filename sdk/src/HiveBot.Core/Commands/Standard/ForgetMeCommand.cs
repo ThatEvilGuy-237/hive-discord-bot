@@ -7,16 +7,16 @@ namespace HiveBot.Commands.Standard;
 
 public sealed class ForgetMeCommand(
     Talk talk,
-    ChannelBook channels,
+    ChannelStore channels,
     IHive hive,
     KnownAgents agents,
-    LeftOutBook leftOut,
+    OptedOutPeople optedOut,
     BotWords words)
 {
     [Command("forget-me", "Forget everything about me, and stop listening to me", OnlyForYou = true)]
     public async Task<string> ForgetMe(CancellationToken stop)
     {
-        await leftOut.AddAsync(talk.Person.Id, stop);
+        await optedOut.AddAsync(talk.Person.Id, stop);
         foreach (string agent in FindEveryAgent())
         {
             await hive.ForgetAsync(agent, talk.Person.Id, stop);

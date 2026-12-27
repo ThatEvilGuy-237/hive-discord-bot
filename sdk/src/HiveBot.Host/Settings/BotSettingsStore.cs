@@ -3,21 +3,21 @@ using HiveBot.Questions;
 
 namespace HiveBot.Host.Settings;
 
-public sealed class SettingsBook(EngineShelf shelf, OwnFaces faces, QuestionDesk questions) : IBook
+public sealed class BotSettingsStore(EngineStorage storage, OwnFaces faces, QuestionDesk questions) : IStore
 {
     private const string Name = "settings";
 
     public BotSettings Now { get; private set; } = new BotSettings();
 
-    public async Task OpenAsync(CancellationToken stop)
+    public async Task LoadAsync(CancellationToken stop)
     {
-        BotSettings? saved = await shelf.ReadAsync<BotSettings>(Name, stop);
+        BotSettings? saved = await storage.ReadAsync<BotSettings>(Name, stop);
         Use(saved ?? new BotSettings());
     }
 
     public async Task ChangeAsync(Func<BotSettings, BotSettings> change, CancellationToken stop)
     {
-        BotSettings changed = await shelf.ChangeAsync<BotSettings>(Name, (BotSettings? before) => change(before ?? new BotSettings()), stop);
+        BotSettings changed = await storage.ChangeAsync<BotSettings>(Name, (BotSettings? before) => change(before ?? new BotSettings()), stop);
         Use(changed);
     }
 

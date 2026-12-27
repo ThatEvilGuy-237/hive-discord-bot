@@ -8,10 +8,10 @@ namespace HiveBot.Host.Panel.Commands;
 
 public sealed class CommandEditor(
     CommandBook commands,
-    CommandRuleBook rules,
+    CommandRuleStore rules,
     ToolKit tools,
     ToolSwitches switches,
-    OwnSettingsBook settings,
+    SettingsFormStore settings,
     Picks picks)
 {
     public async Task<OwnCommand> SaveCommandAsync(string name, CommandBody body, CancellationToken stop)

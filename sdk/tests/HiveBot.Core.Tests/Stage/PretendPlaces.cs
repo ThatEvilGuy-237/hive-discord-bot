@@ -4,7 +4,7 @@ using HiveBot.Talking;
 
 namespace HiveBot.Tests.Stage;
 
-public sealed class PretendPlaces(PretendRoom room, ChannelBook channels) : IPlaces
+public sealed class PretendPlaces(PretendRoom room, ChannelStore channels) : IPlaces
 {
     public ChannelSettings? SettingsOf(Place place)
     {

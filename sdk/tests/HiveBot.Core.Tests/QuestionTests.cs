@@ -37,7 +37,7 @@ public sealed class QuestionTests : IAsyncLifetime
         Assert.Equal("This has its answer already.", Desk.Answer(QuestionReply.No(question.Id, TestBot.Mira), MiraPresses));
         await bot.SaysAsync("? May I do this?", "! Mira said yes.", "[m1] Crisps are on the list.");
         await bot.HappensAsync("Mira asks raven: put crisps on the list", "Mira says yes");
-        Assert.Empty(bot.Get<QuestionBook>().All);
+        Assert.Empty(bot.Get<QuestionStore>().All);
         Assert.Equal([DiaryKind.AskedFirst, DiaryKind.GotAReply, DiaryKind.Answered], bot.Diary.Select((DiaryEntry one) => one.Kind));
     }
 
@@ -97,7 +97,7 @@ public sealed class QuestionTests : IAsyncLifetime
         bot.Say(TestBot.Jeff, "raven?", true);
         await bot.SaysAsync("? May I do this?", "[m2] I first need an answer to my question up there. Then it is your turn.", "[m3] Kraa.");
         await bot.HappensAsync("Mira asks raven: put crisps on the list", "withdraw", "Jeff asks raven: raven?");
-        Assert.Empty(bot.Get<QuestionBook>().All);
+        Assert.Empty(bot.Get<QuestionStore>().All);
     }
 
     [Fact]
@@ -114,14 +114,14 @@ public sealed class QuestionTests : IAsyncLifetime
     public async Task AQuestionSurvivesARestart()
     {
         OpenQuestion question = await AskAsync();
-        Assert.Equal("message-7", bot.Get<QuestionBook>().Find(question.Id)?.MessageId);
+        Assert.Equal("message-7", bot.Get<QuestionStore>().Find(question.Id)?.MessageId);
         await bot.Get<DeskRoom>().CloseAsync();
         await using TestBot again = await TestBot.StartAsync(bot.Folder);
         again.Get<DeskRoom>().PickUp();
         again.Hive.NextSays("Crisps are on the list.");
         Assert.Null(again.Get<QuestionDesk>().Answer(QuestionReply.Yes(question.Id, TestBot.Mira), MiraPresses));
         await again.SaysAsync("! Mira said yes.", "Crisps are on the list.");
-        Assert.Empty(again.Get<QuestionBook>().All);
+        Assert.Empty(again.Get<QuestionStore>().All);
     }
 
     [Fact]

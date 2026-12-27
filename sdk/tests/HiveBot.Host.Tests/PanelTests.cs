@@ -68,7 +68,7 @@ public sealed class PanelTests
 
         await stage.RestartAsync();
         await stage.UntilConnectedAsync();
-        await stage.Get<ChannelBook>().SaveAsync(new ChannelSettings("99", "old-attic", "raven", SpeakWay.Always), CancellationToken.None);
+        await stage.Get<ChannelStore>().SaveAsync(new ChannelSettings("99", "old-attic", "raven", SpeakWay.Always), CancellationToken.None);
         home = await stage.ReadAsync<HomeView>("api/home");
         Assert.Equal(1, home.Today.Answered);
         Assert.Equal([false, true], home.Channels.Select((ChannelView one) => one.IsGone));

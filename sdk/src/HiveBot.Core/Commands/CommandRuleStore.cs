@@ -1,14 +1,14 @@
 namespace HiveBot.Commands;
 
-public sealed class CommandRuleBook(EngineShelf shelf) : IBook, IChanges
+public sealed class CommandRuleStore(EngineStorage storage) : IStore, IChanges
 {
-    private readonly ShelfList<CommandRule> rules = new ShelfList<CommandRule>(shelf, "commands");
+    private readonly StoredList<CommandRule> rules = new StoredList<CommandRule>(storage, "commands");
 
     public event Action? Changed;
 
-    public Task OpenAsync(CancellationToken stop)
+    public Task LoadAsync(CancellationToken stop)
     {
-        return rules.OpenAsync(stop);
+        return rules.LoadAsync(stop);
     }
 
     public CommandRule Of(OwnCommand command)

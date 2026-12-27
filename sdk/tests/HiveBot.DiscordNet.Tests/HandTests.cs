@@ -95,7 +95,7 @@ public sealed class HandTests : IAsyncLifetime
     [Fact]
     public async Task ACommandThatIsSwitchedOffLeavesDiscordAtOnce()
     {
-        CommandRuleBook rules = stage.Get<CommandRuleBook>();
+        CommandRuleStore rules = stage.Get<CommandRuleStore>();
         await rules.SaveAsync(new CommandRule("order") with { IsOn = false }, CancellationToken.None);
         await stage.UntilAsync(() => stage.Town.CommandsSent == 2);
         Assert.DoesNotContain(stage.Town.Commands, (CommandPayload one) => one.Name == "order");
@@ -114,7 +114,7 @@ public sealed class HandTests : IAsyncLifetime
         Assert.Equal((true, "Only somebody who looks after this server can use this."), (refusal.IsHidden, refusal.Content));
         await stage.Town.CommandAsync(stage.Mira, stage.Kitchen, "close");
         Assert.Equal("The kitchen is closed.", (await stage.BotSaysAsync(2))[1].Content);
-        await stage.Get<CommandRuleBook>().SaveAsync(new CommandRule("close") with { Who = WhoMayUse.OneRole, Role = new Role(Hosts, "Hosts") }, CancellationToken.None);
+        await stage.Get<CommandRuleStore>().SaveAsync(new CommandRule("close") with { Who = WhoMayUse.OneRole, Role = new Role(Hosts, "Hosts") }, CancellationToken.None);
         await stage.Town.CommandAsync(stage.Kofi, stage.Kitchen, "close");
         Assert.Equal("The kitchen is closed.", (await stage.BotSaysAsync(3))[2].Content);
     }

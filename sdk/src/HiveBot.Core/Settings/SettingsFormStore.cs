@@ -4,17 +4,17 @@ using Microsoft.Extensions.Logging;
 
 namespace HiveBot.Settings;
 
-public sealed class OwnSettingsBook : IBook, IChanges
+public sealed class SettingsFormStore : IStore, IChanges
 {
     private const string Name = "own-settings";
 
-    private readonly EngineShelf shelf;
-    private readonly ILogger<OwnSettingsBook> log;
+    private readonly EngineStorage storage;
+    private readonly ILogger<SettingsFormStore> log;
     private readonly Dictionary<Type, OwnSettings> byOwner = [];
 
-    public OwnSettingsBook(EngineShelf shelf, IEnumerable<SettingsSet> sets, IServiceProvider services, ISeal seal, ILogger<OwnSettingsBook> log)
+    public SettingsFormStore(EngineStorage storage, IEnumerable<SettingsSet> sets, IServiceProvider services, ISeal seal, ILogger<SettingsFormStore> log)
     {
-        this.shelf = shelf;
+        this.storage = storage;
         this.log = log;
         IReadOnlyList<SettingsSet> given = [.. sets];
         IEnumerable<SettingsSet> eachOnce = given.OrderBy((SettingsSet set) => set.Title is null).DistinctBy((SettingsSet set) => set.Type);
@@ -40,15 +40,15 @@ public sealed class OwnSettingsBook : IBook, IChanges
         return All.FirstOrDefault((OwnSettings settings) => settings.Name == name);
     }
 
-    public async Task OpenAsync(CancellationToken stop)
+    public async Task LoadAsync(CancellationToken stop)
     {
-        KeptSettings kept = await shelf.ReadAsync<KeptSettings>(Name, stop) ?? [];
+        SavedSettings saved = await storage.ReadAsync<SavedSettings>(Name, stop) ?? [];
         foreach (OwnSettings settings in All)
         {
-            IReadOnlyList<OwnSetting> misfits = settings.Open(kept.Of(settings));
+            IReadOnlyList<OwnSetting> misfits = settings.Open(saved.Of(settings));
             foreach (OwnSetting misfit in misfits)
             {
-                log.LogWarning("What was kept for \"{Setting}\" does not fit any more, so the usual value counts.", misfit.Title);
+                log.LogWarning("What was saved for \"{Setting}\" does not fit any more, so the usual value counts.", misfit.Title);
             }
         }
     }
@@ -56,7 +56,7 @@ public sealed class OwnSettingsBook : IBook, IChanges
     public async Task SaveAsync(OwnSettings settings, IReadOnlyDictionary<string, JsonElement> right, CancellationToken stop)
     {
         settings.Use(right);
-        await shelf.ChangeAsync<KeptSettings>(Name, (KeptSettings? before) => (before ?? []).With(settings), stop);
+        await storage.ChangeAsync<SavedSettings>(Name, (SavedSettings? before) => (before ?? []).With(settings), stop);
         Changed?.Invoke();
     }
 

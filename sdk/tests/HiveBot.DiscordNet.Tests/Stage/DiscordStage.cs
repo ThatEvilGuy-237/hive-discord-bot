@@ -57,7 +57,7 @@ public sealed class DiscordStage : IAsyncDisposable
     public static async Task<DiscordStage> StartAsync(bool connects = true)
     {
         DiscordStage stage = new DiscordStage(await PretendServer.StartAsync(MadeUpTown.Build()));
-        await stage.Services.OpenBooksAsync(CancellationToken.None);
+        await stage.Services.LoadStoresAsync(CancellationToken.None);
         if (connects)
         {
             await stage.ConnectAsync();
@@ -85,7 +85,7 @@ public sealed class DiscordStage : IAsyncDisposable
     public Task UseAsync(Room room, SpeakWay way, bool listens = false)
     {
         ChannelSettings settings = new ChannelSettings(room.Id, room.Name, "raven", way);
-        return Get<ChannelBook>().SaveAsync(settings with { ListensAlong = listens }, CancellationToken.None);
+        return Get<ChannelStore>().SaveAsync(settings with { ListensAlong = listens }, CancellationToken.None);
     }
 
     public async Task<IReadOnlyList<Post>> BotSaysAsync(int posts)

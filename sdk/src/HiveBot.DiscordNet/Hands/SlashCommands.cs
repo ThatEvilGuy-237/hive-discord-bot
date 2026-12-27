@@ -19,15 +19,15 @@ public sealed class SlashCommands : IOnDiscord
     private readonly SemaphoreSlim sending = new SemaphoreSlim(1, 1);
     private readonly CommandBook commands;
     private readonly CommandList list;
-    private readonly EngineShelf shelf;
+    private readonly EngineStorage storage;
     private readonly ILogger<SlashCommands> log;
 
     private DiscordSocketClient? current;
 
-    public SlashCommands(CommandBook commands, CommandRuleBook rules, EngineShelf shelf, ILogger<SlashCommands> log)
+    public SlashCommands(CommandBook commands, CommandRuleStore rules, EngineStorage storage, ILogger<SlashCommands> log)
     {
         this.commands = commands;
-        this.shelf = shelf;
+        this.storage = storage;
         this.log = log;
         list = new CommandList(commands, rules);
         rules.Changed += SendAgain;
@@ -106,14 +106,14 @@ public sealed class SlashCommands : IOnDiscord
     private async Task SendWhatChangedAsync(DiscordSocketClient client)
     {
         string fingerprint = $"{client.CurrentUser.Id} {list.MakeFingerprint()}";
-        string? sent = await shelf.ReadAsync<string>(SentName);
+        string? sent = await storage.ReadAsync<string>(SentName);
         if (sent == fingerprint)
         {
             return;
         }
 
         await client.BulkOverwriteGlobalApplicationCommandsAsync([.. list.Read()]);
-        await shelf.WriteAsync(SentName, fingerprint);
+        await storage.WriteAsync(SentName, fingerprint);
     }
 
     private async Task AnswerAsync(SocketSlashCommand call, DiscordSocketClient client)

@@ -11,7 +11,7 @@ public sealed class SettingTests : IAsyncLifetime
 
     private TestBot bot = null!;
 
-    private OwnSettingsBook Book => bot.Get<OwnSettingsBook>();
+    private SettingsFormStore Book => bot.Get<SettingsFormStore>();
 
     private OwnSettings Order => Book.Find("order")!;
 
@@ -132,7 +132,7 @@ public sealed class SettingTests : IAsyncLifetime
         await using TestBot again = await TestBot.StartAsync(bot.Folder, (IServiceCollection services) => services.AddCommands<TestCommands>());
         Assert.Equal(5, again.Get<OrderSettings>().Most);
         Assert.Equal(["cake"], again.Get<OrderSettings>().Menu);
-        await again.Get<OwnSettingsBook>().SaveAsync(again.Get<OwnSettingsBook>().Find("order")!, new Dictionary<string, JsonElement>(), CancellationToken.None);
+        await again.Get<SettingsFormStore>().SaveAsync(again.Get<SettingsFormStore>().Find("order")!, new Dictionary<string, JsonElement>(), CancellationToken.None);
         Assert.Equal("""{"order":{"menu":["cake"]},"somebody-else":{"a":1}}""", await KeptAsync());
     }
 

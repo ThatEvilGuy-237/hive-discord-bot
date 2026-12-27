@@ -3,13 +3,13 @@ using HiveBot.Talking;
 
 namespace HiveBot.Questions;
 
-public sealed class QuestionDesk(QuestionBook book, DeskRoom desks, BotWords words)
+public sealed class QuestionDesk(QuestionStore openQuestions, DeskRoom desks, BotWords words)
 {
     public AnswerRule Rule { get; set; } = AnswerRule.Usual;
 
     public string? Refuse(Guid id, Caller caller)
     {
-        OpenQuestion? question = book.Find(id);
+        OpenQuestion? question = openQuestions.Find(id);
         if (question is null || desks.Of(question.Place).HasReply)
         {
             return words.AlreadyAnswered;
@@ -31,7 +31,7 @@ public sealed class QuestionDesk(QuestionBook book, DeskRoom desks, BotWords wor
             return refusal;
         }
 
-        OpenQuestion? question = book.Find(reply.Question);
+        OpenQuestion? question = openQuestions.Find(reply.Question);
         bool isTaken = question is not null && desks.Of(question.Place).TakesReply(reply);
         return isTaken ? null : words.AlreadyAnswered;
     }

@@ -115,10 +115,10 @@ public sealed class CommandTests : IAsyncLifetime
     {
         await bot.UseAsync(SpeakWay.WhenAsked, true);
         await Book.RunAsync("forget-me", new Dictionary<string, object>(), Mira, TestBot.Attic, CancellationToken.None);
-        Assert.True(bot.Get<LeftOutBook>().Has(TestBot.Mira.Id));
+        Assert.True(bot.Get<OptedOutPeople>().Has(TestBot.Mira.Id));
         await bot.HappensAsync("raven forgets 1");
         await Book.RunAsync("listen-again", new Dictionary<string, object>(), Mira, TestBot.Attic, CancellationToken.None);
-        Assert.False(bot.Get<LeftOutBook>().Has(TestBot.Mira.Id));
+        Assert.False(bot.Get<OptedOutPeople>().Has(TestBot.Mira.Id));
     }
 
     [Fact]
@@ -150,7 +150,7 @@ public sealed class CommandTests : IAsyncLifetime
 
     private Task RuleAsync(CommandRule rule)
     {
-        return bot.Get<CommandRuleBook>().SaveAsync(rule, CancellationToken.None);
+        return bot.Get<CommandRuleStore>().SaveAsync(rule, CancellationToken.None);
     }
 
     private async Task<string> AskAsync(string question)

@@ -9,22 +9,22 @@ namespace HiveBot.Host.Panel.Settings;
 
 [ApiController]
 [Route("api/own-settings")]
-public sealed class OwnSettingsController(OwnSettingsBook book, Picks picks, AroundReader around) : ControllerBase
+public sealed class OwnSettingsController(SettingsFormStore forms, Picks picks, AroundReader around) : ControllerBase
 {
     [HttpGet]
     public async Task<OwnSettingsView> List(CancellationToken stop)
     {
         AroundCards cards = await around.ReadAsync(stop);
-        IEnumerable<OwnSettings> ofTheWholeBot = book.All.Where((OwnSettings settings) => settings.Title is not null);
+        IEnumerable<OwnSettings> ofTheWholeBot = forms.All.Where((OwnSettings settings) => settings.Title is not null);
         return new OwnSettingsView([.. ofTheWholeBot.OrderBy(IsOfTheEngine).Select(Describe)], cards.Servers, cards.Agents);
     }
 
     [HttpPut("{name}")]
     public async Task<SettingsCard> Save(string name, IReadOnlyDictionary<string, JsonElement> given, CancellationToken stop)
     {
-        OwnSettings settings = book.Find(name) ?? throw new PanelRefusedException($"There are no settings called \"{name}\".");
+        OwnSettings settings = forms.Find(name) ?? throw new PanelRefusedException($"There are no settings called \"{name}\".");
         IReadOnlyDictionary<string, JsonElement> right = settings.Check(given, picks);
-        await book.SaveAsync(settings, right, stop);
+        await forms.SaveAsync(settings, right, stop);
         return Describe(settings);
     }
 

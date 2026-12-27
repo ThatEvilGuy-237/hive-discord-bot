@@ -8,7 +8,7 @@ namespace HiveBot.Host.Panel.Look;
 
 [AllowAnonymous]
 [ApiController]
-public sealed class LookSiteController(LookPainter painter, AppIconBook icons, HostSettings settings) : ControllerBase
+public sealed class LookSiteController(LookPainter painter, AppIconStore icons, HostSettings settings) : ControllerBase
 {
     private const string IconsFolder = "icons";
 

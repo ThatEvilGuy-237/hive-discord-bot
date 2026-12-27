@@ -6,7 +6,7 @@ using HiveBot.Commands;
 
 namespace HiveBot.DiscordNet.Hands;
 
-public sealed class CommandList(CommandBook commands, CommandRuleBook rules)
+public sealed class CommandList(CommandBook commands, CommandRuleStore rules)
 {
     public IReadOnlyList<SlashCommandProperties> Read()
     {

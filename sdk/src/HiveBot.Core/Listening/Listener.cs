@@ -3,7 +3,7 @@ using HiveBot.Speaking;
 
 namespace HiveBot.Listening;
 
-public sealed class Listener(LeftOutBook leftOut, DeskRoom desks)
+public sealed class Listener(OptedOutPeople optedOut, DeskRoom desks)
 {
     public void Hear(HeardMessage message, ChannelSettings settings, IRoom room)
     {
@@ -20,7 +20,7 @@ public sealed class Listener(LeftOutBook leftOut, DeskRoom desks)
             return true;
         }
 
-        bool wantsToBeLeftAlone = leftOut.Has(message.From.Id);
+        bool wantsToBeLeftAlone = optedOut.Has(message.From.Id);
         bool hearsEverybody = settings.Hears || settings.Way == SpeakWay.Always;
         return hearsEverybody && !wantsToBeLeftAlone;
     }

@@ -9,7 +9,7 @@ namespace HiveBot.DiscordNet.Listening;
 
 public sealed class Ears(
     MessageReader reader,
-    ChannelBook channels,
+    ChannelStore channels,
     Listener listener,
     DiscordRooms rooms,
     ILogger<Ears> log) : IOnDiscord

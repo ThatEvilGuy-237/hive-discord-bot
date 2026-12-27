@@ -4,7 +4,7 @@ using HiveBot.DiscordNet.Servers;
 
 namespace HiveBot.Host.Panel.Channels;
 
-public sealed class ChannelViews(ChannelBook channels, ServerMap servers, DiscordLine discord)
+public sealed class ChannelViews(ChannelStore channels, ServerMap servers, DiscordLine discord)
 {
     public IReadOnlyList<ChannelView> Read()
     {

@@ -43,7 +43,7 @@ public sealed class HiveBotApp(WebApplication app, HostSettings settings) : IAsy
 
     public async Task StartAsync()
     {
-        await Services.OpenBooksAsync(CancellationToken.None);
+        await Services.LoadStoresAsync(CancellationToken.None);
         await app.StartAsync();
         TellWhereThePanelIs();
     }

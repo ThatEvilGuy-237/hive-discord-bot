@@ -67,10 +67,10 @@ public sealed class OwnSettings
         }
     }
 
-    public IReadOnlyList<OwnSetting> Open(IReadOnlyDictionary<string, JsonElement> kept)
+    public IReadOnlyList<OwnSetting> Open(IReadOnlyDictionary<string, JsonElement> saved)
     {
         List<OwnSetting> misfits = [];
-        foreach ((string name, JsonElement value) in kept)
+        foreach ((string name, JsonElement value) in saved)
         {
             OwnSetting? setting = Find(name);
             if (setting is not null && !setting.TryWriting(settings, setting.Open(value)))

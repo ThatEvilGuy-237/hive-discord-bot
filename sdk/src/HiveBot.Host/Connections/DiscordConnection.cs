@@ -5,7 +5,7 @@ using HiveBot.Host.Settings;
 namespace HiveBot.Host.Connections;
 
 public sealed class DiscordConnection(
-    SettingsBook settings,
+    BotSettingsStore settings,
     SecretBox secrets,
     DiscordLine line,
     TokenCheck check,

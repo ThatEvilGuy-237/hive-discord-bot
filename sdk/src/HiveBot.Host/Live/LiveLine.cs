@@ -13,7 +13,7 @@ public sealed class LiveLine
 
     private readonly ConcurrentDictionary<Guid, Channel<LiveNews>> listeners = new ConcurrentDictionary<Guid, Channel<LiveNews>>();
 
-    public LiveLine(IEnumerable<IChanges> sources, LookBook look)
+    public LiveLine(IEnumerable<IChanges> sources, LookStore look)
     {
         foreach (IChanges source in sources)
         {
