@@ -5,7 +5,7 @@ using HiveBot.Talking;
 
 namespace HiveBot;
 
-public sealed class AgentDoor(Talk talk, IPlaces places, Listener listener, BotWords words, TimeProvider time)
+public sealed class AgentClient(Talk talk, IPlaces places, Listener listener, BotWords words, TimeProvider time)
 {
     public async Task<string> AskAsync(string question, Agent? elsewhere = null, CancellationToken stop = default)
     {

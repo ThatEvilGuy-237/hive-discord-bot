@@ -10,7 +10,7 @@ public sealed record OptionCard(
     string? Usual,
     IReadOnlyList<string> Choices)
 {
-    public static OptionCard Of(OwnOption option)
+    public static OptionCard Of(OptionInfo option)
     {
         return new OptionCard(option.Name, option.About, option.Kind, option.IsNeeded, option.Usual, option.Choices);
     }

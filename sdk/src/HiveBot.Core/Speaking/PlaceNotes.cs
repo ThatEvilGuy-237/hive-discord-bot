@@ -2,7 +2,7 @@ using HiveBot.Texts;
 
 namespace HiveBot.Speaking;
 
-public sealed class PlaceNotes(Place place, Manners manners)
+public sealed class PlaceNotes(Place place, BotTiming timing)
 {
     private DateTimeOffset? toldWhereAt;
 
@@ -30,7 +30,7 @@ public sealed class PlaceNotes(Place place, Manners manners)
 
     private bool HasToSayWhere(DateTimeOffset now)
     {
-        return toldWhereAt is null || now - toldWhereAt >= manners.SayWhereAgain;
+        return toldWhereAt is null || now - toldWhereAt >= timing.SayWhereAgain;
     }
 
     private string SayWhere()

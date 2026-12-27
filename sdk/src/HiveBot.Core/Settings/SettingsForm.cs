@@ -2,21 +2,21 @@ using System.Text.Json;
 
 namespace HiveBot.Settings;
 
-public sealed class OwnSettings
+public sealed class SettingsForm
 {
     private const string Ending = "Settings";
 
     private readonly object settings;
     private readonly IReadOnlyDictionary<string, JsonElement> usual;
 
-    public OwnSettings(SettingsSet set, object settings, ISeal seal)
+    public SettingsForm(SettingsSet set, object settings, ISeal seal)
     {
         this.settings = settings;
         Type = set.Type;
         Title = set.Title;
         Name = MakeName(set.Type.Name);
         All = SettingMaker.MakeAll(settings, seal);
-        usual = All.ToDictionary((OwnSetting setting) => setting.Name, ReadNow);
+        usual = All.ToDictionary((SettingField field) => field.Name, ReadNow);
     }
 
     public Type Type { get; }
@@ -25,35 +25,35 @@ public sealed class OwnSettings
 
     public string Name { get; }
 
-    public IReadOnlyList<OwnSetting> All { get; }
+    public IReadOnlyList<SettingField> All { get; }
 
-    public JsonElement ShowNow(OwnSetting setting)
+    public JsonElement ShowNow(SettingField field)
     {
-        return setting.Show(ReadNow(setting));
+        return field.Show(ReadNow(field));
     }
 
-    public JsonElement ShowUsual(OwnSetting setting)
+    public JsonElement ShowUsual(SettingField field)
     {
-        return setting.Show(usual[setting.Name]);
+        return field.Show(usual[field.Name]);
     }
 
-    public bool IsChanged(OwnSetting setting)
+    public bool IsChanged(SettingField field)
     {
-        return !JsonElement.DeepEquals(ReadNow(setting), usual[setting.Name]);
+        return !JsonElement.DeepEquals(ReadNow(field), usual[field.Name]);
     }
 
-    public IReadOnlyDictionary<string, JsonElement> Check(IReadOnlyDictionary<string, JsonElement> given, IPicks picks)
+    public IReadOnlyDictionary<string, JsonElement> Check(IReadOnlyDictionary<string, JsonElement> given, IPickFinder picks)
     {
         Dictionary<string, JsonElement> right = [];
         foreach ((string name, JsonElement value) in given)
         {
-            OwnSetting? setting = Find(name);
-            if (setting is null)
+            SettingField? field = Find(name);
+            if (field is null)
             {
                 throw new SettingRefusedException($"There is no setting called \"{name}\" here.");
             }
 
-            right[name] = setting.Check(value, ReadNow(setting), picks);
+            right[name] = field.Check(value, ReadNow(field), picks);
         }
 
         return right;
@@ -67,15 +67,15 @@ public sealed class OwnSettings
         }
     }
 
-    public IReadOnlyList<OwnSetting> Open(IReadOnlyDictionary<string, JsonElement> saved)
+    public IReadOnlyList<SettingField> Open(IReadOnlyDictionary<string, JsonElement> saved)
     {
-        List<OwnSetting> misfits = [];
+        List<SettingField> misfits = [];
         foreach ((string name, JsonElement value) in saved)
         {
-            OwnSetting? setting = Find(name);
-            if (setting is not null && !setting.TryWriting(settings, setting.Open(value)))
+            SettingField? field = Find(name);
+            if (field is not null && !field.TryWriting(settings, field.Open(value)))
             {
-                misfits.Add(setting);
+                misfits.Add(field);
             }
         }
 
@@ -84,8 +84,8 @@ public sealed class OwnSettings
 
     public Dictionary<string, JsonElement> KeepChanged()
     {
-        IEnumerable<OwnSetting> changed = All.Where(IsChanged);
-        return changed.ToDictionary((OwnSetting setting) => setting.Name, (OwnSetting setting) => setting.Keep(ReadNow(setting)));
+        IEnumerable<SettingField> changed = All.Where(IsChanged);
+        return changed.ToDictionary((SettingField field) => field.Name, (SettingField field) => field.Keep(ReadNow(field)));
     }
 
     private static string MakeName(string type)
@@ -95,13 +95,13 @@ public sealed class OwnSettings
         return JsonNamingPolicy.KebabCaseLower.ConvertName(name);
     }
 
-    private OwnSetting? Find(string name)
+    private SettingField? Find(string name)
     {
-        return All.FirstOrDefault((OwnSetting setting) => setting.Name == name);
+        return All.FirstOrDefault((SettingField field) => field.Name == name);
     }
 
-    private JsonElement ReadNow(OwnSetting setting)
+    private JsonElement ReadNow(SettingField field)
     {
-        return setting.Read(settings);
+        return field.Read(settings);
     }
 }

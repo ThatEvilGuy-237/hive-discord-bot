@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace HiveBot.Settings.Kinds;
 
-public sealed class NumberSetting : OwnSetting
+public sealed class NumberSetting : SettingField
 {
     private const double BiggestInABrowser = 9_007_199_254_740_991;
 
@@ -41,7 +41,7 @@ public sealed class NumberSetting : OwnSetting
         return IsWhole(property) || property.IsOne<double>() || property.IsOne<decimal>();
     }
 
-    public override JsonElement Check(JsonElement given, JsonElement now, IPicks picks)
+    public override JsonElement Check(JsonElement given, JsonElement now, IPickFinder picks)
     {
         if (given.ValueKind == JsonValueKind.Null && MayBeEmpty)
         {

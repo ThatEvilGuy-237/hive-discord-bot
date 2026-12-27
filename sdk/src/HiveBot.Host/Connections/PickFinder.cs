@@ -5,9 +5,9 @@ using HiveBot.Settings;
 
 namespace HiveBot.Host.Connections;
 
-public sealed class Picks(ServerMap servers, KnownAgents agents) : IPicks
+public sealed class PickFinder(ServerMap servers, KnownAgents agents) : IPickFinder
 {
-    public IPick? Find(SettingKind kind, string id)
+    public IPickable? Find(SettingKind kind, string id)
     {
         return kind switch
         {

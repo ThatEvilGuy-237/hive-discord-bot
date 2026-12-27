@@ -4,45 +4,45 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace HiveBot.Commands;
 
-public sealed class CommandBook
+public sealed class CommandRegistry
 {
     private readonly IServiceScopeFactory scopes;
     private readonly CommandRuleStore rules;
     private readonly Diary diary;
     private readonly BotWords words;
 
-    public CommandBook(IServiceScopeFactory scopes, IEnumerable<CommandSet> sets, CommandRuleStore rules, Diary diary, BotWords words)
+    public CommandRegistry(IServiceScopeFactory scopes, IEnumerable<CommandSet> sets, CommandRuleStore rules, Diary diary, BotWords words)
     {
         this.scopes = scopes;
         this.rules = rules;
         this.diary = diary;
         this.words = words;
-        All = [.. sets.SelectMany(OwnCommand.ReadAll)];
-        string? twice = SameName.FindIn(All.Select((OwnCommand command) => command.Name));
+        All = [.. sets.SelectMany(CommandInfo.ReadAll)];
+        string? twice = SameName.FindIn(All.Select((CommandInfo command) => command.Name));
         if (twice is not null)
         {
             throw new InvalidOperationException($"There are two commands called /{twice}.");
         }
     }
 
-    public IReadOnlyList<OwnCommand> All { get; }
+    public IReadOnlyList<CommandInfo> All { get; }
 
-    public IReadOnlyList<OwnCommand> On => [.. All.Where((OwnCommand command) => rules.Of(command).IsOn)];
+    public IReadOnlyList<CommandInfo> On => [.. All.Where((CommandInfo command) => rules.Of(command).IsOn)];
 
-    public OwnCommand? Find(string name)
+    public CommandInfo? Find(string name)
     {
-        return All.FirstOrDefault((OwnCommand command) => command.Name == name);
+        return All.FirstOrDefault((CommandInfo command) => command.Name == name);
     }
 
     public async Task<CommandAnswer> RunAsync(string name, IReadOnlyDictionary<string, object> given, Caller caller, Place place, CancellationToken stop)
     {
-        OwnCommand? command = Find(name);
+        CommandInfo? command = Find(name);
         if (command is null)
         {
             return CommandAnswer.OnlyForYou(SayThereIsNone(name));
         }
 
-        string? refusal = Refuse(rules.Of(command), caller, place);
+        string? refusal = FindRefusal(rules.Of(command), caller, place);
         if (refusal is not null)
         {
             return CommandAnswer.OnlyForYou(refusal);
@@ -57,7 +57,7 @@ public sealed class CommandBook
         return $"There is no command /{name}.";
     }
 
-    private string? Refuse(CommandRule rule, Caller caller, Place place)
+    private string? FindRefusal(CommandRule rule, Caller caller, Place place)
     {
         if (!rule.IsOn)
         {
@@ -83,7 +83,7 @@ public sealed class CommandBook
         return words.CommandNotHere.Fill("name", string.Join(", ", places));
     }
 
-    private async Task<CommandAnswer> RunAsync(OwnCommand command, IReadOnlyDictionary<string, object> given, Talk talk, CancellationToken stop)
+    private async Task<CommandAnswer> RunAsync(CommandInfo command, IReadOnlyDictionary<string, object> given, Talk talk, CancellationToken stop)
     {
         await using AsyncServiceScope scope = scopes.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<CurrentTalk>().Set(talk);
@@ -103,7 +103,7 @@ public sealed class CommandBook
         }
     }
 
-    private Task WriteDownAsync(OwnCommand command, Exception problem, Talk talk)
+    private Task WriteDownAsync(CommandInfo command, Exception problem, Talk talk)
     {
         DiaryEntry entry = new DiaryEntry(DiaryKind.WentWrong, $"/{command.Name}: {problem.Message}");
         return diary.WriteAsync(entry with { Place = talk.Place.Id, PlaceName = talk.Place.Label, Person = talk.Person.Name });

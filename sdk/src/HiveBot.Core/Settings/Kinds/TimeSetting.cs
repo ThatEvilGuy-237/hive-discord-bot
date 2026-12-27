@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace HiveBot.Settings.Kinds;
 
-public sealed class TimeSetting : OwnSetting
+public sealed class TimeSetting : SettingField
 {
     private static readonly TimeSpan LongestTime = TimeSpan.FromDays(365);
 
@@ -30,7 +30,7 @@ public sealed class TimeSetting : OwnSetting
 
     public override double? Most => most.TotalSeconds;
 
-    public override JsonElement Check(JsonElement given, JsonElement now, IPicks picks)
+    public override JsonElement Check(JsonElement given, JsonElement now, IPickFinder picks)
     {
         if (given.ValueKind == JsonValueKind.Null && MayBeEmpty)
         {

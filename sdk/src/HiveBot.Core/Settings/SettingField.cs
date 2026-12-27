@@ -3,11 +3,11 @@ using System.Text.Json;
 
 namespace HiveBot.Settings;
 
-public abstract class OwnSetting
+public abstract class SettingField
 {
     private readonly PropertyInfo property;
 
-    protected OwnSetting(SettingProperty source)
+    protected SettingField(SettingProperty source)
     {
         property = source.Property;
         Name = JsonNamingPolicy.CamelCase.ConvertName(property.Name);
@@ -42,7 +42,7 @@ public abstract class OwnSetting
 
     public virtual IReadOnlyList<string> Marks => [];
 
-    public abstract JsonElement Check(JsonElement given, JsonElement now, IPicks picks);
+    public abstract JsonElement Check(JsonElement given, JsonElement now, IPickFinder picks);
 
     public virtual JsonElement Show(JsonElement now)
     {

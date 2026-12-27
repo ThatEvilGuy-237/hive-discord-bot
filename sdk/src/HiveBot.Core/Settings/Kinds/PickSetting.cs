@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace HiveBot.Settings.Kinds;
 
-public sealed class PickSetting(SettingProperty property, SettingKind kind, bool isMany) : OwnSetting(property)
+public sealed class PickSetting(SettingProperty property, SettingKind kind, bool isMany) : SettingField(property)
 {
     private const int MostPicks = 50;
     private const string Id = "id";
@@ -13,7 +13,7 @@ public sealed class PickSetting(SettingProperty property, SettingKind kind, bool
 
     public override bool MayBeEmpty => true;
 
-    public override JsonElement Check(JsonElement given, JsonElement now, IPicks picks)
+    public override JsonElement Check(JsonElement given, JsonElement now, IPickFinder picks)
     {
         if (isMany)
         {
@@ -28,7 +28,7 @@ public sealed class PickSetting(SettingProperty property, SettingKind kind, bool
         return pick.ValueKind == JsonValueKind.Object && pick.GetProperty(Id).GetString() == id;
     }
 
-    private JsonElement CheckMany(JsonElement given, JsonElement now, IPicks picks)
+    private JsonElement CheckMany(JsonElement given, JsonElement now, IPickFinder picks)
     {
         if (given.ValueKind != JsonValueKind.Array || given.GetArrayLength() > MostPicks)
         {
@@ -40,10 +40,10 @@ public sealed class PickSetting(SettingProperty property, SettingKind kind, bool
         return JsonSerializer.SerializeToElement(found.ToList(), BotStorage.Json);
     }
 
-    private JsonElement Find(JsonElement wanted, IReadOnlyList<JsonElement> before, IPicks picks)
+    private JsonElement Find(JsonElement wanted, IReadOnlyList<JsonElement> before, IPickFinder picks)
     {
         string? id = wanted.ValueKind == JsonValueKind.String ? wanted.GetString() : null;
-        IPick? pick = id is null ? null : picks.Find(kind, id);
+        IPickable? pick = id is null ? null : picks.Find(kind, id);
         if (pick is not null)
         {
             return JsonSerializer.SerializeToElement(pick, pick.GetType(), BotStorage.Json);

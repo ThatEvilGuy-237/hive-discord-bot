@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace HiveBot.Settings.Kinds;
 
-public sealed partial class TextSetting : OwnSetting
+public sealed partial class TextSetting : SettingField
 {
     public TextSetting(SettingProperty property, string? usual) : base(property)
     {
@@ -23,7 +23,7 @@ public sealed partial class TextSetting : OwnSetting
 
     public override IReadOnlyList<string> Marks { get; }
 
-    public override JsonElement Check(JsonElement given, JsonElement now, IPicks picks)
+    public override JsonElement Check(JsonElement given, JsonElement now, IPickFinder picks)
     {
         string text = ReadText(given);
         if (text.Length == 0 && !MayBeEmpty)

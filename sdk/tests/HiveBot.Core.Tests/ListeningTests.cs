@@ -132,7 +132,7 @@ public sealed class ListeningTests : IAsyncLifetime
     public void APauseCountsFromWhenALineWasSaidButNeverFromBeforeItsOwnAnswer()
     {
         DateTimeOffset evening = new DateTimeOffset(2026, 12, 26, 20, 0, 0, TimeSpan.Zero);
-        LookTimes looks = new LookTimes(new Manners());
+        LookTimes looks = new LookTimes(new BotTiming());
         looks.Hears(TestBot.Mira.Id, evening);
         Assert.Equal(evening.AddSeconds(20), looks.Next);
         looks.Speaks(TestBot.Mira.Id, false, evening.AddSeconds(30));

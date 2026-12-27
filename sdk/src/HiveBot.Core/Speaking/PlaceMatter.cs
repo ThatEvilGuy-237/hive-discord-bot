@@ -5,7 +5,7 @@ using HiveBot.Questions;
 
 namespace HiveBot.Speaking;
 
-public sealed class PlaceMatter(Place place, Manners manners, DeskHelp help, PlaceDiary diary, RoomVoice voice)
+public sealed class PlaceMatter(Place place, BotTiming timing, DeskHelp help, PlaceDiary diary, RoomVoice voice)
 {
     private OpenMatter? open;
     private int replies;
@@ -69,7 +69,7 @@ public sealed class PlaceMatter(Place place, Manners manners, DeskHelp help, Pla
         string message = await asked.Room.AskAsync(question, stop);
         OpenQuestion shown = question with { MessageId = message };
         open = new OpenMatter(shown, asked, byItself);
-        open.LooksElsewhereAt = Now + manners.LookElsewhere;
+        open.LooksElsewhereAt = Now + timing.CheckElsewhereEvery;
         await help.Questions.SaveAsync(shown, stop);
         await diary.WriteAsync(DiaryKind.AskedFirst, shown.Text, shown.Asker, shown.Wait.Run);
     }
@@ -119,7 +119,7 @@ public sealed class PlaceMatter(Place place, Manners manners, DeskHelp help, Pla
 
     private DateTimeOffset EndOf(OpenQuestion question)
     {
-        return question.AskedAt + manners.WaitForAnAnswer;
+        return question.AskedAt + timing.WaitForAnAnswer;
     }
 
     private async Task ForgetAsync(OpenMatter matter, CancellationToken stop)
@@ -137,7 +137,7 @@ public sealed class PlaceMatter(Place place, Manners manners, DeskHelp help, Pla
 
     private async Task<HeardReply?> LookElsewhereAsync(OpenMatter matter, CancellationToken stop)
     {
-        matter.LooksElsewhereAt = Now + manners.LookElsewhere;
+        matter.LooksElsewhereAt = Now + timing.CheckElsewhereEvery;
         bool stillWaits = await help.Hive.StillWaitsAsync(matter.Question, stop);
         return stillWaits ? null : await GoOnAsync(matter, help.Words.AnsweredElsewhere, stop);
     }

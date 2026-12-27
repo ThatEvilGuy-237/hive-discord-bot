@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace HiveBot.Settings.Kinds;
 
-public sealed class ListSetting(SettingProperty property) : OwnSetting(property)
+public sealed class ListSetting(SettingProperty property) : SettingField(property)
 {
     private const int MostLines = 100;
     private const int LongestLine = 300;
@@ -15,7 +15,7 @@ public sealed class ListSetting(SettingProperty property) : OwnSetting(property)
 
     public override int? Longest => LongestLine;
 
-    public override JsonElement Check(JsonElement given, JsonElement now, IPicks picks)
+    public override JsonElement Check(JsonElement given, JsonElement now, IPickFinder picks)
     {
         IReadOnlyList<string> lines = ReadLines(given);
         bool hasLongLines = lines.Any((string line) => line.Length > LongestLine);

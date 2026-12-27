@@ -47,7 +47,7 @@ internal static class PanelServices
         services.AddSingleton<LiveLine>();
         services.AddSingleton<HiveConnection>();
         services.AddSingleton<DiscordConnection>();
-        services.AddSingleton<Picks>();
+        services.AddSingleton<PickFinder>();
         services.AddHostedService<BotWorker>();
     }
 

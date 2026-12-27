@@ -1,6 +1,6 @@
 namespace HiveBot.Tools;
 
-public sealed record ToolBox(Type Type, IReadOnlyList<string> OnlyFor)
+public sealed record ToolSet(Type Type, IReadOnlyList<string> OnlyFor)
 {
     public bool IsFor(string agent)
     {

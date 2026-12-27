@@ -3,7 +3,7 @@ using HiveBot.Settings;
 
 namespace HiveBot;
 
-public sealed record Place(string Id, string Name, PlaceKind Kind) : IPick
+public sealed record Place(string Id, string Name, PlaceKind Kind) : IPickable
 {
     public string? Parent { get; init; }
 

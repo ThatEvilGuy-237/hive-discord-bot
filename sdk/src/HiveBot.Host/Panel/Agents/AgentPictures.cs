@@ -6,7 +6,7 @@ using HiveBot.Hive;
 
 namespace HiveBot.Host.Panel.Agents;
 
-public sealed class AgentPictures(PictureStore own, KnownAgents agents, IHive hive, HostSettings settings) : IAgentPictures
+public sealed class AgentPictures(PictureStore chosen, KnownAgents agents, IHive hive, HostSettings settings) : IAgentPictures
 {
     private const string FacesFolder = "faces";
 
@@ -14,7 +14,7 @@ public sealed class AgentPictures(PictureStore own, KnownAgents agents, IHive hi
 
     public string? MarkOf(string agent)
     {
-        long? changed = own.ChangedAt(agent);
+        long? changed = chosen.ChangedAt(agent);
         if (changed is not null)
         {
             return $"own-{changed}";
@@ -26,10 +26,10 @@ public sealed class AgentPictures(PictureStore own, KnownAgents agents, IHive hi
 
     public async Task<byte[]?> ReadAsync(string agent, CancellationToken stop)
     {
-        byte[]? chosenHere = await own.ReadAsync(agent, stop);
-        if (chosenHere is not null)
+        byte[]? chosenPicture = await chosen.ReadAsync(agent, stop);
+        if (chosenPicture is not null)
         {
-            return chosenHere;
+            return chosenPicture;
         }
 
         AgentView? view = agents.Find(agent);

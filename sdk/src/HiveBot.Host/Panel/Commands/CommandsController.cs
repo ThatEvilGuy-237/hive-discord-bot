@@ -19,14 +19,14 @@ public sealed class CommandsController(CommandCards cards, CommandEditor editor,
     [HttpPut("commands/{name}")]
     public async Task<CommandCard> SaveCommand(string name, CommandBody body, CancellationToken stop)
     {
-        OwnCommand command = await editor.SaveCommandAsync(name, body, stop);
+        CommandInfo command = await editor.SaveCommandAsync(name, body, stop);
         return cards.Describe(command);
     }
 
     [HttpPut("tools/{name}")]
     public async Task<ToolCard> SaveTool(string name, ToolBody body, CancellationToken stop)
     {
-        OwnTool tool = await editor.SaveToolAsync(name, body, stop);
+        ToolInfo tool = await editor.SaveToolAsync(name, body, stop);
         return cards.Describe(tool);
     }
 }

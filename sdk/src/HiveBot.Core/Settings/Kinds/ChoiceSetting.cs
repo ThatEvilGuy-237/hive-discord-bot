@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace HiveBot.Settings.Kinds;
 
-public sealed class ChoiceSetting(SettingProperty property) : OwnSetting(property)
+public sealed class ChoiceSetting(SettingProperty property) : SettingField(property)
 {
     public override SettingKind Kind => SettingKind.Choice;
 
@@ -12,7 +12,7 @@ public sealed class ChoiceSetting(SettingProperty property) : OwnSetting(propert
 
     public override IReadOnlyList<SettingChoice> Choices { get; } = ReadChoices(property.Type);
 
-    public override JsonElement Check(JsonElement given, JsonElement now, IPicks picks)
+    public override JsonElement Check(JsonElement given, JsonElement now, IPickFinder picks)
     {
         if (given.ValueKind == JsonValueKind.Null && MayBeEmpty)
         {

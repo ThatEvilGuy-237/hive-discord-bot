@@ -5,7 +5,7 @@ using HiveBot.Listening;
 
 namespace HiveBot.Speaking;
 
-public sealed class HandOver(Place place, Manners manners, DeskHelp help, PlaceDiary diary)
+public sealed class HandOver(Place place, BotTiming timing, DeskHelp help, PlaceDiary diary)
 {
     private const int LinesAtOnce = 100;
 
@@ -13,7 +13,7 @@ public sealed class HandOver(Place place, Manners manners, DeskHelp help, PlaceD
 
     public void Plan(DateTimeOffset heardAt)
     {
-        At ??= heardAt + manners.HandOver;
+        At ??= heardAt + timing.SendOverheardAfter;
     }
 
     public void Cancel()

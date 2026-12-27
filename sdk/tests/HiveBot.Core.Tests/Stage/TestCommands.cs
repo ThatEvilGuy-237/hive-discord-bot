@@ -2,7 +2,7 @@ using System.ComponentModel;
 
 namespace HiveBot.Tests.Stage;
 
-public sealed class TestCommands(Talk talk, AgentDoor agent, OrderSettings settings)
+public sealed class TestCommands(Talk talk, AgentClient agent, OrderSettings settings)
 {
     public enum Size
     {

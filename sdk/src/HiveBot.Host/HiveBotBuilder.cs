@@ -31,7 +31,7 @@ public sealed class HiveBotBuilder
 
     public BotWords Words { get; } = new BotWords();
 
-    public Manners Manners { get; } = new Manners();
+    public BotTiming Timing { get; } = new BotTiming();
 
     public static HiveBotBuilder Create(string[] args)
     {
@@ -59,7 +59,7 @@ public sealed class HiveBotBuilder
     public HiveBotApp Build()
     {
         Services.AddSingleton(Words);
-        Services.AddSingleton(Manners);
+        Services.AddSingleton(Timing);
         WebApplication app = builder.Build();
         app.Use(PanelSite.AddHeadersAsync);
         app.UseMiddleware<OwnPagesOnly>();

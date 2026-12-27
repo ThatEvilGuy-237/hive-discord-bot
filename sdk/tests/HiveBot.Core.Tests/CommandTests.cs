@@ -14,7 +14,7 @@ public sealed class CommandTests : IAsyncLifetime
 
     private TestBot bot = null!;
 
-    private CommandBook Book => bot.Get<CommandBook>();
+    private CommandRegistry Book => bot.Get<CommandRegistry>();
 
     public async Task InitializeAsync()
     {
@@ -29,12 +29,12 @@ public sealed class CommandTests : IAsyncLifetime
     [Fact]
     public void AMethodIsACommand()
     {
-        OwnCommand order = Assert.Single(Book.All, (OwnCommand one) => one.Name == "order");
-        Assert.Equal(["what", "how-many", "size", "warm"], order.Options.Select((OwnOption one) => one.Name));
-        Assert.Equal([OptionKind.Text, OptionKind.WholeNumber, OptionKind.Text, OptionKind.YesOrNo], order.Options.Select((OwnOption one) => one.Kind));
-        Assert.Equal([true, false, false, false], order.Options.Select((OwnOption one) => one.IsNeeded));
+        CommandInfo order = Assert.Single(Book.All, (CommandInfo one) => one.Name == "order");
+        Assert.Equal(["what", "how-many", "size", "warm"], order.Options.Select((OptionInfo one) => one.Name));
+        Assert.Equal([OptionKind.Text, OptionKind.WholeNumber, OptionKind.Text, OptionKind.YesOrNo], order.Options.Select((OptionInfo one) => one.Kind));
+        Assert.Equal([true, false, false, false], order.Options.Select((OptionInfo one) => one.IsNeeded));
         Assert.Equal(["Small", "Large"], order.Options[2].Choices);
-        Assert.Equal(["about", "ask", "break", "close", "forget-me", "listen-again", "order", "secret"], Book.All.Select((OwnCommand one) => one.Name).Order());
+        Assert.Equal(["about", "ask", "break", "close", "forget-me", "listen-again", "order", "secret"], Book.All.Select((CommandInfo one) => one.Name).Order());
     }
 
     [Theory]
@@ -105,9 +105,9 @@ public sealed class CommandTests : IAsyncLifetime
         await RuleAsync(new CommandRule("close") with { IsOn = false });
         await RuleAsync(new CommandRule("about") with { IsOn = false });
         Assert.Equal("There is no command /close.", await UseAsync("close", new Caller(TestBot.Jeff, true, [])));
-        Assert.Equal(["about", "ask", "break", "forget-me", "listen-again", "order", "secret"], Book.On.Select((OwnCommand one) => one.Name).Order());
+        Assert.Equal(["about", "ask", "break", "forget-me", "listen-again", "order", "secret"], Book.On.Select((CommandInfo one) => one.Name).Order());
         await using TestBot again = await TestBot.StartAsync(bot.Folder, (IServiceCollection services) => services.AddCommands<TestCommands>());
-        Assert.DoesNotContain(again.Get<CommandBook>().On, (OwnCommand one) => one.Name == "close");
+        Assert.DoesNotContain(again.Get<CommandRegistry>().On, (CommandInfo one) => one.Name == "close");
     }
 
     [Fact]

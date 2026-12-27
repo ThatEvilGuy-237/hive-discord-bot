@@ -1,6 +1,6 @@
 namespace HiveBot.Speaking;
 
-public sealed class LookTimes(Manners manners)
+public sealed class LookTimes(BotTiming timing)
 {
     private DateTimeOffset? firstLine;
     private DateTimeOffset lastLine;
@@ -21,18 +21,18 @@ public sealed class LookTimes(Manners manners)
                 return null;
             }
 
-            DateTimeOffset latest = first + manners.LongestPause;
+            DateTimeOffset latest = first + timing.LongestPause;
             if (IsStillInTalk)
             {
-                return Earliest(lastLine + manners.ShortPause, latest);
+                return Earliest(lastLine + timing.ShortPause, latest);
             }
 
-            if (lastLine < joined + manners.QuietAfterJoining || lastLine < looked + manners.QuietAfterNothing)
+            if (lastLine < joined + timing.QuietAfterJoining || lastLine < looked + timing.QuietAfterNothing)
             {
                 return null;
             }
 
-            return lines >= manners.LinesWithoutPause ? lastLine : Earliest(lastLine + manners.Pause, latest);
+            return lines >= timing.MessagesWithoutPause ? lastLine : Earliest(lastLine + timing.Pause, latest);
         }
     }
 
@@ -42,7 +42,7 @@ public sealed class LookTimes(Manners manners)
         firstLine ??= counted;
         lastLine = counted;
         lines += 1;
-        IsStillInTalk = IsStillInTalk || (from == spokeWith && counted - spoke < manners.StillInTalk);
+        IsStillInTalk = IsStillInTalk || (from == spokeWith && counted - spoke < timing.StillInTalk);
     }
 
     public void Speaks(string with, bool byItself, DateTimeOffset now)

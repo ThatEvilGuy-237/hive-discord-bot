@@ -14,7 +14,7 @@ public sealed class AgentsController(
     IHive hive,
     AgentCards cards,
     HiveConnection connection,
-    PictureStore own,
+    PictureStore chosenPictures,
     IAgentPictures pictures) : ControllerBase
 {
     private const byte JpegBegins = 0xFF;
@@ -46,14 +46,14 @@ public sealed class AgentsController(
     public async Task<IActionResult> ChangePicture(string name, CancellationToken stop)
     {
         byte[] picture = await Request.ReadBytesAsync(stop);
-        await own.SaveAsync(name, picture, stop);
+        await chosenPictures.SaveAsync(name, picture, stop);
         return NoContent();
     }
 
     [HttpDelete("{name}/picture")]
     public IActionResult RemovePicture(string name)
     {
-        own.Remove(name);
+        chosenPictures.Remove(name);
         return NoContent();
     }
 

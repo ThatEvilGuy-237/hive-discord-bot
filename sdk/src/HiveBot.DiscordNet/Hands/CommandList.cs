@@ -6,7 +6,7 @@ using HiveBot.Commands;
 
 namespace HiveBot.DiscordNet.Hands;
 
-public sealed class CommandList(CommandBook commands, CommandRuleStore rules)
+public sealed class CommandList(CommandRegistry commands, CommandRuleStore rules)
 {
     public IReadOnlyList<SlashCommandProperties> Read()
     {
@@ -20,7 +20,7 @@ public sealed class CommandList(CommandBook commands, CommandRuleStore rules)
         return Convert.ToHexString(fingerprint);
     }
 
-    private static SlashCommandOptionBuilder Describe(OwnOption option)
+    private static SlashCommandOptionBuilder Describe(OptionInfo option)
     {
         SlashCommandOptionBuilder builder = new SlashCommandOptionBuilder();
         builder.WithName(option.Name).WithDescription(option.About).WithRequired(option.IsNeeded).WithType(TypeOf(option.Kind));
@@ -44,12 +44,12 @@ public sealed class CommandList(CommandBook commands, CommandRuleStore rules)
         };
     }
 
-    private static string DescribeInWords(OwnOption option)
+    private static string DescribeInWords(OptionInfo option)
     {
         return $"{option.Name}|{option.About}|{option.Kind}|{option.IsNeeded}|{string.Join(',', option.Choices)}";
     }
 
-    private SlashCommandProperties Describe(OwnCommand command)
+    private SlashCommandProperties Describe(CommandInfo command)
     {
         SlashCommandBuilder builder = new SlashCommandBuilder();
         builder.WithName(command.Name).WithDescription(command.About);
@@ -58,7 +58,7 @@ public sealed class CommandList(CommandBook commands, CommandRuleStore rules)
             builder.WithDefaultMemberPermissions(GuildPermission.ManageGuild);
         }
 
-        foreach (OwnOption option in command.Options.OrderByDescending((OwnOption option) => option.IsNeeded))
+        foreach (OptionInfo option in command.Options.OrderByDescending((OptionInfo option) => option.IsNeeded))
         {
             builder.AddOption(Describe(option));
         }
@@ -66,13 +66,13 @@ public sealed class CommandList(CommandBook commands, CommandRuleStore rules)
         return builder.Build();
     }
 
-    private string DescribeInWords(OwnCommand command)
+    private string DescribeInWords(CommandInfo command)
     {
         IEnumerable<string> options = command.Options.Select(DescribeInWords);
         return $"{command.Name}|{command.About}|{IsForCaretakers(command)}|{string.Join('/', options)}";
     }
 
-    private bool IsForCaretakers(OwnCommand command)
+    private bool IsForCaretakers(CommandInfo command)
     {
         return rules.Of(command).Who == WhoMayUse.Caretakers;
     }

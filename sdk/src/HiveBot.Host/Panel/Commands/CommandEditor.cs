@@ -7,16 +7,16 @@ using HiveBot.Tools;
 namespace HiveBot.Host.Panel.Commands;
 
 public sealed class CommandEditor(
-    CommandBook commands,
+    CommandRegistry commands,
     CommandRuleStore rules,
-    ToolKit tools,
+    ToolRegistry tools,
     ToolSwitches switches,
     SettingsFormStore settings,
-    Picks picks)
+    PickFinder picks)
 {
-    public async Task<OwnCommand> SaveCommandAsync(string name, CommandBody body, CancellationToken stop)
+    public async Task<CommandInfo> SaveCommandAsync(string name, CommandBody body, CancellationToken stop)
     {
-        OwnCommand command = commands.Find(name) ?? throw new PanelRefusedException($"There is no command /{name}.");
+        CommandInfo command = commands.Find(name) ?? throw new PanelRefusedException($"There is no command /{name}.");
         if (command.IsAlwaysThere)
         {
             throw new PanelRefusedException($"/{name} is always there, for everybody.");
@@ -29,24 +29,24 @@ public sealed class CommandEditor(
         return command;
     }
 
-    public async Task<OwnTool> SaveToolAsync(string name, ToolBody body, CancellationToken stop)
+    public async Task<ToolInfo> SaveToolAsync(string name, ToolBody body, CancellationToken stop)
     {
-        OwnTool tool = tools.Find(name) ?? throw new PanelRefusedException($"There is no tool called \"{name}\".");
-        await SaveSettingsAsync(tool.Box.Type, body.Settings, stop);
+        ToolInfo tool = tools.Find(name) ?? throw new PanelRefusedException($"There is no tool called \"{name}\".");
+        await SaveSettingsAsync(tool.Set.Type, body.Settings, stop);
         await switches.TurnAsync(tool, body.IsOn, stop);
         return tool;
     }
 
     private async Task SaveSettingsAsync(Type owner, IReadOnlyDictionary<string, JsonElement>? given, CancellationToken stop)
     {
-        OwnSettings? own = settings.Of(owner);
-        if (own is null || given is null || given.Count == 0)
+        SettingsForm? form = settings.Of(owner);
+        if (form is null || given is null || given.Count == 0)
         {
             return;
         }
 
-        IReadOnlyDictionary<string, JsonElement> right = own.Check(given, picks);
-        await settings.SaveAsync(own, right, stop);
+        IReadOnlyDictionary<string, JsonElement> right = form.Check(given, picks);
+        await settings.SaveAsync(form, right, stop);
     }
 
     private Role? ChooseRole(CommandBody body, CommandRule before)

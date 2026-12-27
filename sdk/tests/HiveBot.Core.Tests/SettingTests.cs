@@ -13,7 +13,7 @@ public sealed class SettingTests : IAsyncLifetime
 
     private SettingsFormStore Book => bot.Get<SettingsFormStore>();
 
-    private OwnSettings Order => Book.Find("order")!;
+    private SettingsForm Order => Book.Find("order")!;
 
     private OrderSettings Now => bot.Get<OrderSettings>();
 
@@ -34,8 +34,8 @@ public sealed class SettingTests : IAsyncLifetime
             [
                 "isOpen Switch", "most WholeNumber", "tip Number", "thanks Text", "speed Choice", "wait Time", "menu List", "kitchen Channel", "cooks Role many", "waiter Agent", "key Secret",
             ],
-            Order.All.Select((OwnSetting one) => $"{one.Name} {one.Kind}{(one.IsMany && one.Kind != SettingKind.List ? " many" : string.Empty)}"));
-        OwnSetting most = Order.All[1];
+            Order.All.Select((SettingField one) => $"{one.Name} {one.Kind}{(one.IsMany && one.Kind != SettingKind.List ? " many" : string.Empty)}"));
+        SettingField most = Order.All[1];
         Assert.Equal(("Most of one thing", "For one person.", 1, 10), (most.Title, most.Hint, most.Least, most.Most));
         Assert.Equal(["{name}", "{what}"], Order.All[3].Marks);
         Assert.Equal([new SettingChoice("no-hurry", "No hurry"), new SettingChoice("fast", "As fast as you can")], Order.All[4].Choices);
@@ -82,7 +82,7 @@ public sealed class SettingTests : IAsyncLifetime
     [Fact]
     public async Task ASecretIsSealedAndNeverShown()
     {
-        OwnSetting key = Order.All[^1];
+        SettingField key = Order.All[^1];
         Assert.Equal(JsonValueKind.False, Order.ShowNow(key).ValueKind);
         await SaveAsync("""{ "key": " abc123 " }""");
         Assert.Equal("abc123", Now.Key);
@@ -139,20 +139,20 @@ public sealed class SettingTests : IAsyncLifetime
     [Fact]
     public async Task TheWordsAndThePausesOfTheBotAreSettingsToo()
     {
-        Assert.Equal(["manners", "bot-words"], Book.All.Where((OwnSettings one) => one.Title is not null).Select((OwnSettings one) => one.Name));
-        OwnSettings words = Book.Find("bot-words")!;
+        Assert.Equal(["bot-timing", "bot-words"], Book.All.Where((SettingsForm one) => one.Title is not null).Select((SettingsForm one) => one.Name));
+        SettingsForm words = Book.Find("bot-words")!;
         Assert.Equal(typeof(BotWords).GetProperties().Length, words.All.Count);
         await Book.SaveAsync(words, words.Check(Given("""{ "mayIDoThis": "Mag ik dit doen?" }"""), picks), CancellationToken.None);
         Assert.Equal("Mag ik dit doen?", bot.Get<BotWords>().MayIDoThis);
-        OwnSettings manners = Book.Find("manners")!;
-        await Book.SaveAsync(manners, manners.Check(Given("""{ "pause": 40 }"""), picks), CancellationToken.None);
-        Assert.Equal(TimeSpan.FromSeconds(40), bot.Get<Manners>().Pause);
+        SettingsForm timing = Book.Find("bot-timing")!;
+        await Book.SaveAsync(timing, timing.Check(Given("""{ "pause": 40 }"""), picks), CancellationToken.None);
+        Assert.Equal(TimeSpan.FromSeconds(40), bot.Get<BotTiming>().Pause);
     }
 
     [Fact]
     public void AMistakeInTheCodeShowsAtTheStart()
     {
-        InvalidOperationException wrong = Assert.Throws<InvalidOperationException>(() => new OwnSettings(new SettingsSet(typeof(WrongSettings)), new WrongSettings(), new PretendSeal()));
+        InvalidOperationException wrong = Assert.Throws<InvalidOperationException>(() => new SettingsForm(new SettingsSet(typeof(WrongSettings)), new WrongSettings(), new PretendSeal()));
         Assert.Contains("WrongSettings.When cannot be a setting. Use bool, a number", wrong.Message);
     }
 

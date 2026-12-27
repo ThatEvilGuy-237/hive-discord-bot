@@ -17,14 +17,14 @@ public sealed class SlashCommands : IOnDiscord
     private static readonly TimeSpan LongestSilence = TimeSpan.FromSeconds(1.5);
 
     private readonly SemaphoreSlim sending = new SemaphoreSlim(1, 1);
-    private readonly CommandBook commands;
+    private readonly CommandRegistry commands;
     private readonly CommandList list;
     private readonly EngineStorage storage;
     private readonly ILogger<SlashCommands> log;
 
     private DiscordSocketClient? current;
 
-    public SlashCommands(CommandBook commands, CommandRuleStore rules, EngineStorage storage, ILogger<SlashCommands> log)
+    public SlashCommands(CommandRegistry commands, CommandRuleStore rules, EngineStorage storage, ILogger<SlashCommands> log)
     {
         this.commands = commands;
         this.storage = storage;

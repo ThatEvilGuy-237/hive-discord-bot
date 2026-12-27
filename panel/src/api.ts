@@ -1,5 +1,5 @@
 import type {
-  Agent, AgentsView, AppIcons, Channel, ChannelBody, ChannelsView, Command, CommandBody, CommandsView, DiaryEntry, Draft, HomeView, LookView, NewAgent, OwnSettingsView, PracticeView, SavedLook, SettingsCard, SettingsView,
+  Agent, AgentsView, AppIcons, Channel, ChannelBody, ChannelsView, Command, CommandBody, CommandsView, DiaryEntry, Draft, HomeView, LookView, NewAgent, SettingsFormsView, PracticeView, SavedLook, SettingsCard, SettingsView,
   SpeakWay, StartView, Tool, WhoAnswers,
 } from './shapes.ts'
 
@@ -73,8 +73,8 @@ export const api = {
   saveAppIcons: (icons: AppIcons) => ask<void>('PUT', 'look/icons', icons),
   removeLook: () => ask<LookView>('DELETE', 'look'),
 
-  ownSettings: () => ask<OwnSettingsView>('GET', 'own-settings'),
-  saveOwnSettings: (name: string, changes: Draft) => ask<SettingsCard>('PUT', `own-settings/${one(name)}`, changes),
+  settingsForms: () => ask<SettingsFormsView>('GET', 'settings-forms'),
+  saveSettingsForm: (name: string, changes: Draft) => ask<SettingsCard>('PUT', `settings-forms/${one(name)}`, changes),
 
   settings: () => ask<SettingsView>('GET', 'settings'),
   useDiscord: (token: string) => ask<SettingsView>('PUT', 'settings/discord', { token }),

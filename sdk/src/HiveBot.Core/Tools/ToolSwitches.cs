@@ -11,12 +11,12 @@ public sealed class ToolSwitches(EngineStorage storage) : IStore, IChanges
         return off.LoadAsync(stop);
     }
 
-    public bool IsOn(OwnTool tool)
+    public bool IsOn(ToolInfo tool)
     {
         return !off.All.Contains(tool.Name);
     }
 
-    public async Task TurnAsync(OwnTool tool, bool isOn, CancellationToken stop)
+    public async Task TurnAsync(ToolInfo tool, bool isOn, CancellationToken stop)
     {
         if (isOn)
         {

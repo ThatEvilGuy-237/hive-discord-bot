@@ -11,7 +11,7 @@ public sealed class CommandRuleStore(EngineStorage storage) : IStore, IChanges
         return rules.LoadAsync(stop);
     }
 
-    public CommandRule Of(OwnCommand command)
+    public CommandRule Of(CommandInfo command)
     {
         CommandRule usual = new CommandRule(command.Name) with { Who = command.Who };
         if (command.IsAlwaysThere)

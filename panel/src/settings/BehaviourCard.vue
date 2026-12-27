@@ -10,7 +10,7 @@ import { useRemote } from '~/remote.ts'
 import type { SettingsCard } from '~/shapes.ts'
 import { counted } from '~/words.ts'
 
-const { value: view, trouble, refresh } = useRemote('own-settings', api.ownSettings, 'home')
+const { value: view, trouble, refresh } = useRemote('settings-forms', api.settingsForms, 'home')
 const open = ref<string | null>(null)
 const card = computed(() => view.value?.all.find((one) => one.name === open.value))
 
@@ -34,7 +34,7 @@ function lineOf(one: SettingsCard) {
         </button>
       </li>
     </ul>
-    <FieldSheet v-if="view && card" :key="card.name" :title="card.title" :fields="card.settings" :around="view" :save="(changes) => api.saveOwnSettings(card!.name, changes)" @close="open = null" @changed="refresh" />
+    <FieldSheet v-if="view && card" :key="card.name" :title="card.title" :fields="card.settings" :around="view" :save="(changes) => api.saveSettingsForm(card!.name, changes)" @close="open = null" @changed="refresh" />
   </CardBox>
 </template>
 

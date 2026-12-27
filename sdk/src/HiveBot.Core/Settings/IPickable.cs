@@ -1,6 +1,6 @@
 namespace HiveBot.Settings;
 
-public interface IPick
+public interface IPickable
 {
     string Id { get; }
 

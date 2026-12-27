@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace HiveBot;
 
-public sealed class Manners
+public sealed class BotTiming
 {
     [Setting("Joins in after a pause of", Group = SettingGroups.JoiningIn)]
     [Range(typeof(TimeSpan), "00:00:03", "00:10:00")]
@@ -14,7 +14,7 @@ public sealed class Manners
 
     [Setting("Or after this many messages", Group = SettingGroups.JoiningIn)]
     [Range(2, 100)]
-    public int LinesWithoutPause { get; set; } = 8;
+    public int MessagesWithoutPause { get; set; } = 8;
 
     [Setting("Then keeps quiet for", Group = SettingGroups.JoiningIn)]
     [Range(typeof(TimeSpan), "00:00:00", "1.00:00:00")]
@@ -38,21 +38,21 @@ public sealed class Manners
 
     public int WaitHours => Math.Clamp((int)Math.Ceiling(WaitForAnAnswer.TotalHours), 1, 24);
 
-    public TimeSpan HandOver { get; set; } = TimeSpan.FromSeconds(5);
+    public TimeSpan SendOverheardAfter { get; set; } = TimeSpan.FromSeconds(5);
 
-    public TimeSpan LookElsewhere { get; set; } = TimeSpan.FromSeconds(20);
+    public TimeSpan CheckElsewhereEvery { get; set; } = TimeSpan.FromSeconds(20);
 
     public TimeSpan SayWhereAgain { get; set; } = TimeSpan.FromHours(12);
 
-    public static Manners ForPractice()
+    public static BotTiming ForPractice()
     {
-        Manners quick = new Manners();
+        BotTiming quick = new BotTiming();
         quick.Pause = TimeSpan.FromSeconds(4);
         quick.ShortPause = TimeSpan.FromSeconds(3);
         quick.LongestPause = TimeSpan.FromSeconds(15);
         quick.QuietAfterJoining = TimeSpan.FromSeconds(20);
         quick.QuietAfterNothing = TimeSpan.Zero;
-        quick.HandOver = TimeSpan.FromSeconds(1);
+        quick.SendOverheardAfter = TimeSpan.FromSeconds(1);
         return quick;
     }
 }

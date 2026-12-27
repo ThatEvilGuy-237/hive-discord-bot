@@ -2,16 +2,16 @@ using HiveBot.Settings;
 
 namespace HiveBot.Tests.Stage;
 
-public sealed class PretendPicks : IPicks
+public sealed class PretendPicks : IPickFinder
 {
-    public List<IPick> Known { get; } = [TestBot.Attic, new Role("9", "Cooks"), new Agent("raven", "Old raven")];
+    public List<IPickable> Known { get; } = [TestBot.Attic, new Role("9", "Cooks"), new Agent("raven", "Old raven")];
 
-    public IPick? Find(SettingKind kind, string id)
+    public IPickable? Find(SettingKind kind, string id)
     {
-        return Known.FirstOrDefault((IPick one) => one.Id == id && kind == KindOf(one));
+        return Known.FirstOrDefault((IPickable one) => one.Id == id && kind == KindOf(one));
     }
 
-    private static SettingKind KindOf(IPick one)
+    private static SettingKind KindOf(IPickable one)
     {
         return one is Place ? SettingKind.Channel : one is Role ? SettingKind.Role : SettingKind.Agent;
     }

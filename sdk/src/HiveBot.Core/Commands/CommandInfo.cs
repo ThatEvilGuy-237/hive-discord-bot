@@ -3,12 +3,12 @@ using System.Text.RegularExpressions;
 
 namespace HiveBot.Commands;
 
-public sealed partial class OwnCommand
+public sealed partial class CommandInfo
 {
     private readonly MethodInfo method;
     private readonly IReadOnlyList<ParameterInfo> parameters;
 
-    private OwnCommand(CommandSet set, MethodInfo method, CommandAttribute attribute)
+    private CommandInfo(CommandSet set, MethodInfo method, CommandAttribute attribute)
     {
         this.method = method;
         parameters = method.GetParameters();
@@ -18,7 +18,7 @@ public sealed partial class OwnCommand
         About = CheckAbout(attribute);
         IsOnlyForYou = attribute.OnlyForYou;
         Who = attribute.Who;
-        Options = [.. parameters.Where(IsOption).Select((ParameterInfo parameter) => new OwnOption(parameter))];
+        Options = [.. parameters.Where(IsOption).Select((ParameterInfo parameter) => new OptionInfo(parameter))];
     }
 
     public Type Type { get; }
@@ -33,17 +33,17 @@ public sealed partial class OwnCommand
 
     public WhoMayUse Who { get; }
 
-    public IReadOnlyList<OwnOption> Options { get; }
+    public IReadOnlyList<OptionInfo> Options { get; }
 
-    public static IReadOnlyList<OwnCommand> ReadAll(CommandSet set)
+    public static IReadOnlyList<CommandInfo> ReadAll(CommandSet set)
     {
-        List<OwnCommand> commands = [];
+        List<CommandInfo> commands = [];
         foreach (MethodInfo method in set.Type.GetMethods(BindingFlags.Public | BindingFlags.Instance))
         {
             CommandAttribute? attribute = method.GetCustomAttribute<CommandAttribute>();
             if (attribute is not null)
             {
-                commands.Add(new OwnCommand(set, method, attribute));
+                commands.Add(new CommandInfo(set, method, attribute));
             }
         }
 
@@ -91,7 +91,7 @@ public sealed partial class OwnCommand
 
     private object?[] ReadValues(IReadOnlyDictionary<string, object> given, CancellationToken stop)
     {
-        Queue<OwnOption> options = new Queue<OwnOption>(Options);
+        Queue<OptionInfo> options = new Queue<OptionInfo>(Options);
         List<object?> values = [];
         foreach (ParameterInfo parameter in parameters)
         {
@@ -101,7 +101,7 @@ public sealed partial class OwnCommand
                 continue;
             }
 
-            OwnOption option = options.Dequeue();
+            OptionInfo option = options.Dequeue();
             values.Add(option.Read(given.GetValueOrDefault(option.Name)));
         }
 

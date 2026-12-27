@@ -4,7 +4,7 @@ namespace HiveBot.Commands;
 
 public sealed partial record TypedCommand(string Name, IReadOnlyDictionary<string, object> Given)
 {
-    public static TypedCommand? Read(string text, IReadOnlyList<OwnCommand> known)
+    public static TypedCommand? Read(string text, IReadOnlyList<CommandInfo> known)
     {
         Match typed = Shape().Match(text.Trim());
         if (!typed.Success)
@@ -14,11 +14,11 @@ public sealed partial record TypedCommand(string Name, IReadOnlyDictionary<strin
 
         string name = typed.Groups["name"].Value;
         string rest = typed.Groups["rest"].Value.Trim();
-        OwnCommand? command = known.FirstOrDefault((OwnCommand candidate) => candidate.Name == name);
+        CommandInfo? command = known.FirstOrDefault((CommandInfo candidate) => candidate.Name == name);
         return new TypedCommand(name, ReadOptions(rest, command?.Options ?? []));
     }
 
-    private static Dictionary<string, object> ReadOptions(string rest, IReadOnlyList<OwnOption> options)
+    private static Dictionary<string, object> ReadOptions(string rest, IReadOnlyList<OptionInfo> options)
     {
         if (rest.Length == 0 || options.Count == 0)
         {
@@ -36,10 +36,10 @@ public sealed partial record TypedCommand(string Name, IReadOnlyDictionary<strin
         return given;
     }
 
-    private static IReadOnlyList<OptionMark> FindMarks(string rest, IReadOnlyList<OwnOption> options)
+    private static IReadOnlyList<OptionMark> FindMarks(string rest, IReadOnlyList<OptionInfo> options)
     {
         List<OptionMark> marks = [];
-        foreach (OwnOption option in options)
+        foreach (OptionInfo option in options)
         {
             Match mark = Regex.Match(rest, $@"(?<=^|\s){Regex.Escape(option.Name)}:", RegexOptions.CultureInvariant);
             if (mark.Success)

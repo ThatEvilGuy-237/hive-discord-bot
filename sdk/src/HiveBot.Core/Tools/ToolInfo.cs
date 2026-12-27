@@ -6,22 +6,22 @@ using Hive.Client;
 
 namespace HiveBot.Tools;
 
-public sealed class OwnTool
+public sealed class ToolInfo
 {
     private const string AsyncEnding = "Async";
 
     private readonly MethodInfo method;
 
-    private OwnTool(ToolBox box, MethodInfo method, ToolAttribute attribute)
+    private ToolInfo(ToolSet set, MethodInfo method, ToolAttribute attribute)
     {
         this.method = method;
-        Box = box;
+        Set = set;
         Name = MakeName(method.Name);
         About = ReadAbout(method);
         ReadsOnly = attribute.ReadsOnly;
     }
 
-    public ToolBox Box { get; }
+    public ToolSet Set { get; }
 
     public string Name { get; }
 
@@ -29,19 +29,19 @@ public sealed class OwnTool
 
     public bool ReadsOnly { get; }
 
-    public static IReadOnlyList<OwnTool> ReadAll(ToolBox box)
+    public static IReadOnlyList<ToolInfo> ReadAll(ToolSet set)
     {
-        List<OwnTool> tools = [];
-        foreach (MethodInfo method in box.Type.GetMethods(BindingFlags.Public | BindingFlags.Instance))
+        List<ToolInfo> tools = [];
+        foreach (MethodInfo method in set.Type.GetMethods(BindingFlags.Public | BindingFlags.Instance))
         {
             ToolAttribute? attribute = method.GetCustomAttribute<ToolAttribute>();
             if (attribute is not null)
             {
-                tools.Add(new OwnTool(box, method, attribute));
+                tools.Add(new ToolInfo(set, method, attribute));
             }
         }
 
-        return tools.Count > 0 ? tools : throw new InvalidOperationException($"{box.Type.Name} has no public method with [Tool].");
+        return tools.Count > 0 ? tools : throw new InvalidOperationException($"{set.Type.Name} has no public method with [Tool].");
     }
 
     public void GiveTo(HiveRun run, object owner)

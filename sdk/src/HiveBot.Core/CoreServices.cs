@@ -28,7 +28,7 @@ public static class CoreServices
         services.AddHive();
         services.AddDesks();
         services.AddCurrentTalk();
-        services.AddSettings<Manners>("How patient it is");
+        services.AddSettings<BotTiming>("How patient it is");
         services.AddSettings<BotWords>("What the bot itself says");
         services.AddStandardCommand<AboutCommand>();
         services.AddStandardCommand<ForgetMeCommand>();
@@ -47,7 +47,7 @@ public static class CoreServices
     {
         services.AddScoped<TTools>();
         services.AddSettingsOf(typeof(TTools));
-        return services.AddSingleton(new ToolBox(typeof(TTools), onlyFor));
+        return services.AddSingleton(new ToolSet(typeof(TTools), onlyFor));
     }
 
     public static IServiceCollection AddSettings<TSettings>(this IServiceCollection services, string title) where TSettings : class
@@ -89,7 +89,7 @@ public static class CoreServices
     private static void AddHive(this IServiceCollection services)
     {
         services.AddSingleton<KnownAgents>();
-        services.AddSingleton<ToolKit>();
+        services.AddSingleton<ToolRegistry>();
         services.AddSingleton<QuestionWriter>();
         services.AddSingleton<HiveLine>();
         services.AddSingleton<IHive>(MakePatientHive);
@@ -107,14 +107,14 @@ public static class CoreServices
         services.AddSingleton<DeskRoom>();
         services.AddSingleton<Listener>();
         services.AddSingleton<QuestionDesk>();
-        services.AddSingleton<CommandBook>();
+        services.AddSingleton<CommandRegistry>();
     }
 
     private static void AddCurrentTalk(this IServiceCollection services)
     {
         services.AddScoped<CurrentTalk>();
         services.AddScoped((IServiceProvider all) => all.GetRequiredService<CurrentTalk>().Talk);
-        services.AddScoped<AgentDoor>();
+        services.AddScoped<AgentClient>();
     }
 
     private static void AddStandardCommand<TCommand>(this IServiceCollection services) where TCommand : class

@@ -5,12 +5,12 @@ using System.Text.Json;
 
 namespace HiveBot.Commands;
 
-public sealed class OwnOption
+public sealed class OptionInfo
 {
     private readonly Type type;
     private readonly object? usual;
 
-    public OwnOption(ParameterInfo parameter)
+    public OptionInfo(ParameterInfo parameter)
     {
         type = Nullable.GetUnderlyingType(parameter.ParameterType) ?? parameter.ParameterType;
         usual = parameter.HasDefaultValue ? parameter.DefaultValue : null;

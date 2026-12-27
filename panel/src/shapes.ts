@@ -212,7 +212,7 @@ export interface SettingsCard {
   settings: Field[]
 }
 
-export interface OwnSettingsView extends Around {
+export interface SettingsFormsView extends Around {
   all: SettingsCard[]
 }
 

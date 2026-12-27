@@ -91,16 +91,16 @@ public sealed class CommandsPageTests
     public async Task TheBotsOwnWordsCanBeInAnotherLanguage()
     {
         await using PanelStage stage = await PanelStage.StartAsync();
-        OwnSettingsView view = await stage.ReadAsync<OwnSettingsView>("api/own-settings");
+        SettingsFormsView view = await stage.ReadAsync<SettingsFormsView>("api/settings-forms");
         Assert.Equal(["How patient it is", "What the bot itself says"], view.All.Select((SettingsCard one) => one.Title));
         FieldView pause = view.All[0].Settings[0];
         Assert.Equal((SettingKind.Time, "20", 3), (pause.Kind, pause.Value.ToString(), pause.Least));
-        SettingsCard saved = await stage.AskAsync<SettingsCard>(HttpMethod.Put, "api/own-settings/bot-words", Given("""{ "wentWrong": "Dat ging mis." }"""));
+        SettingsCard saved = await stage.AskAsync<SettingsCard>(HttpMethod.Put, "api/settings-forms/bot-words", Given("""{ "wentWrong": "Dat ging mis." }"""));
         Assert.Equal("Dat ging mis.", saved.Settings.Single((FieldView one) => one.Name == "wentWrong").Value.ToString());
         await stage.DoAsync(HttpMethod.Post, "api/practice/lines", new PracticeWords("Mira", "/break", false));
         PracticeView practice = await stage.ReadUntilAsync("api/practice", (PracticeView one) => one.Lines.Count == 2);
         Assert.Equal("Dat ging mis.", practice.Lines[1].Text);
-        Assert.Contains("no settings called", await stage.RefusedAsync(HttpMethod.Put, "api/own-settings/nothing", Given("{}")));
+        Assert.Contains("no settings called", await stage.RefusedAsync(HttpMethod.Put, "api/settings-forms/nothing", Given("{}")));
     }
 
     private static Dictionary<string, JsonElement> Given(string json)

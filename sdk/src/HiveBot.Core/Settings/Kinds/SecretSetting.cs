@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace HiveBot.Settings.Kinds;
 
-public sealed class SecretSetting(SettingProperty property, ISeal seal) : OwnSetting(property)
+public sealed class SecretSetting(SettingProperty property, ISeal seal) : SettingField(property)
 {
     private const int LongestSecret = 1000;
 
@@ -12,7 +12,7 @@ public sealed class SecretSetting(SettingProperty property, ISeal seal) : OwnSet
 
     public override int? Longest => LongestSecret;
 
-    public override JsonElement Check(JsonElement given, JsonElement now, IPicks picks)
+    public override JsonElement Check(JsonElement given, JsonElement now, IPickFinder picks)
     {
         if (given.ValueKind != JsonValueKind.String)
         {

@@ -22,17 +22,17 @@ public sealed class PlaceDesk
 
     private Task? work;
 
-    public PlaceDesk(Place place, Manners manners, DeskHelp help)
+    public PlaceDesk(Place place, BotTiming timing, DeskHelp help)
     {
         this.place = place;
         this.help = help;
         inbox = new DeskInbox(help.Time);
         diary = new PlaceDiary(place, help.Diary, help.Log);
-        looks = new LookTimes(manners);
-        handOver = new HandOver(place, manners, help, diary);
+        looks = new LookTimes(timing);
+        handOver = new HandOver(place, timing, help, diary);
         RoomVoice room = new RoomVoice(place, diary, help.Log);
-        matter = new PlaceMatter(place, manners, help, diary, room);
-        voice = new PlaceVoice(new PlaceNotes(place, manners), help, diary, looks, matter, room);
+        matter = new PlaceMatter(place, timing, help, diary, room);
+        voice = new PlaceVoice(new PlaceNotes(place, timing), help, diary, looks, matter, room);
     }
 
     public Task Closed => work ?? Task.CompletedTask;

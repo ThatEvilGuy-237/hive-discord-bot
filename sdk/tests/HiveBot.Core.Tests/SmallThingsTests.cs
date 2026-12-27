@@ -74,9 +74,9 @@ public sealed class SmallThingsTests : IDisposable
     public async Task AMethodIsATool()
     {
         await using TestBot bot = await TestBot.StartAsync(null, (IServiceCollection services) => services.AddTools<PartyTools>("raven"));
-        IReadOnlyList<OwnTool> tools = bot.Get<ToolKit>().All;
-        Assert.Equal([("bring_to_party", false), ("show_party_list", true)], tools.Select((OwnTool one) => (one.Name, one.ReadsOnly)).Order());
-        Assert.True(tools[0].Box.IsFor("raven"));
-        Assert.False(tools[0].Box.IsFor("owl"));
+        IReadOnlyList<ToolInfo> tools = bot.Get<ToolRegistry>().All;
+        Assert.Equal([("bring_to_party", false), ("show_party_list", true)], tools.Select((ToolInfo one) => (one.Name, one.ReadsOnly)).Order());
+        Assert.True(tools[0].Set.IsFor("raven"));
+        Assert.False(tools[0].Set.IsFor("owl"));
     }
 }

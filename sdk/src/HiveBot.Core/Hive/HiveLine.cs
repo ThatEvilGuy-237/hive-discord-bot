@@ -11,7 +11,7 @@ using HiveBot.Tools;
 
 namespace HiveBot.Hive;
 
-public sealed class HiveLine(ToolKit tools, QuestionWriter questions, Manners manners) : IHive
+public sealed class HiveLine(ToolRegistry tools, QuestionWriter questions, BotTiming timing) : IHive
 {
     private HiveClient? client;
 
@@ -125,7 +125,7 @@ public sealed class HiveLine(ToolKit tools, QuestionWriter questions, Manners ma
         run.Name = message.From.Name;
         run.Note = ask.Note;
         run.Groups = message.Place.HeardBy;
-        run.WaitHours = manners.WaitHours;
+        run.WaitHours = timing.WaitHours;
         if (message.Place.IsPrivate)
         {
             run.Conversation = ConversationWords.Latest;
@@ -140,8 +140,8 @@ public sealed class HiveLine(ToolKit tools, QuestionWriter questions, Manners ma
 
     private async Task<AgentReply> FinishAsync(HiveRun run, string agent, Talk talk, CancellationToken stop)
     {
-        await using ToolHands hands = tools.Open(agent, talk);
-        hands.GiveTo(run);
+        await using ToolSession session = tools.Open(agent, talk);
+        session.GiveTo(run);
         RunResult result = await run.FinishAsync(stop);
         if (result.Status == RunStatuses.Completed)
         {

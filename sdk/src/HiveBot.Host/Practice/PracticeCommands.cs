@@ -3,7 +3,7 @@ using HiveBot.Talking;
 
 namespace HiveBot.Host.Practice;
 
-public sealed class PracticeCommands(PracticeRoom room, CommandBook commands)
+public sealed class PracticeCommands(PracticeRoom room, CommandRegistry commands)
 {
     public bool TryStarting(Person person, string words)
     {
@@ -33,8 +33,8 @@ public sealed class PracticeCommands(PracticeRoom room, CommandBook commands)
     private Dictionary<string, object> ReadPeople(TypedCommand command)
     {
         Dictionary<string, object> given = new Dictionary<string, object>(command.Given);
-        IReadOnlyList<OwnOption> options = commands.Find(command.Name)?.Options ?? [];
-        foreach (OwnOption option in options.Where((OwnOption option) => option.Kind == OptionKind.Person))
+        IReadOnlyList<OptionInfo> options = commands.Find(command.Name)?.Options ?? [];
+        foreach (OptionInfo option in options.Where((OptionInfo option) => option.Kind == OptionKind.Person))
         {
             string name = given.GetValueOrDefault(option.Name)?.ToString() ?? string.Empty;
             Person? person = PracticeCast.Find(name.TrimStart('@'));

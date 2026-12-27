@@ -10,7 +10,7 @@ internal static class SettingMaker
         return type.IsClass && ReadProperties(type).Count > 0;
     }
 
-    public static IReadOnlyList<OwnSetting> MakeAll(object settings, ISeal seal)
+    public static IReadOnlyList<SettingField> MakeAll(object settings, ISeal seal)
     {
         IReadOnlyList<SettingProperty> properties = ReadProperties(settings.GetType());
         return [.. properties.Select((SettingProperty property) => Make(property, settings, seal))];
@@ -31,7 +31,7 @@ internal static class SettingMaker
         return properties;
     }
 
-    private static OwnSetting Make(SettingProperty property, object settings, ISeal seal)
+    private static SettingField Make(SettingProperty property, object settings, ISeal seal)
     {
         if (!property.CanChange)
         {

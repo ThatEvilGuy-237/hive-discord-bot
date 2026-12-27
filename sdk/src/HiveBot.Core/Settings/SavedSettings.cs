@@ -4,14 +4,14 @@ namespace HiveBot.Settings;
 
 public sealed class SavedSettings : Dictionary<string, Dictionary<string, JsonElement>>
 {
-    public IReadOnlyDictionary<string, JsonElement> Of(OwnSettings settings)
+    public IReadOnlyDictionary<string, JsonElement> Of(SettingsForm form)
     {
-        return TryGetValue(settings.Name, out Dictionary<string, JsonElement>? saved) ? saved : [];
+        return TryGetValue(form.Name, out Dictionary<string, JsonElement>? saved) ? saved : [];
     }
 
-    public SavedSettings With(OwnSettings settings)
+    public SavedSettings With(SettingsForm form)
     {
-        this[settings.Name] = settings.KeepChanged();
+        this[form.Name] = form.KeepChanged();
         return this;
     }
 }
