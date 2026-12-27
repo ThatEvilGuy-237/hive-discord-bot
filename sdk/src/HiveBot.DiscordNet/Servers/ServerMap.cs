@@ -61,7 +61,8 @@ public sealed class ServerMap(DiscordGateway gateway)
         ChannelPermissions mine = channel.Guild.CurrentUser.GetPermissions(channel);
         bool mayRead = mine.ViewChannel;
         bool mayWrite = mayRead && (channel is SocketForumChannel ? mine.SendMessagesInThreads : mine.SendMessages);
-        return new ChannelCard(new PlaceId(channel.Id.ToString()), channel.Name, GroupOf(channel)?.Name, mayRead, mayWrite, PlaceMaker.IsOpen(channel));
+        PlaceId id = new PlaceId(channel.Id.ToString());
+        return new ChannelCard(id, channel.Name, GroupOf(channel)?.Name, mayRead, mayWrite, PlaceMaker.IsOpen(channel));
     }
 
     private static bool IsForTexts(SocketGuildChannel channel)

@@ -22,7 +22,14 @@ public sealed class HomeController(
     [HttpGet("home")]
     public HomeView Show()
     {
-        return new HomeView(discord.Read(), hive.State, diary.CountToday(), questions.All.Count, channels.Read(), agents.Read(), diary.ReadLatest(EntriesOnHome));
+        return new HomeView(
+            discord.Read(),
+            hive.State,
+            diary.CountToday(),
+            questions.All.Count,
+            channels.Read(),
+            agents.Read(),
+            diary.ReadLatest(EntriesOnHome));
     }
 
     [HttpGet("diary")]

@@ -30,14 +30,14 @@ Every look is a question to the agent, so it costs a little. In a channel where 
 
 ## The numbers
 
-You change them in the panel, under Settings, "How patient it is". In code they stand on `builder.Manners`.
+You change them in the panel, under Settings, "How patient it is". In code they stand on `builder.Timing`.
 
 | Name | Now | What |
 | --- | --- | --- |
 | `Pause` | 20 seconds | the silence before it thinks about joining in |
 | `ShortPause` | 6 seconds | the same, for who it just spoke with |
 | `LongestPause` | 1 minute | after this it looks, also without a pause |
-| `LinesWithoutPause` | 8 | after this many messages too |
+| `MessagesWithoutPause` | 8 | after this many messages too |
 | `StillInTalk` | 3 minutes | how long somebody is still in a talk with it |
 | `QuietAfterJoining` | 10 minutes | the rest after it joined in |
 | `QuietAfterNothing` | 3 minutes | the rest after it had nothing to add |

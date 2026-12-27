@@ -91,7 +91,8 @@ public sealed class BotWords
 
     [Setting("After /forget-me", Group = SettingGroups.Commands)]
     [Required]
-    public string Forgotten { get; set; } = "Done. I forgot everything about you, and from now on I only hear you when you talk to me. `/listen-again` turns that around.";
+    public string Forgotten { get; set; } = "Done. I forgot everything about you, and from now on I only hear you when you talk to me. "
+        + "`/listen-again` turns that around.";
 
     [Setting("After /listen-again", Group = SettingGroups.Commands)]
     [Required]

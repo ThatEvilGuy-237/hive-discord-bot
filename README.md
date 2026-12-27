@@ -47,13 +47,13 @@ The token of your bot and your key are typed there, never in a file. The bot sea
 | `bot/design.json`, `bot/mark.svg` | give the panel your colours, letters and mark |
 
 ```csharp
-public sealed class PartyTools(Talk talk, BotShelf shelf, PartySettings settings)
+public sealed class PartyTools(Talk talk, BotStorage storage, PartySettings settings)
 {
     [Tool]
     [Description("Writes down what the person you talk with brings to the party.")]
     public async Task<string> BringToParty([Description("What they bring, like a bag of crisps.")] string thing)
     {
-        await shelf.AddAsync("party", $"{talk.Person.Name}: {thing}");
+        await storage.AddAsync("party", $"{talk.Person.Name}: {thing}");
         return "It is on the list.";
     }
 }

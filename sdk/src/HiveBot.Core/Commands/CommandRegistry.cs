@@ -35,7 +35,12 @@ public sealed class CommandRegistry
         return All.FirstOrDefault((CommandInfo command) => command.Name == name);
     }
 
-    public async Task<CommandAnswer> RunAsync(string name, IReadOnlyDictionary<string, object> given, Caller caller, Place place, CancellationToken stop)
+    public async Task<CommandAnswer> RunAsync(
+        string name,
+        IReadOnlyDictionary<string, object> given,
+        Caller caller,
+        Place place,
+        CancellationToken stop)
     {
         CommandInfo? command = Find(name);
         if (command is null)

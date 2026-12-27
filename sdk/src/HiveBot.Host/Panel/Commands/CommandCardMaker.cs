@@ -27,7 +27,15 @@ public sealed class CommandCardMaker(
         CommandRule rule = rules.Of(command);
         PickCard? role = rule.Role is null ? null : PickCard.Of(rule.Role);
         IReadOnlyList<PickCard> places = [.. rule.OnlyIn.Select(PickCard.Of)];
-        CommandCard card = new CommandCard(command.Name, command.About, rule.IsOn, command.IsAlwaysThere, command.IsOnlyForYou, rule.Who, role, places);
+        CommandCard card = new CommandCard(
+            command.Name,
+            command.About,
+            rule.IsOn,
+            command.IsAlwaysThere,
+            command.IsOnlyForYou,
+            rule.Who,
+            role,
+            places);
         return card with { Options = [.. command.Options.Select(OptionCard.Of)], Settings = FieldView.AllOf(settings.Of(command.Type)) };
     }
 

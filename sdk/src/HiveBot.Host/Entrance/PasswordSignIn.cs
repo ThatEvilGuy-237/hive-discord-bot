@@ -35,7 +35,8 @@ public sealed class PasswordSignIn(BotSettingsStore settings)
     public Task SetAsync(string password, CancellationToken stop)
     {
         string mark = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(8));
-        return settings.ChangeAsync((BotSettings before) => before with { Password = hasher.HashPassword(before, password), PasswordMark = mark }, stop);
+        string hash = hasher.HashPassword(settings.Now, password);
+        return settings.ChangeAsync((BotSettings before) => before with { Password = hash, PasswordMark = mark }, stop);
     }
 
     public Task LetInAsync(HttpContext http)

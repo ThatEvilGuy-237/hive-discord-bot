@@ -33,7 +33,17 @@ public sealed class DiaryPages(Diary diary, KnownAgents agents, TimeProvider tim
     private DiaryView Describe(DiaryEntry entry)
     {
         string? agent = entry.Agent is null ? null : agents.NameOf(entry.Agent);
-        return new DiaryView(entry.Number, entry.At, entry.Kind, entry.Text, entry.Place, entry.PlaceName, agent, entry.Person, entry.Times, PageOf(entry));
+        return new DiaryView(
+            entry.Number,
+            entry.At,
+            entry.Kind,
+            entry.Text,
+            entry.Place,
+            entry.PlaceName,
+            agent,
+            entry.Person,
+            entry.Times,
+            PageOf(entry));
     }
 
     private string? PageOf(DiaryEntry entry)

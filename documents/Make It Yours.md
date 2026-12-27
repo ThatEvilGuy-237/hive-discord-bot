@@ -29,7 +29,7 @@ public sealed class DoorTools
 
 * `ReadsOnly = true` says that nothing changes. A careful agent asks for a yes before every other tool.
 * `Talk` tells who speaks and where. Ask for it in the constructor when you need it.
-* `BotShelf` keeps things under a name of your own: `AddAsync` and `ListAsync` for a list, `ReadAsync` and `WriteAsync` for one thing.
+* `BotStorage` keeps things under a name of your own: `AddAsync` and `ListAsync` for a list, `ReadAsync` and `WriteAsync` for one thing.
 * Your own services work too: `builder.Services.AddSingleton<Weather>();`.
 * `builder.AddTools<DoorTools>("old-raven");` gives the tool to one agent only.
 * Throw `ToolFailedException` to tell the agent what did not work.
@@ -54,7 +54,7 @@ public sealed class CoinCommand
 * A parameter can be text, a number, yes or no, a `Person` or an enum. One with a default value may be left out.
 * `OnlyForYou = true` shows the answer only to who asked. `CommandAnswer.OnlyForYou("...")` does it for one answer.
 * `Who = WhoMayUse.Caretakers` is for a command that not everybody may use, like taking messages away. The panel can change it.
-* `AgentDoor` lets a command ask the agent of the channel, like `/ask` does.
+* `AgentClient` lets a command ask the agent of the channel, like `/ask` does.
 * `/about`, `/forget-me` and `/listen-again` are always there. People need them.
 
 On the page Commands you switch your own ones on or off, and choose who may use them and where. Discord hears about it at once.
@@ -116,8 +116,8 @@ What an agent says comes from its instructions in the Hive.
 In the panel: Settings, "How patient it is". Or in your code:
 
 ```csharp
-builder.Manners.Pause = TimeSpan.FromSeconds(40);
-builder.Manners.QuietAfterJoining = TimeSpan.FromMinutes(30);
+builder.Timing.Pause = TimeSpan.FromSeconds(40);
+builder.Timing.QuietAfterJoining = TimeSpan.FromMinutes(30);
 ```
 
 [[When It Speaks]] says what each of them does.

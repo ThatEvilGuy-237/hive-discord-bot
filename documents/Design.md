@@ -5,7 +5,7 @@ updated: 2026-12-26
 
 # Design
 
-[The Hive](https://thehive.thatevilguy.com) knows nothing about Discord. A bot needs its own token, its own rights on a server and its own manners for when to speak, so it is a project of its own. This one is the start for yours: small enough to read, with the hard part put away.
+[The Hive](https://thehive.thatevilguy.com) knows nothing about Discord. A bot needs its own token, its own rights on a server and its own sense of when to speak, so it is a project of its own. This one is the start for yours: small enough to read, with the hard part put away.
 
 ## Two parts
 
@@ -41,24 +41,54 @@ await builder.Build().RunAsync();
 | `HiveBot.DiscordNet` | Discord.Net | the panel |
 | `HiveBot.Host` | the panel's addresses, sign-in, the practice room, the builder | how a decision is made |
 
-Everything the bot remembers stands in small JSON files in `data/`. A bot has tens of channels and some hundred lines of diary, and files need no tools, no migrations and no server. Your own tools can put things on the same shelf.
+Everything the bot remembers stands in small JSON files in `data/`. A bot has tens of channels and some hundred lines of diary, and files need no tools, no migrations and no server. Your own tools can keep things there too, with `BotStorage`.
 
 ## How a message goes
 
 ```mermaid
 flowchart LR
-  ears[Ears] --> listener[Listener]
-  practice[Practice room] --> listener
-  listener --> desk[PlaceDesk: whose turn is it]
-  desk --> voice[PlaceVoice: ask the agent, say the answer]
-  desk --> matter[PlaceMatter: wait for a yes]
-  voice --> hive[HiveLine]
-  matter --> hive
-  voice --> room[IRoom: Discord, practice, a command]
-  matter --> room
+  receiver[MessageReceiver: Discord] --> listener[Listener: may it hear this]
+  practice[PracticeSession] --> listener
+  listener --> worker[PlaceWorker: whose turn is it]
+  worker --> runner[AgentRunner: ask the agent, say the answer]
+  worker --> pending[PendingQuestionHandler: wait for a yes]
+  runner --> hive[HiveGateway]
+  pending --> hive
+  runner --> room[IRoom: Discord, practice, a command]
+  pending --> room
 ```
 
-Every channel has one desk, and a desk does one thing at a time. So answers never cross each other, and nothing needs a lock.
+Every channel has one `PlaceWorker`, and it does one thing at a time. Everything that happens there first goes into its inbox. So answers never cross each other, and what it decides needs no lock.
+
+## Which file decides what
+
+| You want to change | Begin at |
+| --- | --- |
+| Which messages it hears at all | `Listening/Listener.cs` |
+| Whose question is next | `Speaking/WaitingMessages.cs` |
+| When it joins in by itself | `Speaking/JoinInTimer.cs`, with the times of `BotTiming.cs` |
+| What the agent is told before it answers | `Speaking/AgentNotes.cs` and `Texts/` |
+| What happens with an answer | `Speaking/AgentRunner.cs` |
+| A question with buttons | `Speaking/PendingQuestionHandler.cs` |
+| Who may press a button | `Questions/AnswerRule.cs` |
+| Who may use a command | `Commands/CommandRule.cs` |
+
+They all stand in `sdk/src/HiveBot.Core/`.
+
+## Words in the code
+
+| Word | What it is |
+| --- | --- |
+| Place | A channel, a thread, a private talk or the practice room |
+| Room | The way to say something in a place. Discord has one, the practice room has one |
+| Talk | Who speaks, and in which place. Your tools and commands can ask for it |
+| Turn | What the agent gets to read at once: the question, and what was said before it |
+| Store | Keeps one kind of thing in a file, like `ChannelStore` |
+| Registry | Everything the code offers, like `CommandRegistry` and `ToolRegistry` |
+| Settings form | A class with `[Setting]` in it, as the panel shows it |
+| Mark | A spot in a text that gets filled in, like `{name}` |
+
+Every id has its own type: `AgentId`, `PersonId`, `PlaceId`, `RoleId`, `ServerId`, `MessageId`. So the compiler finds it when two of them are swapped. In a file and in the browser they are plain text.
 
 ## Settings that draw themselves
 
@@ -71,9 +101,16 @@ A maker writes a property, and the panel has a field for it. Four choices behind
 | One file with only what somebody changed | a table with every usual value | A new usual value in the code reaches everybody who left it alone |
 | Every setting counts at once | a restart | One object holds them, and the panel writes into it |
 
-The pauses and the words of the bot itself go the same way: `Manners` and `BotWords` are settings classes like yours.
+The pauses and the words of the bot itself go the same way: `BotTiming` and `BotWords` are settings classes like yours.
 
-A new kind of field is one class in `sdk/src/HiveBot.Core/Settings/Kinds/`, one line in `SettingMaker`, and one component in `panel/src/fields/`.
+A new kind of field takes six places:
+
+1. A word in `SettingKind.cs`.
+2. A class in `sdk/src/HiveBot.Core/Settings/Kinds/` that checks what somebody fills in.
+3. A line in `SettingMaker.cs` that says which type of property gets it.
+4. The same word in `FieldKind`, in `panel/src/shapes.ts`.
+5. A component in `panel/src/fields/`.
+6. A line in `FieldControl.vue` that chooses the component.
 
 ## The look is six choices
 

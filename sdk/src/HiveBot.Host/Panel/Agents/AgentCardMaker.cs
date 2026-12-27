@@ -16,7 +16,16 @@ public sealed class AgentCardMaker(KnownAgents agents, ChannelStore channels, IA
     public AgentCard Describe(AgentView agent)
     {
         string? picture = pictures.MarkOf(new AgentId(agent.Name));
-        return new AgentCard(agent.Name, agent.DisplayName, agent.Remembers, agent.KnowsPeople, agent.Careful, agent.Problem, agent.Page, picture, ReadChannels(agent));
+        return new AgentCard(
+            agent.Name,
+            agent.DisplayName,
+            agent.Remembers,
+            agent.KnowsPeople,
+            agent.Careful,
+            agent.Problem,
+            agent.Page,
+            picture,
+            ReadChannels(agent));
     }
 
     private static AgentChannel Describe(ChannelSettings channel)

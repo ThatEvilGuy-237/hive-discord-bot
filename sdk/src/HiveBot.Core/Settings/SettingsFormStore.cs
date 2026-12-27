@@ -14,7 +14,12 @@ public sealed class SettingsFormStore : IStore, IChanges
     private readonly ILogger<SettingsFormStore> log;
     private readonly Dictionary<Type, SettingsForm> byOwner = [];
 
-    public SettingsFormStore(EngineStorage storage, IEnumerable<SettingsSet> sets, IServiceProvider services, ISeal seal, ILogger<SettingsFormStore> log)
+    public SettingsFormStore(
+        EngineStorage storage,
+        IEnumerable<SettingsSet> sets,
+        IServiceProvider services,
+        ISeal seal,
+        ILogger<SettingsFormStore> log)
     {
         this.storage = storage;
         this.log = log;
