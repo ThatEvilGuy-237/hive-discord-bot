@@ -3,14 +3,14 @@ using Discord;
 using Discord.Net;
 using Discord.Webhook;
 using Discord.WebSocket;
-using HiveBot.DiscordNet.Lines;
+using HiveBot.DiscordNet.Connection;
 using HiveBot.Hive;
 using HiveBot.Questions;
 using HiveBot.Speaking;
 
 namespace HiveBot.DiscordNet.Rooms;
 
-public sealed class DiscordRoom(IMessageChannel channel, OwnFaces faces, KnownAgents agents, QuestionButtons buttons) : IRoom
+public sealed class DiscordRoom(IMessageChannel channel, AgentWebhooks webhooks, KnownAgents agents, QuestionButtons buttons) : IRoom
 {
     private const int LongestQuestion = DiscordLimits.Message / 2;
 
@@ -86,8 +86,8 @@ public sealed class DiscordRoom(IMessageChannel channel, OwnFaces faces, KnownAg
     private async Task SpeakAsync(Speech speech, CancellationToken stop)
     {
         IReadOnlyList<string> parts = LongText.Split(speech.Text, DiscordLimits.Message);
-        DiscordWebhookClient? face = await faces.FindAsync(channel, speech.Agent, stop);
-        bool isSaid = face is not null && await TrySpeakingAsAsync(face, parts, speech.Agent);
+        DiscordWebhookClient? webhook = await webhooks.FindAsync(channel, speech.Agent, stop);
+        bool isSaid = webhook is not null && await TrySpeakingAsTheAgentAsync(webhook, parts, speech.Agent);
         if (!isSaid)
         {
             await SpeakAsTheBotAsync(parts, speech.AnswerTo);
@@ -104,28 +104,28 @@ public sealed class DiscordRoom(IMessageChannel channel, OwnFaces faces, KnownAg
         }
     }
 
-    private async Task<bool> TrySpeakingAsAsync(DiscordWebhookClient face, IReadOnlyList<string> parts, string agent)
+    private async Task<bool> TrySpeakingAsTheAgentAsync(DiscordWebhookClient webhook, IReadOnlyList<string> parts, string agent)
     {
         ulong? thread = channel is SocketThreadChannel ? channel.Id : null;
         try
         {
             foreach (string part in parts)
             {
-                await face.SendMessageAsync(part, allowedMentions: Quietly(), threadId: thread);
+                await webhook.SendMessageAsync(part, allowedMentions: Quietly(), threadId: thread);
             }
 
             return true;
         }
         catch (HttpException gone) when (gone.HttpCode == HttpStatusCode.NotFound)
         {
-            faces.Forget(channel, agent);
+            webhooks.Forget(channel, agent);
             return false;
         }
     }
 
     private string WriteQuestion(OpenQuestion question)
     {
-        string text = faces.AreOn ? $"**{agents.NameOf(question.Agent)}**\n{question.Text}" : question.Text;
+        string text = webhooks.IsOn ? $"**{agents.NameOf(question.Agent)}**\n{question.Text}" : question.Text;
         return LongText.Split(text, LongestQuestion)[0];
     }
 }

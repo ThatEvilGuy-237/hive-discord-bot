@@ -5,7 +5,7 @@ using HiveBot.Speaking;
 
 namespace HiveBot.Host.Practice;
 
-public sealed class PracticeRoom(LiveLine live) : IRoom
+public sealed class PracticeRoom(LiveUpdates live) : IRoom
 {
     private const string Name = "practice";
     private const int MostLines = 200;
@@ -21,7 +21,7 @@ public sealed class PracticeRoom(LiveLine live) : IRoom
 
     public PracticeView Show()
     {
-        IReadOnlyList<string> people = [.. PracticeCast.People.Select((Person person) => person.Name)];
+        IReadOnlyList<string> people = [.. PracticePeople.People.Select((Person person) => person.Name)];
         lock (gate)
         {
             SpeakWay way = Settings?.Way ?? SpeakWay.WhenAsked;

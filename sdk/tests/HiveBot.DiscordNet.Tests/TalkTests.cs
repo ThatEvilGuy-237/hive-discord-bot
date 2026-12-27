@@ -102,8 +102,8 @@ public sealed class TalkTests : IAsyncLifetime
     [Fact]
     public async Task EveryAgentCanHaveItsOwnFace()
     {
-        OwnFaces faces = stage.Get<OwnFaces>();
-        faces.AreOn = true;
+        AgentWebhooks webhooks = stage.Get<AgentWebhooks>();
+        webhooks.IsOn = true;
         stage.Get<KnownAgents>().Replace(await stage.Hive.ListAgentsAsync(CancellationToken.None), new Uri("https://hive.test/api"));
         await stage.Get<PictureStore>().SaveAsync("raven", Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="), CancellationToken.None);
         await stage.UseAsync(stage.Kitchen, SpeakWay.WhenAsked);
@@ -126,7 +126,7 @@ public sealed class TalkTests : IAsyncLifetime
     [Fact]
     public async Task WithoutTheRightForAFaceTheBotSpeaksItself()
     {
-        stage.Get<OwnFaces>().AreOn = true;
+        stage.Get<AgentWebhooks>().IsOn = true;
         stage.Town.AllowsHooks = false;
         await stage.UseAsync(stage.Kitchen, SpeakWay.WhenAsked);
         await stage.Town.SayAsync(stage.Mira, stage.Kitchen, $"{Raven} hi");

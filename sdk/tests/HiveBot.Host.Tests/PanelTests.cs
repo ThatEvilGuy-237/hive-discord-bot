@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using HiveBot.Channels;
 using HiveBot.Diaries;
-using HiveBot.DiscordNet.Lines;
+using HiveBot.DiscordNet.Connection;
 using HiveBot.DiscordNet.Servers;
 using HiveBot.Hive;
 using HiveBot.Host.Connections;

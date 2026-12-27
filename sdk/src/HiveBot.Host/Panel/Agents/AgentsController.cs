@@ -12,7 +12,7 @@ namespace HiveBot.Host.Panel.Agents;
 [Route("api/agents")]
 public sealed class AgentsController(
     IHive hive,
-    AgentCards cards,
+    AgentCardMaker cards,
     HiveConnection connection,
     PictureStore chosenPictures,
     IAgentPictures pictures) : ControllerBase

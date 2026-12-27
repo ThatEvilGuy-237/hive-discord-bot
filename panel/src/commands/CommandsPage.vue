@@ -78,8 +78,8 @@ async function turnTool(one: Tool, isOn: boolean) {
         </ul>
       </section>
 
-      <CommandSheet v-if="command" :key="command.name" :command="command" :around="view" @close="openCommand = null" @changed="refresh" />
-      <ToolSheet v-if="tool" :key="tool.name" :tool="tool" :around="view" :also-for="alsoFor" @close="openTool = null" @changed="refresh" />
+      <CommandSheet v-if="command" :key="command.name" :command="command" :available="view" @close="openCommand = null" @changed="refresh" />
+      <ToolSheet v-if="tool" :key="tool.name" :tool="tool" :available="view" :also-for="alsoFor" @close="openTool = null" @changed="refresh" />
     </template>
   </div>
 </template>

@@ -19,12 +19,12 @@ public sealed class HiveGateway(ToolRegistry tools, QuestionWriter questions, Bo
 
     private HiveClient Client => client ?? throw new NoHiveException();
 
-    public void Use(Uri address, string key)
+    public void Connect(Uri address, string key)
     {
         client = new HiveClient(address, key);
     }
 
-    public void HangUp()
+    public void Disconnect()
     {
         client = null;
     }

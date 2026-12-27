@@ -1,7 +1,7 @@
 using HiveBot.Channels;
 using HiveBot.DiscordNet.Servers;
 using HiveBot.Host.Connections;
-using HiveBot.Host.Panel.Around;
+using HiveBot.Host.Panel.Choices;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HiveBot.Host.Panel.Channels;
@@ -10,9 +10,9 @@ namespace HiveBot.Host.Panel.Channels;
 [Route("api/channels")]
 public sealed class ChannelsController(
     ChannelStore channels,
-    ChannelViews views,
+    ChannelViewMaker views,
     ServerMap servers,
-    AroundReader around,
+    AvailableChoicesReader available,
     DiscordConnection discord) : ControllerBase
 {
     private const string PrivateName = "Private messages";
@@ -20,8 +20,8 @@ public sealed class ChannelsController(
     [HttpGet]
     public async Task<ChannelsView> List(CancellationToken stop)
     {
-        AroundCards cards = await around.ReadAsync(stop);
-        return new ChannelsView(views.Read(), cards.Servers, cards.Agents, discord.Bot?.InviteLink);
+        AvailableChoices choices = await available.ReadAsync(stop);
+        return new ChannelsView(views.Read(), choices.Servers, choices.Agents, discord.Bot?.InviteLink);
     }
 
     [HttpPut("{id}")]

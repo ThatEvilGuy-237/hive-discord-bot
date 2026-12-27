@@ -140,7 +140,7 @@ export interface Field {
 
 export type Draft = Record<string, FieldValue>
 
-export interface Around {
+export interface AvailableChoices {
   servers: Server[]
   agents: Agent[]
 }
@@ -176,7 +176,7 @@ export interface Tool {
   settings: Field[]
 }
 
-export interface CommandsView extends Around {
+export interface CommandsView extends AvailableChoices {
   commands: Command[]
   tools: Tool[]
 }
@@ -212,7 +212,7 @@ export interface SettingsCard {
   settings: Field[]
 }
 
-export interface SettingsFormsView extends Around {
+export interface SettingsFormsView extends AvailableChoices {
   all: SettingsCard[]
 }
 

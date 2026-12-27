@@ -1,4 +1,4 @@
-using HiveBot.DiscordNet.Lines;
+using HiveBot.DiscordNet.Connection;
 using HiveBot.Host.Connections;
 using HiveBot.Questions;
 

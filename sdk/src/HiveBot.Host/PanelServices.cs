@@ -7,8 +7,8 @@ using HiveBot.Host.Entrance;
 using HiveBot.Host.Live;
 using HiveBot.Host.Look;
 using HiveBot.Host.Panel.Agents;
-using HiveBot.Host.Panel.Around;
 using HiveBot.Host.Panel.Channels;
+using HiveBot.Host.Panel.Choices;
 using HiveBot.Host.Panel.Commands;
 using HiveBot.Host.Panel.Home;
 using HiveBot.Host.Panel.Practice;
@@ -44,7 +44,7 @@ internal static class PanelServices
 
     private static void AddConnections(this IServiceCollection services)
     {
-        services.AddSingleton<LiveLine>();
+        services.AddSingleton<LiveUpdates>();
         services.AddSingleton<HiveConnection>();
         services.AddSingleton<DiscordConnection>();
         services.AddSingleton<PickFinder>();
@@ -55,7 +55,7 @@ internal static class PanelServices
     {
         services.AddSingleton<PracticeRoom>();
         services.AddSingleton<PracticeCommands>();
-        services.AddSingleton<PracticeStage>();
+        services.AddSingleton<PracticeSession>();
         services.AddSingleton<PracticeAnswers>();
         services.AddSingleton<IPlaces, AllPlaces>();
     }
@@ -70,14 +70,14 @@ internal static class PanelServices
     private static void AddPages(this IServiceCollection services)
     {
         services.AddSingleton<IAgentPictures, AgentPictures>();
-        services.AddSingleton<AgentCards>();
-        services.AddSingleton<AroundReader>();
-        services.AddSingleton<ChannelViews>();
-        services.AddSingleton<CommandCards>();
+        services.AddSingleton<AgentCardMaker>();
+        services.AddSingleton<AvailableChoicesReader>();
+        services.AddSingleton<ChannelViewMaker>();
+        services.AddSingleton<CommandCardMaker>();
         services.AddSingleton<CommandEditor>();
         services.AddSingleton<DiaryPages>();
-        services.AddSingleton<DiscordViews>();
-        services.AddSingleton<SettingsViews>();
+        services.AddSingleton<DiscordViewMaker>();
+        services.AddSingleton<SettingsViewMaker>();
     }
 
     private static void AddAddresses(this IServiceCollection services)

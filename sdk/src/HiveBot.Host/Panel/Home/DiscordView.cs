@@ -1,4 +1,4 @@
-using HiveBot.DiscordNet.Lines;
+using HiveBot.DiscordNet.Connection;
 
 namespace HiveBot.Host.Panel.Home;
 

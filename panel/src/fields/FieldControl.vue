@@ -3,7 +3,7 @@ import { computed, type Component } from 'vue'
 import RadioList from '~/parts/RadioList.vue'
 import SelectField from '~/parts/SelectField.vue'
 import SwitchRow from '~/parts/SwitchRow.vue'
-import type { Around, Field, FieldKind, FieldValue } from '~/shapes.ts'
+import type { AvailableChoices, Field, FieldKind, FieldValue } from '~/shapes.ts'
 import { backWords, picksOf, plainOf } from './fields.ts'
 import LinesField from './LinesField.vue'
 import NumberField from './NumberField.vue'
@@ -15,7 +15,7 @@ import WordsField from './WordsField.vue'
 const MOST_RADIOS = 5
 const WRITTEN: Partial<Record<FieldKind, Component>> = { 'whole-number': NumberField, number: NumberField, time: TimeField, list: LinesField, text: WordsField, secret: SecretField }
 
-const props = defineProps<{ field: Field; around: Around }>()
+const props = defineProps<{ field: Field; available: AvailableChoices }>()
 const value = defineModel<FieldValue>({ required: true, type: null })
 
 const flag = computed({ get: () => value.value === true, set: (now) => (value.value = now) })
@@ -23,7 +23,7 @@ const many = computed({ get: () => (Array.isArray(value.value) ? value.value : [
 const one = computed({ get: () => (typeof value.value === 'string' ? value.value : ''), set: (now) => (value.value = now || null) })
 
 const isChoice = computed(() => props.field.kind === 'choice')
-const groups = computed(() => (isChoice.value ? [{ title: '', choices: props.field.choices.map((choice) => ({ id: choice.value, label: choice.title })) }] : picksOf(props.field.kind, props.field.value, props.around)))
+const groups = computed(() => (isChoice.value ? [{ title: '', choices: props.field.choices.map((choice) => ({ id: choice.value, label: choice.title })) }] : picksOf(props.field.kind, props.field.value, props.available)))
 const back = computed(() => backWords(props.field, value.value))
 </script>
 

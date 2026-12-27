@@ -7,8 +7,8 @@ public sealed class PracticeAnswers(AnswerReceiver answers)
 {
     public void Give(Guid question, PracticeAnswer answer)
     {
-        Person person = PracticeCast.Get(answer.Person ?? string.Empty);
-        string? refusal = answers.TakeOrRefuse(MakeReply(question, answer, person), PracticeCast.CallerOf(person));
+        Person person = PracticePeople.Get(answer.Person ?? string.Empty);
+        string? refusal = answers.TakeOrRefuse(MakeReply(question, answer, person), PracticePeople.CallerOf(person));
         if (refusal is not null)
         {
             throw new PanelRefusedException(refusal);

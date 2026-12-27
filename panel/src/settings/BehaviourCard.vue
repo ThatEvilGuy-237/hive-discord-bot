@@ -34,7 +34,7 @@ function lineOf(one: SettingsCard) {
         </button>
       </li>
     </ul>
-    <FieldSheet v-if="view && card" :key="card.name" :title="card.title" :fields="card.settings" :around="view" :save="(changes) => api.saveSettingsForm(card!.name, changes)" @close="open = null" @changed="refresh" />
+    <FieldSheet v-if="view && card" :key="card.name" :title="card.title" :fields="card.settings" :available="view" :save="(changes) => api.saveSettingsForm(card!.name, changes)" @close="open = null" @changed="refresh" />
   </CardBox>
 </template>
 

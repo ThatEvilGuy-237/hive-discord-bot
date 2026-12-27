@@ -5,11 +5,11 @@ import PushButton from '~/parts/PushButton.vue'
 import SheetDialog from '~/parts/SheetDialog.vue'
 import TroubleNote from '~/parts/TroubleNote.vue'
 import { useWork } from '~/remote.ts'
-import type { Around, Draft, Field } from '~/shapes.ts'
+import type { AvailableChoices, Draft, Field } from '~/shapes.ts'
 import FieldList from './FieldList.vue'
 import { changesOf, draftOf } from './fields.ts'
 
-const props = defineProps<{ title: string; about?: string; fields: Field[]; around: Around; save?: (changes: Draft) => Promise<unknown>; isMoreChanged?: boolean; tryAt?: string }>()
+const props = defineProps<{ title: string; about?: string; fields: Field[]; available: AvailableChoices; save?: (changes: Draft) => Promise<unknown>; isMoreChanged?: boolean; tryAt?: string }>()
 const emit = defineEmits<{ close: []; changed: [] }>()
 
 const TRY = 'try'
@@ -40,7 +40,7 @@ async function finish(event: Event) {
     <p v-if="about" class="about">{{ about }}</p>
     <slot />
     <form :id="form" @submit.prevent="finish">
-      <FieldList v-model="draft" :fields="fields" :around="around" />
+      <FieldList v-model="draft" :fields="fields" :available="available" />
       <slot name="more" />
       <TroubleNote v-if="trouble" :words="trouble" />
     </form>

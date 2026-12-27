@@ -7,7 +7,7 @@ namespace HiveBot.Host.Panel.Settings;
 
 [ApiController]
 [Route("api/settings")]
-public sealed class DiscordSettingsController(SettingsViews views, DiscordConnection discord, BotProfile profile) : ControllerBase
+public sealed class DiscordSettingsController(SettingsViewMaker views, DiscordConnection discord, BotProfile profile) : ControllerBase
 {
     private const int BiggestPicture = 8_000_000;
     private const int ShortestName = 2;
@@ -15,7 +15,7 @@ public sealed class DiscordSettingsController(SettingsViews views, DiscordConnec
     [HttpPut("discord")]
     public async Task<SettingsView> Use(TokenBody body, CancellationToken stop)
     {
-        await discord.UseAsync(body.Token, stop);
+        await discord.ConnectAsync(body.Token, stop);
         return await views.ReadAsync(stop);
     }
 
@@ -29,7 +29,7 @@ public sealed class DiscordSettingsController(SettingsViews views, DiscordConnec
     [HttpDelete("discord")]
     public async Task<SettingsView> Leave(CancellationToken stop)
     {
-        await discord.LeaveAsync(stop);
+        await discord.DisconnectAsync(stop);
         return await views.ReadAsync(stop);
     }
 

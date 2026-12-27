@@ -1,12 +1,12 @@
 using HiveBot.Channels;
 using HiveBot.Context;
-using HiveBot.DiscordNet.Lines;
+using HiveBot.DiscordNet.Connection;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Speaking;
 
 namespace HiveBot.DiscordNet.Tests.Stage;
 
-public sealed class DiscordPlaces(ChannelStore channels, DiscordRooms rooms, DiscordLine line) : IPlaces
+public sealed class DiscordPlaces(ChannelStore channels, DiscordRooms rooms, DiscordGateway line) : IPlaces
 {
     public ChannelSettings? SettingsOf(Place place)
     {

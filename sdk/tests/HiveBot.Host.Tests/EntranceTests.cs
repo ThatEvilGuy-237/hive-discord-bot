@@ -60,13 +60,13 @@ public sealed class EntranceTests
     public async Task OneFolderIsForOneBotAtATime()
     {
         await using TestFolder data = new TestFolder();
-        using (FolderHold? first = FolderHold.Take(data.FullName))
+        using (FolderLock? first = FolderLock.Take(data.FullName))
         {
             Assert.NotNull(first);
-            Assert.Null(FolderHold.Take(data.FullName));
+            Assert.Null(FolderLock.Take(data.FullName));
         }
 
-        using FolderHold? next = FolderHold.Take(data.FullName);
+        using FolderLock? next = FolderLock.Take(data.FullName);
         Assert.NotNull(next);
     }
 

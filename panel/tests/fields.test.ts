@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { backWords, changedIn, changesOf, draftOf, picksOf, rangeWords, sectionsOf, timeWords, unitOf } from '../src/fields/fields.ts'
-import type { Around, Field } from '../src/shapes.ts'
+import type { AvailableChoices, Field } from '../src/shapes.ts'
 
 const field = (name: string, kind: Field['kind'], value: Field['value'], more: Partial<Field> = {}): Field => ({ name, title: name, kind, value, usual: value, isMany: false, mayBeEmpty: false, lines: 1, choices: [], marks: [], ...more })
 const fields = [
@@ -11,7 +11,7 @@ const fields = [
   field('kitchen', 'channel', { id: '2', name: 'kitchen' }, { usual: null, mayBeEmpty: true }),
   field('cooks', 'role', [{ id: '9', name: 'Cooks' }], { usual: [], isMany: true }),
 ]
-const around: Around = {
+const available: AvailableChoices = {
   servers: [{ id: '1', name: 'Night Shift', roles: [{ id: '8', name: 'Hosts' }], channels: [{ id: '2', name: 'kitchen', group: 'Out', mayRead: true, mayWrite: true, isOpen: true }] }],
   agents: [{ name: 'raven', displayName: 'Old raven', knowsPeople: true, careful: true, channels: [] }],
 }
@@ -41,7 +41,7 @@ test('groups keep their order', () => {
 })
 
 test('what is gone from Discord can still be seen', () => {
-  assert.deepEqual(picksOf('channel', { id: '2', name: 'kitchen' }, around), [{ title: 'Night Shift · Out', choices: [{ id: '2', label: '#kitchen' }] }])
-  assert.deepEqual(picksOf('role', [{ id: '9', name: 'Cooks' }], around).at(-1), { title: 'Not there any more', choices: [{ id: '9', label: 'Cooks (gone)' }] })
-  assert.deepEqual(picksOf('agent', null, around), [{ title: '', choices: [{ id: 'raven', label: 'Old raven' }] }])
+  assert.deepEqual(picksOf('channel', { id: '2', name: 'kitchen' }, available), [{ title: 'Night Shift · Out', choices: [{ id: '2', label: '#kitchen' }] }])
+  assert.deepEqual(picksOf('role', [{ id: '9', name: 'Cooks' }], available).at(-1), { title: 'Not there any more', choices: [{ id: '9', label: 'Cooks (gone)' }] })
+  assert.deepEqual(picksOf('agent', null, available), [{ title: '', choices: [{ id: 'raven', label: 'Old raven' }] }])
 })

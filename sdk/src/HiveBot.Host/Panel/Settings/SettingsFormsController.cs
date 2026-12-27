@@ -1,6 +1,6 @@
 using System.Text.Json;
 using HiveBot.Host.Connections;
-using HiveBot.Host.Panel.Around;
+using HiveBot.Host.Panel.Choices;
 using HiveBot.Host.Panel.Fields;
 using HiveBot.Settings;
 using Microsoft.AspNetCore.Mvc;
@@ -9,14 +9,14 @@ namespace HiveBot.Host.Panel.Settings;
 
 [ApiController]
 [Route("api/settings-forms")]
-public sealed class SettingsFormsController(SettingsFormStore forms, PickFinder picks, AroundReader around) : ControllerBase
+public sealed class SettingsFormsController(SettingsFormStore forms, PickFinder picks, AvailableChoicesReader available) : ControllerBase
 {
     [HttpGet]
     public async Task<SettingsFormsView> List(CancellationToken stop)
     {
-        AroundCards cards = await around.ReadAsync(stop);
+        AvailableChoices choices = await available.ReadAsync(stop);
         IEnumerable<SettingsForm> ofTheWholeBot = forms.All.Where((SettingsForm form) => form.Title is not null);
-        return new SettingsFormsView([.. ofTheWholeBot.OrderBy(IsOfTheEngine).Select(Describe)], cards.Servers, cards.Agents);
+        return new SettingsFormsView([.. ofTheWholeBot.OrderBy(IsOfTheEngine).Select(Describe)], choices.Servers, choices.Agents);
     }
 
     [HttpPut("{name}")]

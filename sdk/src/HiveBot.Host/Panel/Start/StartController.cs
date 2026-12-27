@@ -8,7 +8,7 @@ namespace HiveBot.Host.Panel.Start;
 
 [ApiController]
 [Route("api")]
-public sealed class StartController(PasswordDoor door, StartCode code) : ControllerBase
+public sealed class StartController(PasswordSignIn signIn, StartCode code) : ControllerBase
 {
     public const string Tries = "tries";
 
@@ -16,7 +16,7 @@ public sealed class StartController(PasswordDoor door, StartCode code) : Control
     [AllowAnonymous]
     public StartView Show()
     {
-        return new StartView(!door.HasPassword, User.Identity is { IsAuthenticated: true });
+        return new StartView(!signIn.HasPassword, User.Identity is { IsAuthenticated: true });
     }
 
     [HttpPost("start")]
@@ -24,7 +24,7 @@ public sealed class StartController(PasswordDoor door, StartCode code) : Control
     [EnableRateLimiting(Tries)]
     public async Task<IActionResult> Begin(FirstPassword first, CancellationToken stop)
     {
-        if (door.HasPassword)
+        if (signIn.HasPassword)
         {
             throw new PanelRefusedException("This bot has a password already. Sign in with it.");
         }
@@ -43,19 +43,19 @@ public sealed class StartController(PasswordDoor door, StartCode code) : Control
     [EnableRateLimiting(Tries)]
     public async Task<IActionResult> SignIn(PasswordBody body)
     {
-        if (!door.Opens(body.Password))
+        if (!signIn.Opens(body.Password))
         {
             throw new PanelRefusedException("That is not the password.");
         }
 
-        await door.LetInAsync(HttpContext);
+        await signIn.LetInAsync(HttpContext);
         return NoContent();
     }
 
     [HttpPost("sign-out")]
     public async Task<IActionResult> Leave()
     {
-        await HttpContext.SignOutAsync(PasswordDoor.Scheme);
+        await HttpContext.SignOutAsync(PasswordSignIn.Scheme);
         return NoContent();
     }
 
@@ -63,7 +63,7 @@ public sealed class StartController(PasswordDoor door, StartCode code) : Control
     [EnableRateLimiting(Tries)]
     public async Task<IActionResult> Change(ChangedPassword change, CancellationToken stop)
     {
-        if (!door.Opens(change.Old))
+        if (!signIn.Opens(change.Old))
         {
             throw new PanelRefusedException("The old password is not right.");
         }
@@ -74,12 +74,12 @@ public sealed class StartController(PasswordDoor door, StartCode code) : Control
 
     private async Task SetAsync(string? password, CancellationToken stop)
     {
-        if (!PasswordDoor.IsGood(password))
+        if (!PasswordSignIn.IsGood(password))
         {
-            throw new PanelRefusedException($"Take a password of at least {PasswordDoor.ShortestPassword} characters.");
+            throw new PanelRefusedException($"Take a password of at least {PasswordSignIn.ShortestPassword} characters.");
         }
 
-        await door.SetAsync(password!, stop);
-        await door.LetInAsync(HttpContext);
+        await signIn.SetAsync(password!, stop);
+        await signIn.LetInAsync(HttpContext);
     }
 }

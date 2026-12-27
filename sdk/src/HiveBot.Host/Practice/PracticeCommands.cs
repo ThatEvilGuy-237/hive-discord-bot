@@ -20,7 +20,7 @@ public sealed class PracticeCommands(PracticeRoom room, CommandRegistry commands
 
     private async Task RunAsync(TypedCommand command, Person person)
     {
-        Caller caller = PracticeCast.CallerOf(person);
+        Caller caller = PracticePeople.CallerOf(person);
         CommandAnswer answer;
         using (room.ShowTyping())
         {
@@ -37,7 +37,7 @@ public sealed class PracticeCommands(PracticeRoom room, CommandRegistry commands
         foreach (OptionInfo option in options.Where((OptionInfo option) => option.Kind == OptionKind.Person))
         {
             string name = given.GetValueOrDefault(option.Name)?.ToString() ?? string.Empty;
-            Person? person = PracticeCast.Find(name.TrimStart('@'));
+            Person? person = PracticePeople.Find(name.TrimStart('@'));
             if (person is not null)
             {
                 given[option.Name] = person;

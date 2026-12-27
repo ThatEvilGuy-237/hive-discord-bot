@@ -4,14 +4,14 @@ import { picksOf } from '~/fields/fields.ts'
 import PicksField from '~/fields/PicksField.vue'
 import RadioList from '~/parts/RadioList.vue'
 import SelectField from '~/parts/SelectField.vue'
-import type { Around, Command } from '~/shapes.ts'
+import type { AvailableChoices, Command } from '~/shapes.ts'
 import { WHO, type Rule } from './commands.ts'
 
-const props = defineProps<{ command: Command; around: Around }>()
+const props = defineProps<{ command: Command; available: AvailableChoices }>()
 const rule = defineModel<Rule>({ required: true })
 
-const roles = computed(() => picksOf('role', props.command.role ?? null, props.around))
-const channels = computed(() => picksOf('channel', props.command.onlyIn, props.around))
+const roles = computed(() => picksOf('role', props.command.role ?? null, props.available))
+const channels = computed(() => picksOf('channel', props.command.onlyIn, props.available))
 const part = <Name extends keyof Rule>(name: Name) => computed({ get: () => rule.value[name], set: (now) => (rule.value = { ...rule.value, [name]: now }) })
 const who = part('who')
 const role = part('role')

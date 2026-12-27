@@ -1,12 +1,12 @@
 using HiveBot.Channels;
 using HiveBot.Context;
-using HiveBot.DiscordNet.Lines;
+using HiveBot.DiscordNet.Connection;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Speaking;
 
 namespace HiveBot.Host.Practice;
 
-public sealed class AllPlaces(ChannelStore channels, DiscordRooms rooms, DiscordLine line, PracticeRoom practice) : IPlaces
+public sealed class AllPlaces(ChannelStore channels, DiscordRooms rooms, DiscordGateway gateway, PracticeRoom practice) : IPlaces
 {
     public ChannelSettings? SettingsOf(Place place)
     {
@@ -15,6 +15,6 @@ public sealed class AllPlaces(ChannelStore channels, DiscordRooms rooms, Discord
 
     public Task<IRoom?> RoomOfAsync(Place place, CancellationToken stop)
     {
-        return place.Kind == PlaceKind.Practice ? Task.FromResult<IRoom?>(practice) : rooms.FindAsync(place, line.Client);
+        return place.Kind == PlaceKind.Practice ? Task.FromResult<IRoom?>(practice) : rooms.FindAsync(place, gateway.Client);
     }
 }

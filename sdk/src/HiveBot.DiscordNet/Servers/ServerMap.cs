@@ -1,15 +1,15 @@
 using Discord;
 using Discord.WebSocket;
-using HiveBot.DiscordNet.Lines;
+using HiveBot.DiscordNet.Connection;
 using HiveBot.DiscordNet.Rooms;
 
 namespace HiveBot.DiscordNet.Servers;
 
-public sealed class ServerMap(DiscordLine line)
+public sealed class ServerMap(DiscordGateway gateway)
 {
     public IReadOnlyList<ServerCard> Read()
     {
-        IEnumerable<SocketGuild> servers = line.Client?.Guilds ?? [];
+        IEnumerable<SocketGuild> servers = gateway.Client?.Guilds ?? [];
         return [.. servers.OrderBy((SocketGuild server) => server.Name).Select(Describe)];
     }
 

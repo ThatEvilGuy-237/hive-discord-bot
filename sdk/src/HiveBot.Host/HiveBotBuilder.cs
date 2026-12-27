@@ -1,5 +1,5 @@
 using HiveBot.DiscordNet;
-using HiveBot.DiscordNet.Lines;
+using HiveBot.DiscordNet.Connection;
 using HiveBot.Host;
 using HiveBot.Host.Web;
 using Microsoft.AspNetCore.Builder;
@@ -23,7 +23,7 @@ public sealed class HiveBotBuilder
         builder.WebHost.UseUrls(settings.Http);
         SetLog(builder.Logging);
         Services.AddBotCore(settings.Data);
-        Services.AddDiscord(settings.Data, new WhereDiscordIs(settings.DiscordApi, settings.DiscordLive));
+        Services.AddDiscord(settings.Data, new DiscordAddress(settings.DiscordApi, settings.DiscordLive));
         Services.AddPanel(settings);
     }
 
@@ -62,7 +62,7 @@ public sealed class HiveBotBuilder
         Services.AddSingleton(Timing);
         WebApplication app = builder.Build();
         app.Use(PanelSite.AddHeadersAsync);
-        app.UseMiddleware<OwnPagesOnly>();
+        app.UseMiddleware<SameOriginOnly>();
         app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAuthorization();

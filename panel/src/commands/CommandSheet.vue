@@ -3,12 +3,12 @@ import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { api } from '~/api.ts'
 import FieldSheet from '~/fields/FieldSheet.vue'
-import type { Around, Command, Draft } from '~/shapes.ts'
+import type { AvailableChoices, Command, Draft } from '~/shapes.ts'
 import { bodyOf, ruleOf, typed } from './commands.ts'
 import OptionList from './OptionList.vue'
 import RuleForm from './RuleForm.vue'
 
-const props = defineProps<{ command: Command; around: Around }>()
+const props = defineProps<{ command: Command; available: AvailableChoices }>()
 const emit = defineEmits<{ close: []; changed: [] }>()
 
 const rule = ref(ruleOf(props.command))
@@ -18,10 +18,10 @@ const save = computed(() => (props.command.isAlwaysThere ? undefined : (changes:
 </script>
 
 <template>
-  <FieldSheet :title="`/${command.name}`" :about="command.about" :fields="command.settings" :around="around" :save="save" :is-more-changed="isRuleChanged" :try-at="practice" @close="emit('close')" @changed="emit('changed')">
+  <FieldSheet :title="`/${command.name}`" :about="command.about" :fields="command.settings" :available="available" :save="save" :is-more-changed="isRuleChanged" :try-at="practice" @close="emit('close')" @changed="emit('changed')">
     <OptionList v-if="command.options.length > 0" :command="command" />
     <p v-if="command.isAlwaysThere" class="note">This one is always there, for everybody. So people can see who listens to them, and can be forgotten. What it says stands under <RouterLink to="/settings">Settings</RouterLink>.</p>
-    <template v-if="!command.isAlwaysThere" #more><RuleForm v-model="rule" :command="command" :around="around" /></template>
+    <template v-if="!command.isAlwaysThere" #more><RuleForm v-model="rule" :command="command" :available="available" /></template>
   </FieldSheet>
 </template>
 

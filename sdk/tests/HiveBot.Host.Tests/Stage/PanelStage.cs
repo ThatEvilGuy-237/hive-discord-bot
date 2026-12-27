@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using HiveBot.DiscordNet.Lines;
+using HiveBot.DiscordNet.Connection;
 using HiveBot.Host.Entrance;
 using HiveBot.Host.Panel;
 using HiveBot.Host.Panel.Settings;
@@ -132,7 +132,7 @@ public sealed class PanelStage : IAsyncDisposable
 
     public Task UntilConnectedAsync()
     {
-        return UntilAsync(() => Get<DiscordLine>().State.Status == DiscordStatus.On);
+        return UntilAsync(() => Get<DiscordGateway>().State.Status == DiscordStatus.On);
     }
 
     public static async Task UntilAsync(Func<bool> isTrue)

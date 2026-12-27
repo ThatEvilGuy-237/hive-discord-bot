@@ -1,10 +1,10 @@
 using Discord;
 using Discord.Net;
-using HiveBot.DiscordNet.Lines;
+using HiveBot.DiscordNet.Connection;
 
 namespace HiveBot.DiscordNet.Servers;
 
-public sealed class BotProfile(DiscordLine line)
+public sealed class BotProfile(DiscordGateway gateway)
 {
     public Task ChangeNameAsync(string name)
     {
@@ -19,14 +19,14 @@ public sealed class BotProfile(DiscordLine line)
 
     private async Task ChangeAsync(Action<SelfUserProperties> change)
     {
-        if (line.Client is null)
+        if (gateway.Client is null)
         {
             throw new DiscordRefusedException("The bot is not connected to Discord.");
         }
 
         try
         {
-            await line.Client.CurrentUser.ModifyAsync(change);
+            await gateway.Client.CurrentUser.ModifyAsync(change);
         }
         catch (HttpException refused)
         {

@@ -1,6 +1,6 @@
 using HiveBot.Channels;
 using HiveBot.Context;
-using HiveBot.DiscordNet.Lines;
+using HiveBot.DiscordNet.Connection;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Hive;
 using HiveBot.Settings;
@@ -24,7 +24,7 @@ public sealed class DiscordStage : IAsyncDisposable
         ServiceCollection services = new ServiceCollection();
         services.AddLogging((ILoggingBuilder log) => log.SetMinimumLevel(LogLevel.Debug).AddProvider(Log));
         services.AddBotCore(folder.FullName);
-        services.AddDiscord(folder.FullName, new WhereDiscordIs(server.Api, server.Live));
+        services.AddDiscord(folder.FullName, new DiscordAddress(server.Api, server.Live));
         services.AddCommands<TestCommands>();
         services.AddSingleton<TimeProvider>(Time);
         services.AddSingleton<IHive>(new RetryingHive(Hive, Time));
@@ -52,7 +52,7 @@ public sealed class DiscordStage : IAsyncDisposable
 
     public Room Kitchen => RoomCalled("kitchen");
 
-    public DiscordLine Line => Get<DiscordLine>();
+    public DiscordGateway Gateway => Get<DiscordGateway>();
 
     public static async Task<DiscordStage> StartAsync(bool connects = true)
     {
@@ -78,8 +78,8 @@ public sealed class DiscordStage : IAsyncDisposable
 
     public async Task ConnectAsync()
     {
-        await Line.UseAsync(Town.Token);
-        await UntilAsync(() => Line.State.Status == DiscordStatus.On && Town.CommandsSent > 0);
+        await Gateway.ConnectAsync(Town.Token);
+        await UntilAsync(() => Gateway.State.Status == DiscordStatus.On && Town.CommandsSent > 0);
     }
 
     public Task UseAsync(Room room, SpeakWay way, bool listens = false)

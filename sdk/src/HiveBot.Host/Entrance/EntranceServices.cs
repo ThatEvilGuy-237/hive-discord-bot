@@ -27,10 +27,10 @@ internal static class EntranceServices
         services.AddDataProtection().SetApplicationName(Cookie).PersistKeysToFileSystem(keys);
         services.AddSingleton<SecretBox>();
         services.AddSingleton<ISeal>((IServiceProvider all) => all.GetRequiredService<SecretBox>());
-        services.AddSingleton<PasswordDoor>();
+        services.AddSingleton<PasswordSignIn>();
         services.AddSingleton<StartCode>();
         services.AddAuthorization();
-        services.AddAuthentication(PasswordDoor.Scheme).AddCookie(PasswordDoor.Scheme, SetCookie);
+        services.AddAuthentication(PasswordSignIn.Scheme).AddCookie(PasswordSignIn.Scheme, SetCookie);
         services.AddRateLimiter(SetTries);
     }
 
@@ -48,8 +48,8 @@ internal static class EntranceServices
 
     private static Task CheckPasswordAsync(CookieValidatePrincipalContext visit)
     {
-        PasswordDoor door = visit.HttpContext.RequestServices.GetRequiredService<PasswordDoor>();
-        return door.CheckAsync(visit);
+        PasswordSignIn signIn = visit.HttpContext.RequestServices.GetRequiredService<PasswordSignIn>();
+        return signIn.CheckAsync(visit);
     }
 
     private static Task AnswerNotSignedIn(RedirectContext<CookieAuthenticationOptions> redirect)

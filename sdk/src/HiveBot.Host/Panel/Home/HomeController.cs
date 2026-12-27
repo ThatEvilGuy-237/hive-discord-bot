@@ -9,12 +9,12 @@ namespace HiveBot.Host.Panel.Home;
 [ApiController]
 [Route("api")]
 public sealed class HomeController(
-    DiscordViews discord,
+    DiscordViewMaker discord,
     HiveConnection hive,
     DiaryPages diary,
     QuestionStore questions,
-    ChannelViews channels,
-    AgentCards agents) : ControllerBase
+    ChannelViewMaker channels,
+    AgentCardMaker agents) : ControllerBase
 {
     private const int EntriesOnHome = 12;
     private const int EntriesAtOnce = 50;

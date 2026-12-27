@@ -1,5 +1,5 @@
 using HiveBot.Commands;
-using HiveBot.Host.Panel.Around;
+using HiveBot.Host.Panel.Choices;
 using HiveBot.Tools;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,13 +7,13 @@ namespace HiveBot.Host.Panel.Commands;
 
 [ApiController]
 [Route("api")]
-public sealed class CommandsController(CommandCards cards, CommandEditor editor, AroundReader around) : ControllerBase
+public sealed class CommandsController(CommandCardMaker cards, CommandEditor editor, AvailableChoicesReader available) : ControllerBase
 {
     [HttpGet("commands")]
     public async Task<CommandsView> List(CancellationToken stop)
     {
-        AroundCards all = await around.ReadAsync(stop);
-        return new CommandsView(cards.ReadCommands(), cards.ReadTools(), all.Servers, all.Agents);
+        AvailableChoices choices = await available.ReadAsync(stop);
+        return new CommandsView(cards.ReadCommands(), cards.ReadTools(), choices.Servers, choices.Agents);
     }
 
     [HttpPut("commands/{name}")]

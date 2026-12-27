@@ -18,7 +18,7 @@ public sealed class HiveBotApp(WebApplication app, HostSettings settings) : IAsy
 
     public async Task RunAsync()
     {
-        using FolderHold? folder = FolderHold.Take(settings.Data);
+        using FolderLock? folder = FolderLock.Take(settings.Data);
         if (folder is null)
         {
             GiveUp($"Your bot runs already, on the folder {settings.Data}. Stop it there first. "
@@ -63,8 +63,8 @@ public sealed class HiveBotApp(WebApplication app, HostSettings settings) : IAsy
     private void TellWhereThePanelIs()
     {
         string address = settings.Site ?? Address;
-        PasswordDoor door = Services.GetRequiredService<PasswordDoor>();
-        if (door.HasPassword)
+        PasswordSignIn signIn = Services.GetRequiredService<PasswordSignIn>();
+        if (signIn.HasPassword)
         {
             app.Logger.LogInformation("The bot is on. Its panel: {Address}", address);
             return;

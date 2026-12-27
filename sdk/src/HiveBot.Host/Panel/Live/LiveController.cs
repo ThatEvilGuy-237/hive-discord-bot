@@ -8,7 +8,7 @@ namespace HiveBot.Host.Panel.Live;
 
 [ApiController]
 [Route("api/live")]
-public sealed class LiveController(LiveLine live) : ControllerBase
+public sealed class LiveController(LiveUpdates live) : ControllerBase
 {
     private const string EventName = "news";
 

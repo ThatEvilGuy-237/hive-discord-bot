@@ -1,5 +1,5 @@
 import type { ChoiceGroup } from '~/parts/picks.ts'
-import type { Around, Draft, Field, FieldValue, Picked } from '~/shapes.ts'
+import type { AvailableChoices, Draft, Field, FieldValue, Picked } from '~/shapes.ts'
 import { counted } from '../words.ts'
 
 type Kept = Field['value']
@@ -69,10 +69,10 @@ export function rangeWords(field: Limits): string | undefined {
 
 const keptPicks = (value: Kept): Picked[] => (Array.isArray(value) ? value.filter(isPick) : isPick(value) ? [value] : [])
 
-function groupsIn(kind: Field['kind'], around: Around): ChoiceGroup[] {
-  if (kind === 'agent') return [{ title: '', choices: around.agents.map((one) => ({ id: one.name, label: one.displayName })) }]
-  if (kind === 'role') return around.servers.map((server) => ({ title: server.name, choices: server.roles.map((one) => ({ id: one.id, label: one.name })) }))
-  return around.servers.flatMap((server) =>
+function groupsIn(kind: Field['kind'], available: AvailableChoices): ChoiceGroup[] {
+  if (kind === 'agent') return [{ title: '', choices: available.agents.map((one) => ({ id: one.name, label: one.displayName })) }]
+  if (kind === 'role') return available.servers.map((server) => ({ title: server.name, choices: server.roles.map((one) => ({ id: one.id, label: one.name })) }))
+  return available.servers.flatMap((server) =>
     [...new Set(server.channels.map((one) => one.group ?? ''))].map((group) => ({
       title: [server.name, group].filter(Boolean).join(' · '),
       choices: server.channels.filter((one) => (one.group ?? '') === group).map((one) => ({ id: one.id, label: `#${one.name}` })),
@@ -80,8 +80,8 @@ function groupsIn(kind: Field['kind'], around: Around): ChoiceGroup[] {
   )
 }
 
-export function picksOf(kind: Field['kind'], value: Kept, around: Around): ChoiceGroup[] {
-  const groups = groupsIn(kind, around).filter((one) => one.choices.length > 0)
+export function picksOf(kind: Field['kind'], value: Kept, available: AvailableChoices): ChoiceGroup[] {
+  const groups = groupsIn(kind, available).filter((one) => one.choices.length > 0)
   const known = new Set(groups.flatMap((group) => group.choices.map((one) => one.id)))
   const gone = keptPicks(value).filter((one) => !known.has(one.id))
   const sign = kind === 'channel' ? '#' : ''

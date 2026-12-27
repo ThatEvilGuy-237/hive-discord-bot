@@ -2,10 +2,10 @@
 import { computed } from 'vue'
 import { api } from '~/api.ts'
 import FieldSheet from '~/fields/FieldSheet.vue'
-import type { Around, Draft, Tool } from '~/shapes.ts'
+import type { AvailableChoices, Draft, Tool } from '~/shapes.ts'
 import { toolName } from './commands.ts'
 
-const props = defineProps<{ tool: Tool; around: Around; alsoFor: string[] }>()
+const props = defineProps<{ tool: Tool; available: AvailableChoices; alsoFor: string[] }>()
 const emit = defineEmits<{ close: []; changed: [] }>()
 
 const owners = computed(() => (props.tool.onlyFor.length > 0 ? `Only ${props.tool.onlyFor.join(' and ')} can use it.` : 'Every agent can use it.'))
@@ -14,7 +14,7 @@ const save = computed(() => (props.tool.settings.length === 0 ? undefined : (cha
 </script>
 
 <template>
-  <FieldSheet :title="toolName(tool.name)" :about="tool.about" :fields="tool.settings" :around="around" :save="save" @close="emit('close')" @changed="emit('changed')">
+  <FieldSheet :title="toolName(tool.name)" :about="tool.about" :fields="tool.settings" :available="available" :save="save" @close="emit('close')" @changed="emit('changed')">
     <p class="note">{{ owners }} {{ care }}</p>
     <template v-if="alsoFor.length > 0 && tool.settings.length > 0" #more><p class="also">These settings also count for {{ alsoFor.join(' and ') }}.</p></template>
   </FieldSheet>

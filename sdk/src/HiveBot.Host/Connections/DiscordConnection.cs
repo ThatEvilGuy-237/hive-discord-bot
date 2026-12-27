@@ -1,4 +1,4 @@
-using HiveBot.DiscordNet.Lines;
+using HiveBot.DiscordNet.Connection;
 using HiveBot.Host.Live;
 using HiveBot.Host.Settings;
 
@@ -7,9 +7,9 @@ namespace HiveBot.Host.Connections;
 public sealed class DiscordConnection(
     BotSettingsStore settings,
     SecretBox secrets,
-    DiscordLine line,
+    DiscordGateway gateway,
     TokenCheck check,
-    LiveLine live,
+    LiveUpdates live,
     TimeProvider time)
 {
     private static readonly TimeSpan AsksAgainAfter = TimeSpan.FromSeconds(30);
@@ -20,7 +20,7 @@ public sealed class DiscordConnection(
 
     private string? Token => secrets.Open(settings.Now.DiscordToken);
 
-    public async Task OpenAsync(CancellationToken stop)
+    public async Task ConnectWithSavedTokenAsync(CancellationToken stop)
     {
         string? token = Token;
         if (token is null)
@@ -28,29 +28,29 @@ public sealed class DiscordConnection(
             return;
         }
 
-        await line.UseAsync(token);
+        await gateway.ConnectAsync(token);
         Bot = await TryAskingAsync(token, stop);
         live.Tell(LiveNews.Home);
     }
 
-    public async Task UseAsync(string? typed, CancellationToken stop)
+    public async Task ConnectAsync(string? typed, CancellationToken stop)
     {
         string token = (typed ?? string.Empty).Trim();
         Bot = await check.AskAsync(token, stop);
         await settings.ChangeAsync((BotSettings before) => before with { DiscordToken = secrets.Close(token) }, stop);
-        await line.UseAsync(token);
+        await gateway.ConnectAsync(token);
     }
 
     public Task ConnectAgainAsync(CancellationToken stop)
     {
-        return UseAsync(Token, stop);
+        return ConnectAsync(Token, stop);
     }
 
-    public async Task LeaveAsync(CancellationToken stop)
+    public async Task DisconnectAsync(CancellationToken stop)
     {
         await settings.ChangeAsync((BotSettings before) => before with { DiscordToken = null }, stop);
         Bot = null;
-        await line.HangUpAsync();
+        await gateway.DisconnectAsync();
     }
 
     public async Task<BotCard?> ReadBotAsync(CancellationToken stop)

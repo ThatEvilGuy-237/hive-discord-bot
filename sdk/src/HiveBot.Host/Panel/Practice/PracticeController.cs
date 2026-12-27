@@ -5,7 +5,7 @@ namespace HiveBot.Host.Panel.Practice;
 
 [ApiController]
 [Route("api/practice")]
-public sealed class PracticeController(PracticeRoom room, PracticeStage stage, PracticeAnswers answers) : ControllerBase
+public sealed class PracticeController(PracticeRoom room, PracticeSession session, PracticeAnswers answers) : ControllerBase
 {
     [HttpGet]
     public PracticeView Show()
@@ -21,14 +21,14 @@ public sealed class PracticeController(PracticeRoom room, PracticeStage stage, P
             throw new PanelRefusedException("Choose an agent first.");
         }
 
-        stage.Begin(body.Agent, body.Way);
+        session.Begin(body.Agent, body.Way);
         return room.Show();
     }
 
     [HttpDelete]
     public async Task<PracticeView> StartOver(CancellationToken stop)
     {
-        await stage.StartOverAsync(stop);
+        await session.StartOverAsync(stop);
         return room.Show();
     }
 
@@ -37,7 +37,7 @@ public sealed class PracticeController(PracticeRoom room, PracticeStage stage, P
     {
         string person = words.Person ?? string.Empty;
         string text = words.Text ?? string.Empty;
-        stage.Say(person, text, words.IsForTheAgent);
+        session.Say(person, text, words.IsForTheAgent);
         return room.Show();
     }
 
