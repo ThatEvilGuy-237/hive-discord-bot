@@ -19,18 +19,18 @@ public sealed record DiscordAddress(Uri? Api, string? Gateway)
         config.LogGatewayIntentWarnings = false;
         config.UseInteractionSnowflakeDate = false;
         config.GatewayHost = Gateway;
-        Point(config);
+        SetAddress(config);
         return config;
     }
 
     public DiscordRestConfig MakeRestConfig()
     {
         DiscordRestConfig config = new DiscordRestConfig();
-        Point(config);
+        SetAddress(config);
         return config;
     }
 
-    private void Point(DiscordRestConfig config)
+    private void SetAddress(DiscordRestConfig config)
     {
         config.DefaultRetryMode = RetryMode.RetryRatelimit;
         if (Api is not null)

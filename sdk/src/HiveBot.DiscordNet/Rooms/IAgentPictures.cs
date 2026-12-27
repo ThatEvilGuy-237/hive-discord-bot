@@ -4,7 +4,7 @@ namespace HiveBot.DiscordNet.Rooms;
 
 public interface IAgentPictures
 {
-    string? MarkOf(AgentId agent);
+    string? VersionOf(AgentId agent);
 
     Task<byte[]?> ReadAsync(AgentId agent, CancellationToken stop);
 }

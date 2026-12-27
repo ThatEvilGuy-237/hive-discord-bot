@@ -14,7 +14,7 @@ public sealed class AgentPictures(PictureStore chosen, KnownAgents agents, IHive
 
     private readonly ConcurrentDictionary<Guid, byte[]> fetched = new ConcurrentDictionary<Guid, byte[]>();
 
-    public string? MarkOf(AgentId agent)
+    public string? VersionOf(AgentId agent)
     {
         long? changed = chosen.ChangedAt(agent.Text);
         if (changed is not null)

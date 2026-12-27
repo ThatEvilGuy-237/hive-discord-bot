@@ -11,7 +11,7 @@ internal static class PanelSite
     private const string NamedByContent = "/assets";
     private const string NotBuilt = "The panel is not built yet. Run \"npm ci\" and \"npm run build\" in the folder panel, and start the bot again.";
 
-    private static readonly string OnlyOwnParts = string.Join(
+    private static readonly string ContentPolicy = string.Join(
         "; ",
         "default-src 'none'",
         "script-src 'self'",
@@ -48,7 +48,7 @@ internal static class PanelSite
     public static Task AddHeadersAsync(HttpContext http, RequestDelegate next)
     {
         IHeaderDictionary headers = http.Response.Headers;
-        headers.ContentSecurityPolicy = OnlyOwnParts;
+        headers.ContentSecurityPolicy = ContentPolicy;
         headers.XContentTypeOptions = "nosniff";
         headers["Referrer-Policy"] = "no-referrer";
         headers["Permissions-Policy"] = "camera=(), geolocation=(), microphone=(), payment=()";

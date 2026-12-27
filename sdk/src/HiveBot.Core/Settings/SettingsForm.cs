@@ -9,13 +9,13 @@ public sealed class SettingsForm
     private readonly object settings;
     private readonly IReadOnlyDictionary<string, JsonElement> usual;
 
-    public SettingsForm(SettingsSet set, object settings, ISeal seal)
+    public SettingsForm(SettingsSet set, object settings, ISecretProtector secrets)
     {
         this.settings = settings;
         Type = set.Type;
         Title = set.Title;
         Name = MakeName(set.Type.Name);
-        All = SettingMaker.MakeAll(settings, seal);
+        All = SettingMaker.MakeAll(settings, secrets);
         usual = All.ToDictionary((SettingField field) => field.Name, ReadNow);
     }
 
@@ -73,7 +73,7 @@ public sealed class SettingsForm
         foreach ((string name, JsonElement value) in saved)
         {
             SettingField? field = Find(name);
-            if (field is not null && !field.TryWriting(settings, field.Open(value)))
+            if (field is not null && !field.TryWriting(settings, field.FromSaved(value)))
             {
                 misfits.Add(field);
             }
@@ -82,10 +82,10 @@ public sealed class SettingsForm
         return misfits;
     }
 
-    public Dictionary<string, JsonElement> KeepChanged()
+    public Dictionary<string, JsonElement> SaveChanged()
     {
         IEnumerable<SettingField> changed = All.Where(IsChanged);
-        return changed.ToDictionary((SettingField field) => field.Name, (SettingField field) => field.Keep(ReadNow(field)));
+        return changed.ToDictionary((SettingField field) => field.Name, (SettingField field) => field.ToSaved(ReadNow(field)));
     }
 
     private static string MakeName(string type)

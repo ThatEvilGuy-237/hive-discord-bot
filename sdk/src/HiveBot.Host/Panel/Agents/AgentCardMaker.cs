@@ -15,7 +15,7 @@ public sealed class AgentCardMaker(KnownAgents agents, ChannelStore channels, IA
 
     public AgentCard Describe(AgentView agent)
     {
-        string? picture = pictures.MarkOf(new AgentId(agent.Name));
+        string? picture = pictures.VersionOf(new AgentId(agent.Name));
         return new AgentCard(
             agent.Name,
             agent.DisplayName,

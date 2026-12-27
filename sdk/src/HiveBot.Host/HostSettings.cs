@@ -15,16 +15,16 @@ public sealed record HostSettings(string Http, string Data, string Panel)
 
     public static HostSettings Read(IConfiguration given, string home)
     {
-        string http = given["Http"] ?? UsualAddress;
-        string data = given["Data"] ?? Path.Combine(home, "data");
-        string panel = given["Panel"] ?? Path.Combine(AppContext.BaseDirectory, "wwwroot");
-        string? api = given["DiscordApi"];
+        string http = given[nameof(Http)] ?? UsualAddress;
+        string data = given[nameof(Data)] ?? Path.Combine(home, "data");
+        string panel = given[nameof(Panel)] ?? Path.Combine(AppContext.BaseDirectory, "wwwroot");
+        string? api = given[nameof(DiscordApi)];
         HostSettings settings = new HostSettings(http, Path.GetFullPath(data), Path.GetFullPath(panel));
         return settings with
         {
-            Site = given["Site"]?.TrimEnd('/'),
+            Site = given[nameof(Site)]?.TrimEnd('/'),
             DiscordApi = api is null ? null : new Uri(api),
-            DiscordLive = given["DiscordLive"],
+            DiscordLive = given[nameof(DiscordLive)],
         };
     }
 

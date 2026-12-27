@@ -92,6 +92,8 @@ That is all. The panel draws the fields on the page Commands, a change counts at
 | `List<string>` | a list |
 | `Place?`, `Role?`, `Agent?` | a channel, a role, one of your agents. `List<Place>` and `List<Role>` take more than one |
 
+* You do not have to register the class. The bot finds it because your command or tool asks for it.
+* A mark like `{name}` gets its value in your code: `settings.Heads.Fill("name", talk.Person.Name)`.
 * The second text is the small line under a field: `[Setting("Tip", "Leave it empty for no tip.")]`.
 * `Group = "Money"` puts fields together under a title.
 * `[Required]` and `[MaxLength(40)]` count too. A number or a time with a `?` may stay empty.

@@ -151,7 +151,7 @@ public sealed class PlaceWorker
             return;
         }
 
-        overheard.Plan(heard.HeardAt);
+        overheard.Schedule(heard.HeardAt);
         if (heard.Settings.Way == SpeakWay.SomethingToAdd)
         {
             joinIn.AddMessage(message.From.Id, heard.HeardAt);
@@ -168,7 +168,7 @@ public sealed class PlaceWorker
 
     private async Task ActAsync(CancellationToken stop)
     {
-        ReplyToSay? answer = await pending.SettleAsync(stop);
+        ReplyToSay? answer = await pending.ContinueAsync(stop);
         if (answer is not null)
         {
             await agent.HandleAsync(answer, stop);

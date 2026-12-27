@@ -19,7 +19,9 @@ export function onSignedOut(leave: Leave) {
   whenSignedOut = leave
 }
 
-async function send(method: string, path: string, body?: unknown): Promise<Response> {
+type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
+
+async function send(method: Method, path: string, body?: unknown): Promise<Response> {
   const isPicture = body instanceof Blob
   const headers: Record<string, string> = body === undefined ? {} : { 'Content-Type': isPicture ? body.type : 'application/json' }
   try {
@@ -29,7 +31,7 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
   }
 }
 
-async function ask<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function ask<T>(method: Method, path: string, body?: unknown): Promise<T> {
   const answer = await send(method, path, body)
   const text = await answer.text()
   const given = text.startsWith('{') || text.startsWith('[') ? JSON.parse(text) : undefined

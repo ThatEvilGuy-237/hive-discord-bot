@@ -10,10 +10,10 @@ internal static class SettingMaker
         return type.IsClass && ReadProperties(type).Count > 0;
     }
 
-    public static IReadOnlyList<SettingField> MakeAll(object settings, ISeal seal)
+    public static IReadOnlyList<SettingField> MakeAll(object settings, ISecretProtector secrets)
     {
         IReadOnlyList<SettingProperty> properties = ReadProperties(settings.GetType());
-        return [.. properties.Select((SettingProperty property) => Make(property, settings, seal))];
+        return [.. properties.Select((SettingProperty property) => Make(property, settings, secrets))];
     }
 
     private static IReadOnlyList<SettingProperty> ReadProperties(Type type)
@@ -31,7 +31,7 @@ internal static class SettingMaker
         return properties;
     }
 
-    private static SettingField Make(SettingProperty property, object settings, ISeal seal)
+    private static SettingField Make(SettingProperty property, object settings, ISecretProtector secrets)
     {
         if (!property.CanChange)
         {
@@ -41,7 +41,7 @@ internal static class SettingMaker
         if (property.IsOne<string>())
         {
             string? usual = (string?)property.Property.GetValue(settings);
-            return property.Attribute.Secret ? new SecretSetting(property, seal) : new TextSetting(property, usual);
+            return property.Attribute.Secret ? new SecretSetting(property, secrets) : new TextSetting(property, usual);
         }
 
         if (property.IsOne<bool>() && !property.MayBeEmpty)

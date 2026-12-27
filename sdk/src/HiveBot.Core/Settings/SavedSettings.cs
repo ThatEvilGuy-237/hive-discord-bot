@@ -11,7 +11,7 @@ public sealed class SavedSettings : Dictionary<string, Dictionary<string, JsonEl
 
     public SavedSettings With(SettingsForm form)
     {
-        this[form.Name] = form.KeepChanged();
+        this[form.Name] = form.SaveChanged();
         return this;
     }
 }

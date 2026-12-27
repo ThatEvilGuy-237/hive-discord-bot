@@ -15,7 +15,7 @@ public sealed class SlashCommandHandler : IDiscordHandler
 {
     private const string SentName = "commands-sent";
 
-    private static readonly TimeSpan LongestSilence = TimeSpan.FromSeconds(1.5);
+    private static readonly TimeSpan SaysItThinksAfter = TimeSpan.FromSeconds(1.5);
 
     private readonly SemaphoreSlim sending = new SemaphoreSlim(1, 1);
     private readonly CommandRegistry commands;
@@ -122,7 +122,7 @@ public sealed class SlashCommandHandler : IDiscordHandler
         try
         {
             Task<CommandAnswer> work = RunAsync(call, client);
-            bool isLate = await Task.WhenAny(work, Task.Delay(LongestSilence)) != work;
+            bool isLate = await Task.WhenAny(work, Task.Delay(SaysItThinksAfter)) != work;
             if (isLate)
             {
                 bool isOnlyForYou = commands.Find(call.CommandName)?.IsOnlyForYou ?? true;

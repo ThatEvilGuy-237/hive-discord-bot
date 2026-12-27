@@ -7,14 +7,14 @@ using HiveBot.Host.Settings;
 
 namespace HiveBot.Host.Connections;
 
-public sealed class HiveConnection(BotSettingsStore settings, SecretBox secrets, HiveGateway hive, KnownAgents agents, LiveUpdates live)
+public sealed class HiveConnection(BotSettingsStore settings, SecretProtector secrets, HiveGateway hive, KnownAgents agents, LiveUpdates live)
 {
     public HiveState State { get; private set; } = new HiveState(false);
 
     public async Task ConnectWithSavedKeyAsync(CancellationToken stop)
     {
         string? address = settings.Now.HiveAddress;
-        string? key = secrets.Open(settings.Now.HiveKey);
+        string? key = secrets.Unprotect(settings.Now.HiveKey);
         if (address is null || key is null)
         {
             return;
@@ -34,7 +34,7 @@ public sealed class HiveConnection(BotSettingsStore settings, SecretBox secrets,
         }
 
         IReadOnlyList<AgentView> found = await AskForAgentsAsync(address, key, stop);
-        await settings.ChangeAsync((BotSettings before) => before with { HiveAddress = address.AbsoluteUri, HiveKey = secrets.Close(key) }, stop);
+        await settings.ChangeAsync((BotSettings before) => before with { HiveAddress = address.AbsoluteUri, HiveKey = secrets.Protect(key) }, stop);
         hive.Connect(address, key);
         Remember(found, address);
     }

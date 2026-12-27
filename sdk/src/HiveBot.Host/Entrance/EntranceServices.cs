@@ -25,8 +25,8 @@ internal static class EntranceServices
     {
         DirectoryInfo keys = Directory.CreateDirectory(Path.Combine(folder, KeysFolder));
         services.AddDataProtection().SetApplicationName(Cookie).PersistKeysToFileSystem(keys);
-        services.AddSingleton<SecretBox>();
-        services.AddSingleton<ISeal>((IServiceProvider all) => all.GetRequiredService<SecretBox>());
+        services.AddSingleton<SecretProtector>();
+        services.AddSingleton<ISecretProtector>((IServiceProvider all) => all.GetRequiredService<SecretProtector>());
         services.AddSingleton<PasswordSignIn>();
         services.AddSingleton<StartCode>();
         services.AddAuthorization();
@@ -61,7 +61,7 @@ internal static class EntranceServices
     private static void SetTries(RateLimiterOptions options)
     {
         options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-        options.AddFixedWindowLimiter(StartController.Tries, SetTriesAMinute);
+        options.AddFixedWindowLimiter(StartController.TriesPolicy, SetTriesAMinute);
         options.OnRejected = AnswerTooManyTriesAsync;
     }
 

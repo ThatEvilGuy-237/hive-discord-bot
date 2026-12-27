@@ -30,7 +30,7 @@ public sealed class DiscordStage : IAsyncDisposable
         services.AddSingleton<TimeProvider>(Time);
         services.AddSingleton<IHive>(new RetryingHive(Hive, Time));
         services.AddSingleton<IPlaces, DiscordPlaces>();
-        services.AddSingleton<ISeal, PretendSeal>();
+        services.AddSingleton<ISecretProtector, PretendProtector>();
         services.AddSingleton<IAgentPictures, OwnPictures>();
         Services = services.BuildServiceProvider(true);
     }

@@ -18,14 +18,14 @@ public sealed class SettingsFormStore : IStore, IChanges
         EngineStorage storage,
         IEnumerable<SettingsSet> sets,
         IServiceProvider services,
-        ISeal seal,
+        ISecretProtector secrets,
         ILogger<SettingsFormStore> log)
     {
         this.storage = storage;
         this.log = log;
         IReadOnlyList<SettingsSet> given = [.. sets];
         IEnumerable<SettingsSet> eachOnce = given.OrderBy((SettingsSet set) => set.Title is null).DistinctBy((SettingsSet set) => set.Type);
-        All = [.. eachOnce.Select((SettingsSet set) => new SettingsForm(set, services.GetRequiredService(set.Type), seal))];
+        All = [.. eachOnce.Select((SettingsSet set) => new SettingsForm(set, services.GetRequiredService(set.Type), secrets))];
         RefuseTheSameName();
         foreach (SettingsSet set in given)
         {

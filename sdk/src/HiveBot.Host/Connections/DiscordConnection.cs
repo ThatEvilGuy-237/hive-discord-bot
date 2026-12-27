@@ -6,7 +6,7 @@ namespace HiveBot.Host.Connections;
 
 public sealed class DiscordConnection(
     BotSettingsStore settings,
-    SecretBox secrets,
+    SecretProtector secrets,
     DiscordGateway gateway,
     TokenCheck check,
     LiveUpdates live,
@@ -18,7 +18,7 @@ public sealed class DiscordConnection(
 
     public BotCard? Bot { get; private set; }
 
-    private string? Token => secrets.Open(settings.Now.DiscordToken);
+    private string? Token => secrets.Unprotect(settings.Now.DiscordToken);
 
     public async Task ConnectWithSavedTokenAsync(CancellationToken stop)
     {
@@ -37,7 +37,7 @@ public sealed class DiscordConnection(
     {
         string token = (typed ?? string.Empty).Trim();
         Bot = await check.AskAsync(token, stop);
-        await settings.ChangeAsync((BotSettings before) => before with { DiscordToken = secrets.Close(token) }, stop);
+        await settings.ChangeAsync((BotSettings before) => before with { DiscordToken = secrets.Protect(token) }, stop);
         await gateway.ConnectAsync(token);
     }
 

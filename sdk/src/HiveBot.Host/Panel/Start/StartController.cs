@@ -10,7 +10,7 @@ namespace HiveBot.Host.Panel.Start;
 [Route("api")]
 public sealed class StartController(PasswordSignIn signIn, StartCode code) : ControllerBase
 {
-    public const string Tries = "tries";
+    public const string TriesPolicy = "tries";
 
     [HttpGet("start")]
     [AllowAnonymous]
@@ -21,7 +21,7 @@ public sealed class StartController(PasswordSignIn signIn, StartCode code) : Con
 
     [HttpPost("start")]
     [AllowAnonymous]
-    [EnableRateLimiting(Tries)]
+    [EnableRateLimiting(TriesPolicy)]
     public async Task<IActionResult> Begin(FirstPassword first, CancellationToken stop)
     {
         if (signIn.HasPassword)
@@ -40,7 +40,7 @@ public sealed class StartController(PasswordSignIn signIn, StartCode code) : Con
 
     [HttpPost("sign-in")]
     [AllowAnonymous]
-    [EnableRateLimiting(Tries)]
+    [EnableRateLimiting(TriesPolicy)]
     public async Task<IActionResult> SignIn(PasswordBody body)
     {
         if (!signIn.Opens(body.Password))
@@ -60,7 +60,7 @@ public sealed class StartController(PasswordSignIn signIn, StartCode code) : Con
     }
 
     [HttpPut("password")]
-    [EnableRateLimiting(Tries)]
+    [EnableRateLimiting(TriesPolicy)]
     public async Task<IActionResult> Change(ChangedPassword change, CancellationToken stop)
     {
         if (!signIn.Opens(change.Old))

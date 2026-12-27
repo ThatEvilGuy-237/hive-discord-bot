@@ -12,7 +12,7 @@ public sealed class OverheardSender(Place place, BotTiming timing, WorkerService
 
     public DateTimeOffset? At { get; private set; }
 
-    public void Plan(DateTimeOffset heardAt)
+    public void Schedule(DateTimeOffset heardAt)
     {
         At ??= heardAt + timing.SendOverheardAfter;
     }

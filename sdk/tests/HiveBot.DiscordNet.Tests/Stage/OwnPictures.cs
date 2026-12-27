@@ -6,7 +6,7 @@ namespace HiveBot.DiscordNet.Tests.Stage;
 
 public sealed class OwnPictures(PictureStore pictures) : IAgentPictures
 {
-    public string? MarkOf(AgentId agent)
+    public string? VersionOf(AgentId agent)
     {
         return pictures.ChangedAt(agent.Text)?.ToString();
     }

@@ -3,7 +3,7 @@ namespace HiveBot.Speaking;
 public static class SilentAnswer
 {
     public const string Words = "nothing to add";
-    private const int LongestSilence = 30;
+    private const int LongestSilentAnswer = 30;
 
     public static bool IsSilent(string text)
     {
@@ -13,6 +13,6 @@ public static class SilentAnswer
             return true;
         }
 
-        return plain.Length < LongestSilence && plain.Contains(Words, StringComparison.OrdinalIgnoreCase);
+        return plain.Length < LongestSilentAnswer && plain.Contains(Words, StringComparison.OrdinalIgnoreCase);
     }
 }

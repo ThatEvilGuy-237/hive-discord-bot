@@ -46,7 +46,7 @@ Everything the bot remembers stands in small JSON files in `data/`. A bot has te
 ## How a message goes
 
 ```mermaid
-flowchart LR
+flowchart TD
   receiver[MessageReceiver: Discord] --> listener[Listener: may it hear this]
   practice[PracticeSession] --> listener
   listener --> worker[PlaceWorker: whose turn is it]
@@ -65,8 +65,9 @@ Every channel has one `PlaceWorker`, and it does one thing at a time. Everything
 | You want to change | Begin at |
 | --- | --- |
 | Which messages it hears at all | `Listening/Listener.cs` |
+| Which of them get an answer | `Speaking/PlaceWorker.cs` |
 | Whose question is next | `Speaking/WaitingMessages.cs` |
-| When it joins in by itself | `Speaking/JoinInTimer.cs`, with the times of `BotTiming.cs` |
+| When it joins in by itself | `BotTiming.cs` for the times, `Speaking/JoinInTimer.cs` for the rule |
 | What the agent is told before it answers | `Speaking/AgentNotes.cs` and `Texts/` |
 | What happens with an answer | `Speaking/AgentRunner.cs` |
 | A question with buttons | `Speaking/PendingQuestionHandler.cs` |
@@ -110,7 +111,7 @@ A new kind of field takes six places:
 3. A line in `SettingMaker.cs` that says which type of property gets it.
 4. The same word in `FieldKind`, in `panel/src/shapes.ts`.
 5. A component in `panel/src/fields/`.
-6. A line in `FieldControl.vue` that chooses the component.
+6. A line in `FieldControl.vue` that chooses the component. When the field says its range or its first value in its own way, a line in `fields.ts` too.
 
 ## The look is six choices
 
@@ -121,6 +122,8 @@ Everybody wants other colours, and most hand-picked colours cannot be read. So a
 * It waits for a pause before it joins in, and less long when a talk with the agent is going on.
 * Never a ping to everybody, whatever an agent writes.
 * Long answers are cut at a paragraph, never in a word.
+* Discord wants to hear something within three seconds after a command. So after a second and a half the bot says that it is thinking.
+* Two people can press a button at the same moment. The first one counts, and the other one hears that it has its answer already.
 * Discord numbers are texts in the browser, because they are too long for JavaScript.
 
 ## Not in here

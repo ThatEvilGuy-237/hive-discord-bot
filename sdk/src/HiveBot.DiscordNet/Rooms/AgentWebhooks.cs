@@ -44,12 +44,12 @@ public sealed class AgentWebhooks(
         }
 
         string name = agents.NameOf(agent).Shorten(DiscordLimits.WebhookName);
-        string? mark = pictures.MarkOf(agent);
+        string? version = pictures.VersionOf(agent);
         WebhookKey key = new WebhookKey(home.Id, agent);
-        bool isKnown = byKey.TryGetValue(key, out KnownWebhook? webhook) && webhook.Name == name && webhook.Mark == mark;
+        bool isKnown = byKey.TryGetValue(key, out KnownWebhook? webhook) && webhook.Name == name && webhook.PictureVersion == version;
         if (!isKnown)
         {
-            webhook = new KnownWebhook(name, mark, await TryMakingAsync(home, agent, name, stop));
+            webhook = new KnownWebhook(name, version, await TryMakingAsync(home, agent, name, stop));
             byKey[key] = webhook;
         }
 
@@ -112,5 +112,5 @@ public sealed class AgentWebhooks(
         return made;
     }
 
-    private sealed record KnownWebhook(string Name, string? Mark, DiscordWebhookClient? Client);
+    private sealed record KnownWebhook(string Name, string? PictureVersion, DiscordWebhookClient? Client);
 }

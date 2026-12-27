@@ -21,7 +21,7 @@ public partial class BotStorage
 
     public Task<T?> ReadAsync<T>(string name, CancellationToken stop = default) where T : class
     {
-        return AloneAsync(name, () => LoadAsync<T>(name, stop), stop);
+        return LockedAsync(name, () => LoadAsync<T>(name, stop), stop);
     }
 
     public Task WriteAsync<T>(string name, T value, CancellationToken stop = default) where T : class
@@ -31,7 +31,7 @@ public partial class BotStorage
 
     public Task<T> ChangeAsync<T>(string name, Func<T?, T> change, CancellationToken stop = default) where T : class
     {
-        return AloneAsync(name, async () =>
+        return LockedAsync(name, async () =>
         {
             T changed = change(await LoadAsync<T>(name, stop));
             await StoreAsync(name, changed, stop);
@@ -41,7 +41,7 @@ public partial class BotStorage
 
     public Task RemoveAsync(string name, CancellationToken stop = default)
     {
-        return AloneAsync(name, () =>
+        return LockedAsync(name, () =>
         {
             File.Delete(PathOf(name));
             return Task.FromResult(true);
@@ -68,7 +68,7 @@ public partial class BotStorage
         return options;
     }
 
-    private async Task<TResult> AloneAsync<TResult>(string name, Func<Task<TResult>> work, CancellationToken stop)
+    private async Task<TResult> LockedAsync<TResult>(string name, Func<Task<TResult>> work, CancellationToken stop)
     {
         if (!Allowed().IsMatch(name))
         {

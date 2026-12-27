@@ -32,7 +32,7 @@ public sealed class TestBot : IAsyncDisposable
         services.AddSingleton<IHive>(new RetryingHive(Hive, Time));
         services.AddSingleton(Room);
         services.AddSingleton<IPlaces, PretendPlaces>();
-        services.AddSingleton<ISeal, PretendSeal>();
+        services.AddSingleton<ISecretProtector, PretendProtector>();
         more?.Invoke(services);
         Services = services.BuildServiceProvider(true);
     }

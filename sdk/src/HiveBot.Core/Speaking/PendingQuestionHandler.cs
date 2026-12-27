@@ -76,7 +76,7 @@ public sealed class PendingQuestionHandler(Place place, BotTiming timing, Worker
         await diary.WriteAsync(DiaryKind.AskedFirst, shown.Text, shown.Asker, shown.Wait.Run);
     }
 
-    public async Task<ReplyToSay?> SettleAsync(CancellationToken stop)
+    public async Task<ReplyToSay?> ContinueAsync(CancellationToken stop)
     {
         if (current is null)
         {
@@ -93,7 +93,7 @@ public sealed class PendingQuestionHandler(Place place, BotTiming timing, Worker
         if (pending.Reply is not null)
         {
             string answered = SayWhatWasAnswered(pending.Question, pending.Reply);
-            return await GoOnAsync(pending, answered, stop);
+            return await ContinueRunAsync(pending, answered, stop);
         }
 
         if (EndOf(pending.Question) <= Now)
@@ -141,21 +141,21 @@ public sealed class PendingQuestionHandler(Place place, BotTiming timing, Worker
     {
         pending.ChecksElsewhereAt = Now + timing.CheckElsewhereEvery;
         bool stillWaits = await services.Hive.StillWaitsAsync(pending.Question, stop);
-        return stillWaits ? null : await GoOnAsync(pending, services.Words.AnsweredElsewhere, stop);
+        return stillWaits ? null : await ContinueRunAsync(pending, services.Words.AnsweredElsewhere, stop);
     }
 
-    private async Task<ReplyToSay> GoOnAsync(PendingQuestion pending, string outcome, CancellationToken stop)
+    private async Task<ReplyToSay> ContinueRunAsync(PendingQuestion pending, string outcome, CancellationToken stop)
     {
         IRoom room = await CloseAsync(pending, outcome, stop);
         WaitingMessage asked = pending.Asked ?? RememberAsked(pending.Question, room);
         using (room.ShowTyping())
         {
-            AgentReply reply = await ReadHowItGoesOnAsync(pending, stop);
+            AgentReply reply = await ReadNextReplyAsync(pending, stop);
             return new ReplyToSay(reply, asked, pending.ByItself);
         }
     }
 
-    private Task<AgentReply> ReadHowItGoesOnAsync(PendingQuestion pending, CancellationToken stop)
+    private Task<AgentReply> ReadNextReplyAsync(PendingQuestion pending, CancellationToken stop)
     {
         if (pending.Reply is null)
         {

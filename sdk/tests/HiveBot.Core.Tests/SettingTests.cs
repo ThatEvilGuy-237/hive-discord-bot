@@ -152,7 +152,7 @@ public sealed class SettingTests : IAsyncLifetime
     [Fact]
     public void AMistakeInTheCodeShowsAtTheStart()
     {
-        InvalidOperationException wrong = Assert.Throws<InvalidOperationException>(() => new SettingsForm(new SettingsSet(typeof(WrongSettings)), new WrongSettings(), new PretendSeal()));
+        InvalidOperationException wrong = Assert.Throws<InvalidOperationException>(() => new SettingsForm(new SettingsSet(typeof(WrongSettings)), new WrongSettings(), new PretendProtector()));
         Assert.Contains("WrongSettings.When cannot be a setting. Use bool, a number", wrong.Message);
     }
 

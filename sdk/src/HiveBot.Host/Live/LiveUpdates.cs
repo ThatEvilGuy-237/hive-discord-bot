@@ -9,7 +9,7 @@ public sealed class LiveUpdates
 {
     private const int MostWaitingNews = 100;
 
-    private static readonly TimeSpan LongestSilence = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan SignOfLifeEvery = TimeSpan.FromSeconds(20);
 
     private readonly ConcurrentDictionary<Guid, Channel<LiveNews>> listeners = new ConcurrentDictionary<Guid, Channel<LiveNews>>();
 
@@ -60,7 +60,7 @@ public sealed class LiveUpdates
     private static async Task<LiveNews> ReadNextAsync(ChannelReader<LiveNews> reader, CancellationToken stop)
     {
         using CancellationTokenSource silence = CancellationTokenSource.CreateLinkedTokenSource(stop);
-        silence.CancelAfter(LongestSilence);
+        silence.CancelAfter(SignOfLifeEvery);
         try
         {
             LiveNews next = await reader.ReadAsync(silence.Token);

@@ -2,14 +2,14 @@ using HiveBot.Settings;
 
 namespace HiveBot.Tests.Stage;
 
-public sealed class PretendSeal : ISeal
+public sealed class PretendProtector : ISecretProtector
 {
-    public string Close(string secret)
+    public string Protect(string secret)
     {
         return Turn(secret);
     }
 
-    public string? Open(string? closed)
+    public string? Unprotect(string? closed)
     {
         return closed is null ? null : Turn(closed);
     }

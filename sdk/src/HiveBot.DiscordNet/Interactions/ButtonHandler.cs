@@ -16,8 +16,8 @@ public sealed class ButtonHandler(AnswerReceiver answers, QuestionStore openQues
 
     public void Attach(DiscordSocketClient client)
     {
-        client.ButtonExecuted += (SocketMessageComponent press) => Later(press, () => PressAsync(press));
-        client.ModalSubmitted += (SocketModal form) => Later(form, () => SendAsync(form));
+        client.ButtonExecuted += (SocketMessageComponent press) => RunInBackground(press, () => PressAsync(press));
+        client.ModalSubmitted += (SocketModal form) => RunInBackground(form, () => SendAsync(form));
     }
 
     private static string ReadAnswer(SocketModal form)
@@ -26,7 +26,7 @@ public sealed class ButtonHandler(AnswerReceiver answers, QuestionStore openQues
         return field?.Value?.Trim() ?? string.Empty;
     }
 
-    private Task Later(IDiscordInteraction interaction, Func<Task> work)
+    private Task RunInBackground(IDiscordInteraction interaction, Func<Task> work)
     {
         _ = Task.Run(() => TryAsync(interaction, work));
         return Task.CompletedTask;

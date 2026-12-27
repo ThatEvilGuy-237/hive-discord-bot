@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace HiveBot.Settings.Kinds;
 
-public sealed class SecretSetting(SettingProperty property, ISeal seal) : SettingField(property)
+public sealed class SecretSetting(SettingProperty property, ISecretProtector secrets) : SettingField(property)
 {
     private const int LongestSecret = 1000;
 
@@ -34,15 +34,15 @@ public sealed class SecretSetting(SettingProperty property, ISeal seal) : Settin
         return JsonSerializer.SerializeToElement(isFilled);
     }
 
-    public override JsonElement Keep(JsonElement now)
+    public override JsonElement ToSaved(JsonElement now)
     {
         string secret = now.GetString() ?? string.Empty;
-        return JsonSerializer.SerializeToElement(seal.Close(secret));
+        return JsonSerializer.SerializeToElement(secrets.Protect(secret));
     }
 
-    public override JsonElement Open(JsonElement saved)
+    public override JsonElement FromSaved(JsonElement saved)
     {
-        string? secret = seal.Open(saved.GetString());
+        string? secret = secrets.Unprotect(saved.GetString());
         return JsonSerializer.SerializeToElement(secret ?? string.Empty);
     }
 }

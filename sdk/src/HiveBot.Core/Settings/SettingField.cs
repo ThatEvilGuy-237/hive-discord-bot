@@ -49,12 +49,12 @@ public abstract class SettingField
         return now;
     }
 
-    public virtual JsonElement Keep(JsonElement now)
+    public virtual JsonElement ToSaved(JsonElement now)
     {
         return now;
     }
 
-    public virtual JsonElement Open(JsonElement saved)
+    public virtual JsonElement FromSaved(JsonElement saved)
     {
         return saved;
     }

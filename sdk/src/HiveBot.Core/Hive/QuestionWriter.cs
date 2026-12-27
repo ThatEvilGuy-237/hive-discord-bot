@@ -12,8 +12,8 @@ public sealed class QuestionWriter(BotWords words, TimeProvider time)
     public OpenQuestion Write(RunView run, AgentId agent, Talk talk)
     {
         WaitView wait = FindWaitForAPerson(run);
-        HiveWait place = new HiveWait(run.Id, wait.Id, wait.Token ?? string.Empty);
-        OpenQuestion question = new OpenQuestion(Guid.CreateVersion7(), place, agent, talk, WriteText(wait), time.GetUtcNow());
+        HiveWait hiveWait = new HiveWait(run.Id, wait.Id, wait.Token ?? string.Empty);
+        OpenQuestion question = new OpenQuestion(Guid.CreateVersion7(), hiveWait, agent, talk, WriteText(wait), time.GetUtcNow());
         return question with { IsYesOrNo = AsksForPermission(wait), Choices = ReadChoices(wait) };
     }
 
