@@ -3,10 +3,11 @@ using HiveBot.Channels;
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Hive;
 using HiveBot.Ids;
+using HiveBot.Tools;
 
 namespace HiveBot.Host.Panel.Agents;
 
-public sealed class AgentCardMaker(KnownAgents agents, ChannelStore channels, IAgentPictures pictures)
+public sealed class AgentCardMaker(KnownAgents agents, ChannelStore channels, ToolRegistry tools, IAgentPictures pictures)
 {
     public IReadOnlyList<AgentCard> Read()
     {
@@ -21,7 +22,7 @@ public sealed class AgentCardMaker(KnownAgents agents, ChannelStore channels, IA
             agent.DisplayName,
             agent.Remembers,
             agent.KnowsPeople,
-            agent.Careful,
+            agent.Careful && tools.AsksFirst,
             agent.Problem,
             agent.Page,
             picture,

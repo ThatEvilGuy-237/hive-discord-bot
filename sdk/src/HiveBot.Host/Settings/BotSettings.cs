@@ -16,5 +16,7 @@ public sealed record BotSettings
 
     public bool OwnFaces { get; init; }
 
+    public bool AsksFirst { get; init; } = true;
+
     public AnswerRule Answers { get; init; } = AnswerRule.Usual;
 }

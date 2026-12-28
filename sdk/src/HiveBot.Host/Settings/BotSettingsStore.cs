@@ -1,10 +1,11 @@
 using HiveBot.DiscordNet.Rooms;
 using HiveBot.Questions;
 using HiveBot.Storage;
+using HiveBot.Tools;
 
 namespace HiveBot.Host.Settings;
 
-public sealed class BotSettingsStore(EngineStorage storage, AgentWebhooks webhooks, AnswerReceiver answers) : IStore
+public sealed class BotSettingsStore(EngineStorage storage, AgentWebhooks webhooks, ToolRegistry tools, AnswerReceiver answers) : IStore
 {
     private const string Name = "settings";
 
@@ -26,6 +27,7 @@ public sealed class BotSettingsStore(EngineStorage storage, AgentWebhooks webhoo
     {
         Now = settings;
         webhooks.IsOn = settings.OwnFaces;
+        tools.AsksFirst = settings.AsksFirst;
         answers.Rule = settings.Answers;
     }
 }

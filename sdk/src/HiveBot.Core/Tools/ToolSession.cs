@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace HiveBot.Tools;
 
-public sealed class ToolSession(AsyncServiceScope scope, IReadOnlyList<ToolInfo> tools) : IAsyncDisposable
+public sealed class ToolSession(AsyncServiceScope scope, IReadOnlyList<ToolInfo> tools, bool asksFirst) : IAsyncDisposable
 {
     public void GiveTo(HiveRun run)
     {
@@ -12,7 +12,7 @@ public sealed class ToolSession(AsyncServiceScope scope, IReadOnlyList<ToolInfo>
             object owner = scope.ServiceProvider.GetRequiredService(set.Key);
             foreach (ToolInfo tool in set)
             {
-                tool.GiveTo(run, owner);
+                tool.GiveTo(run, owner, asksFirst);
             }
         }
     }

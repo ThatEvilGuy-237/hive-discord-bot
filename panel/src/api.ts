@@ -85,6 +85,7 @@ export const api = {
   useHive: (address: string, key: string) => ask<SettingsView>('PUT', 'settings/hive', { address, key }),
   leaveHive: () => ask<SettingsView>('DELETE', 'settings/hive'),
   useFaces: (ownFaces: boolean) => ask<SettingsView>('PUT', 'settings/faces', { ownFaces }),
+  changeAsking: (asksFirst: boolean) => ask<SettingsView>('PUT', 'settings/asking', { asksFirst }),
   changeAnswers: (who: WhoAnswers, role?: string) => ask<SettingsView>('PUT', 'settings/answers', { who, role }),
   changeName: (name: string) => ask<SettingsView>('PUT', 'settings/name', { name }),
   changePicture: (picture: Blob) => ask<SettingsView>('PUT', 'settings/picture', picture),

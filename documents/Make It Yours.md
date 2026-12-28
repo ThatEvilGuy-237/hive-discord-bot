@@ -27,7 +27,7 @@ public sealed class DoorTools
 }
 ```
 
-* `ReadsOnly = true` says that nothing changes. A careful agent asks for a yes before every other tool.
+* `ReadsOnly = true` says that nothing changes. A careful agent asks for a yes before every other tool, unless "Ask for a yes first" is off under Settings.
 * `Talk` tells who speaks and where. Ask for it in the constructor when you need it.
 * `BotStorage` keeps things under a name of your own: `AddAsync` and `ListAsync` for a list, `ReadAsync` and `WriteAsync` for one thing.
 * Your own services work too: `builder.Services.AddSingleton<Weather>();`.

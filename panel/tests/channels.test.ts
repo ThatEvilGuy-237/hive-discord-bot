@@ -4,7 +4,7 @@ import { bodyOf, choicesIn, draftOf, PRIVATE } from '../src/channels/channel-dra
 import { stepsLeft } from '../src/start/steps.ts'
 import type { Agent, Channel, ChannelsView, SettingsView } from '../src/shapes.ts'
 
-const agent = (name: string, problem?: string): Agent => ({ name, displayName: name, knowsPeople: false, careful: false, problem, channels: [] })
+const agent = (name: string, problem?: string): Agent => ({ name, displayName: name, knowsPeople: false, asksFirst: false, problem, channels: [] })
 const channel = (id: string): Channel => ({ id, name: id, agent: 'raven', way: 'always', listensAlong: false, isOn: true, isPrivate: id === PRIVATE, isGone: false })
 const place = (id: string, group: string, isOpen = true, mayWrite = true) => ({ id, name: id, group, isOpen, mayRead: true, mayWrite })
 const view: ChannelsView = {
@@ -37,7 +37,7 @@ test('only channels without an agent can be chosen, and the closed ones say so',
 })
 
 test('the first start only shows the steps that are left', () => {
-  const settings: SettingsView = { hasToken: true, discord: { status: 'on' }, hive: { isOn: true }, ownFaces: false, answers: { who: 'the-asker' }, roles: [] }
+  const settings: SettingsView = { hasToken: true, discord: { status: 'on' }, hive: { isOn: true }, ownFaces: false, asksFirst: true, answers: { who: 'the-asker' }, roles: [] }
   assert.deepEqual(stepsLeft(settings, view), [])
   assert.deepEqual(stepsLeft({ ...settings, hasToken: false, discord: { status: 'off' } }, { ...view, channels: [channel(PRIVATE)], servers: [] }), ['discord', 'channel'])
   assert.deepEqual(stepsLeft({ ...settings, discord: { status: 'connecting' } }, view), ['discord'])

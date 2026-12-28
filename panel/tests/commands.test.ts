@@ -15,7 +15,7 @@ const command: Command = {
   options: [option('sides', { kind: 'whole-number', usual: 20 }), option('loud', { kind: 'yes-or-no', usual: false })],
   settings: [],
 }
-const tool: Tool = { name: 'bring_to_party', about: 'Writes it down', isOn: true, readsOnly: false, onlyFor: [], settings: [{} as Field, {} as Field] }
+const tool: Tool = { name: 'bring_to_party', about: 'Writes it down', isOn: true, readsOnly: false, asksFirst: true, onlyFor: [], settings: [{} as Field, {} as Field] }
 
 test('one line says who, where and how much there is to set', () => {
   const games = { id: '1', name: 'games' }

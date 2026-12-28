@@ -55,7 +55,9 @@ In the practice room the pauses are shorter, so you do not have to wait.
 
 ## Asking for a yes
 
-A careful agent asks before it changes something. The bot shows the question with two buttons. You choose under Settings who may press them: who asked for it, everybody, or one role. Whoever may manage the server always can.
+A careful agent asks before it changes something. The bot shows the question with two buttons. Rather no buttons? Switch off "Ask for a yes first" under Settings, and the agent decides by itself. That counts for the tools in `bot/Tools`. A tool that the agent has from the Hive still asks, until you switch off Careful at the agent there.
+
+With the buttons you choose under Settings who may press them: who asked for it, everybody, or one role. Whoever may manage the server always can.
 
 While a question is open, the agent does nothing else in that channel. Somebody who asks something hears that it is their turn next, and it is. When nobody answers within ten minutes, the agent leaves it.
 

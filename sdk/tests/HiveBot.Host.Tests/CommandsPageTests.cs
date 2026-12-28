@@ -9,6 +9,7 @@ using HiveBot.Host.Tests.Stage;
 using HiveBot.Ids;
 using HiveBot.Settings;
 using HiveBot.Tests.Stage;
+using HiveBot.Tools;
 
 namespace HiveBot.Host.Tests;
 
@@ -89,6 +90,25 @@ public sealed class CommandsPageTests
     }
 
     [Fact]
+    public async Task WithoutAskingFirstNoToolNeedsAYes()
+    {
+        await using PanelStage stage = await PanelStage.StartAsync();
+        await stage.ConnectToTheHiveAsync();
+        await stage.DoAsync(HttpMethod.Put, "api/practice", new PracticeBody("raven", SpeakWay.WhenAsked));
+        Assert.True((await stage.ReadAsync<SettingsView>("api/settings")).AsksFirst);
+        Assert.True((await ReadToolAsync(stage)).AsksFirst);
+        Assert.Contains("\"changesSomething\":true", await BringCrispsAsync(stage, 1));
+
+        Assert.False((await stage.AskAsync<SettingsView>(HttpMethod.Put, "api/settings/asking", new AskingBody(false))).AsksFirst);
+        Assert.False((await ReadToolAsync(stage)).AsksFirst);
+        Assert.DoesNotContain("\"changesSomething\":true", await BringCrispsAsync(stage, 2));
+
+        await stage.RestartAsync();
+        Assert.False((await stage.ReadAsync<SettingsView>("api/settings")).AsksFirst);
+        Assert.False(stage.Get<ToolRegistry>().AsksFirst);
+    }
+
+    [Fact]
     public async Task TheBotsOwnWordsCanBeInAnotherLanguage()
     {
         await using PanelStage stage = await PanelStage.StartAsync();
@@ -107,5 +127,18 @@ public sealed class CommandsPageTests
     private static Dictionary<string, JsonElement> Given(string json)
     {
         return JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json)!;
+    }
+
+    private static async Task<ToolCard> ReadToolAsync(PanelStage stage)
+    {
+        CommandsView view = await stage.ReadAsync<CommandsView>(Commands);
+        return view.Tools.Single((ToolCard tool) => tool.Name == "bring_to_party");
+    }
+
+    private static async Task<string> BringCrispsAsync(PanelStage stage, int times)
+    {
+        await stage.DoAsync(HttpMethod.Post, "api/practice/lines", new PracticeWords("Mira", "I bring crisps", true));
+        await stage.ReadUntilAsync("api/practice", (PracticeView view) => view.Lines.Count == times * 2);
+        return stage.Hive.Asked.Last((string text) => text.StartsWith("POST /api/v1/agents/raven/runs", StringComparison.Ordinal));
     }
 }

@@ -49,7 +49,7 @@ export interface Agent {
   displayName: string
   remembers?: Remembers
   knowsPeople: boolean
-  careful: boolean
+  asksFirst: boolean
   problem?: string
   page?: string
   picture?: string
@@ -174,6 +174,7 @@ export interface Tool {
   about: string
   isOn: boolean
   readsOnly: boolean
+  asksFirst: boolean
   onlyFor: string[]
   settings: Field[]
 }
@@ -261,6 +262,7 @@ export interface SettingsView {
   hive: HiveState
   hiveAddress?: string
   ownFaces: boolean
+  asksFirst: boolean
   answers: { who: WhoAnswers; role?: string; roleName?: string }
   roles: { id: string; name: string; serverName: string }[]
 }

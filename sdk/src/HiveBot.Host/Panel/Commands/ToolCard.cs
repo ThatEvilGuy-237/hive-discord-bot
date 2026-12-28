@@ -8,5 +8,6 @@ public sealed record ToolCard(
     string About,
     bool IsOn,
     bool ReadsOnly,
+    bool AsksFirst,
     IReadOnlyList<AgentId> OnlyFor,
     IReadOnlyList<FieldView> Settings);

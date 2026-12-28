@@ -9,7 +9,10 @@ const props = defineProps<{ tool: Tool; available: AvailableChoices; alsoFor: st
 const emit = defineEmits<{ close: []; changed: [] }>()
 
 const owners = computed(() => (props.tool.onlyFor.length > 0 ? `Only ${props.tool.onlyFor.join(' and ')} can use it.` : 'Every agent can use it.'))
-const care = computed(() => (props.tool.readsOnly ? 'It only looks, so nobody has to say yes.' : 'It changes something, so a careful agent asks first.'))
+const care = computed(() => {
+  if (props.tool.readsOnly) return 'It only looks, so nobody has to say yes.'
+  return props.tool.asksFirst ? 'It changes something, so a careful agent asks first.' : 'It changes something, and the agent decides that by itself.'
+})
 const save = computed(() => (props.tool.settings.length === 0 ? undefined : (changes: Draft) => api.saveTool(props.tool.name, props.tool.isOn, changes)))
 </script>
 

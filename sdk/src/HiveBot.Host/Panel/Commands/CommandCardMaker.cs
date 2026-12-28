@@ -42,6 +42,7 @@ public sealed class CommandCardMaker(
     public ToolCard Describe(ToolInfo tool)
     {
         IReadOnlyList<FieldView> fields = FieldView.AllOf(settings.Of(tool.Set.Type));
-        return new ToolCard(tool.Name, tool.About, switches.IsOn(tool), tool.ReadsOnly, tool.Set.OnlyFor, fields);
+        bool asksFirst = tools.AsksFirst && !tool.ReadsOnly;
+        return new ToolCard(tool.Name, tool.About, switches.IsOn(tool), tool.ReadsOnly, asksFirst, tool.Set.OnlyFor, fields);
     }
 }

@@ -23,6 +23,13 @@ public sealed class SettingsController(SettingsViewMaker views, BotSettingsStore
         return await views.ReadAsync(stop);
     }
 
+    [HttpPut("asking")]
+    public async Task<SettingsView> ChangeAsking(AskingBody body, CancellationToken stop)
+    {
+        await settings.ChangeAsync((BotSettings before) => before with { AsksFirst = body.AsksFirst }, stop);
+        return await views.ReadAsync(stop);
+    }
+
     [HttpPut("answers")]
     public async Task<SettingsView> ChangeAnswers(AnswersBody body, CancellationToken stop)
     {

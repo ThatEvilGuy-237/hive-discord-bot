@@ -5,7 +5,7 @@ public sealed record AgentCard(
     string DisplayName,
     string? Remembers,
     bool KnowsPeople,
-    bool Careful,
+    bool AsksFirst,
     string? Problem,
     string? Page,
     string? Picture,

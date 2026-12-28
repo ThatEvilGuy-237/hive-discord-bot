@@ -11,5 +11,6 @@ public sealed record SettingsView(
     HiveState Hive,
     string? HiveAddress,
     bool OwnFaces,
+    bool AsksFirst,
     AnswerRule Answers,
     IReadOnlyList<RoleChoice> Roles);

@@ -13,7 +13,7 @@ const fields = [
 ]
 const available: AvailableChoices = {
   servers: [{ id: '1', name: 'Night Shift', roles: [{ id: '8', name: 'Hosts' }], channels: [{ id: '2', name: 'kitchen', group: 'Out', mayRead: true, mayWrite: true, isOpen: true }] }],
-  agents: [{ name: 'raven', displayName: 'Old raven', knowsPeople: true, careful: true, channels: [] }],
+  agents: [{ name: 'raven', displayName: 'Old raven', knowsPeople: true, asksFirst: true, channels: [] }],
 }
 
 test('only what changed is sent, and a choice travels as its number', () => {

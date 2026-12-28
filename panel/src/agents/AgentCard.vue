@@ -17,8 +17,8 @@ const SIDE = 256
 const { isBusy, trouble, run } = useWork()
 
 const traits = computed(() => {
-  const { remembers, knowsPeople, careful } = props.agent
-  return [remembers ? REMEMBERS[remembers] : 'Remembers nothing', knowsPeople && 'knows the people', careful && 'asks first'].filter((one) => typeof one === 'string').join(', ')
+  const { remembers, knowsPeople, asksFirst } = props.agent
+  return [remembers ? REMEMBERS[remembers] : 'Remembers nothing', knowsPeople && 'knows the people', asksFirst && 'asks first'].filter((one) => typeof one === 'string').join(', ')
 })
 const places = computed(() => (props.agent.channels.length > 0 ? props.agent.channels.map((channel) => (channel.isPrivate ? channel.name : `#${channel.name}`)).join(', ') : 'Nowhere yet'))
 

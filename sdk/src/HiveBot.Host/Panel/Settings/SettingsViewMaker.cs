@@ -17,7 +17,16 @@ public sealed class SettingsViewMaker(
         BotCard? bot = await discord.ReadBotAsync(stop);
         BotSettings now = settings.Now;
         bool hasToken = now.DiscordToken is not null;
-        return new SettingsView(hasToken, bot, gateway.State, hive.State, ReadHiveAddress(now), now.OwnFaces, now.Answers, ReadRoles());
+        return new SettingsView(
+            hasToken,
+            bot,
+            gateway.State,
+            hive.State,
+            ReadHiveAddress(now),
+            now.OwnFaces,
+            now.AsksFirst,
+            now.Answers,
+            ReadRoles());
     }
 
     private static string? ReadHiveAddress(BotSettings now)

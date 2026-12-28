@@ -24,6 +24,8 @@ public sealed class ToolRegistry
 
     public IReadOnlyList<ToolInfo> All { get; }
 
+    public bool AsksFirst { get; set; } = true;
+
     public ToolInfo? Find(string name)
     {
         return All.FirstOrDefault((ToolInfo tool) => tool.Name == name);
@@ -34,6 +36,6 @@ public sealed class ToolRegistry
         AsyncServiceScope scope = scopes.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<CurrentTalk>().Set(talk);
         IEnumerable<ToolInfo> tools = All.Where((ToolInfo tool) => tool.Set.IsFor(agent) && switches.IsOn(tool));
-        return new ToolSession(scope, [.. tools]);
+        return new ToolSession(scope, [.. tools], AsksFirst);
     }
 }

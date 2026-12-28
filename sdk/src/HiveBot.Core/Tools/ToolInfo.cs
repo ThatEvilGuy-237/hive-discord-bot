@@ -44,11 +44,12 @@ public sealed class ToolInfo
         return tools.Count > 0 ? tools : throw new InvalidOperationException($"{set.Type.Name} has no public method with [Tool].");
     }
 
-    public void GiveTo(HiveRun run, object owner)
+    public void GiveTo(HiveRun run, object owner, bool asksFirst)
     {
         IEnumerable<Type> parameters = method.GetParameters().Select((ParameterInfo parameter) => parameter.ParameterType);
         Type shape = Expression.GetDelegateType([.. parameters, method.ReturnType]);
-        ToolEffect effect = ReadsOnly ? ToolEffect.ReadsOnly : ToolEffect.ChangesSomething;
+        bool needsNoYes = ReadsOnly || !asksFirst;
+        ToolEffect effect = needsNoYes ? ToolEffect.ReadsOnly : ToolEffect.ChangesSomething;
         run.AddTool(Name, method.CreateDelegate(shape, owner), effect);
     }
 
