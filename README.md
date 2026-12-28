@@ -76,3 +76,12 @@ Choose one in the panel, under Settings, "Its look". Or make your own with six c
 | `sdk/` | the engine. You never have to open it |
 | `documents/` | how it all works, as an Obsidian vault. Begin at [Home](documents/Home.md) |
 | `data/` | what the bot keeps, made at the first start. Never in git, and worth a backup |
+
+## Licence
+
+[MIT](LICENSE), by Thatevilguy. Use it, change it, sell it. Only keep the licence with it.
+
+Two things in here have their own terms:
+
+* The two packages of the Hive in `sdk/packages`. You may use them and pass them on with your bot, unchanged.
+* The letters in `panel/src/fonts`: Lexend and Space Grotesk, under the SIL Open Font License.
