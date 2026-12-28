@@ -120,7 +120,7 @@ Everybody wants other colours, and most hand-picked colours cannot be read. So a
 ## Small things that matter
 
 * It waits for a pause before it joins in, and less long when a talk with the agent is going on.
-* Never a ping to everybody, whatever an agent writes.
+* When an agent writes @ and a name, that person gets a ping, at most five people in one answer. Never everybody and never a role, whatever an agent writes.
 * Long answers are cut at a paragraph, never in a word.
 * Discord wants to hear something within three seconds after a command. So after a second and a half the bot says that it is thinking.
 * Two people can press a button at the same moment. The first one counts, and the other one hears that it has its answer already.

@@ -5,13 +5,13 @@ using HiveBot.Speaking;
 
 namespace HiveBot.DiscordNet.Rooms;
 
-public sealed class DiscordRooms(AgentWebhooks webhooks, KnownAgents agents, BotWords words)
+public sealed class DiscordRooms(AgentWebhooks webhooks, KnownAgents agents, MentionWriter mentions, BotWords words)
 {
     private readonly QuestionButtons buttons = new QuestionButtons(words);
 
     public IRoom Of(IMessageChannel channel)
     {
-        return new DiscordRoom(channel, webhooks, agents, buttons);
+        return new DiscordRoom(channel, webhooks, agents, mentions, buttons);
     }
 
     public async Task<IRoom?> FindAsync(Place place, DiscordSocketClient? client)

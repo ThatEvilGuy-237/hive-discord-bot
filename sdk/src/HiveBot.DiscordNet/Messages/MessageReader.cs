@@ -7,7 +7,7 @@ using HiveBot.Texts;
 
 namespace HiveBot.DiscordNet.Messages;
 
-public sealed class MessageReader(AgentWebhooks webhooks)
+public sealed class MessageReader(AgentWebhooks webhooks, KnownPeople people)
 {
     private const int LongestText = 3900;
     private const int LongestQuote = 120;
@@ -20,6 +20,7 @@ public sealed class MessageReader(AgentWebhooks webhooks)
             return null;
         }
 
+        RememberPeople(said);
         ulong me = client.CurrentUser.Id;
         Place place = PlaceMaker.Of(said.Channel, said.Author, client);
         bool answersTheBot = said.ReferencedMessage is not null && IsOurs(said.ReferencedMessage, me);
@@ -82,6 +83,21 @@ public sealed class MessageReader(AgentWebhooks webhooks)
         }
 
         return type.StartsWith("video/", StringComparison.Ordinal) ? AttachmentKind.Video : AttachmentKind.File;
+    }
+
+    private void RememberPeople(SocketUserMessage said)
+    {
+        SocketGuild? server = (said.Channel as SocketGuildChannel)?.Guild;
+        people.Remember(said.Channel, said.Author);
+        if (said.ReferencedMessage is not null)
+        {
+            people.Remember(said.Channel, said.ReferencedMessage.Author);
+        }
+
+        foreach (SocketUser named in said.MentionedUsers)
+        {
+            people.Remember(said.Channel, server?.GetUser(named.Id) ?? named);
+        }
     }
 
     private bool IsOurs(IUserMessage message, ulong me)

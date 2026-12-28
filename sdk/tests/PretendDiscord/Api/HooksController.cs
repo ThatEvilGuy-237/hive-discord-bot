@@ -40,7 +40,9 @@ public sealed class HooksController(Town town) : PretendController(town)
             return NotFound(new ProblemPayload("Unknown Webhook", UnknownHook));
         }
 
-        Post post = Town.Add(new Post(Ids.Next(), thread ?? hook.Room, hook.Id, said.Content ?? string.Empty));
+        Post post = new Post(Ids.Next(), thread ?? hook.Room, hook.Id, string.Empty);
+        post.Take(said);
+        Town.Add(post);
         return Ok(Town.Describe(post, Town.Bot, Town.FindRoom(post.Room)));
     }
 

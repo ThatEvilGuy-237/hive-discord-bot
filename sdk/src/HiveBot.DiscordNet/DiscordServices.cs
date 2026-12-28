@@ -17,6 +17,8 @@ public static class DiscordServices
         services.AddSingleton(address);
         services.AddSingleton(new PictureStore(Path.Combine(folder, PicturesFolder)));
         services.AddStore<AgentWebhooks>();
+        services.AddSingleton<KnownPeople>();
+        services.AddSingleton<MentionWriter>();
         services.AddSingleton<DiscordRooms>();
         services.AddSingleton<MessageReader>();
         services.AddSingleton<TokenCheck>();

@@ -28,6 +28,14 @@ What the agent reads at that moment stands in `sdk/src/HiveBot.Core/Texts/someth
 
 Every look is a question to the agent, so it costs a little. In a channel where people talk all day that is about 20 small questions an hour.
 
+## Calling somebody
+
+When the agent writes @ and a name, that person gets a ping, like from anybody else. The bot knows the names of who spoke or was named since it started, and asks Discord for the others on the server.
+
+* At most five people hear one answer.
+* `@everyone`, `@here` and roles never work, whatever the agent writes.
+* When it knows two people with that name, nobody gets a ping.
+
 ## The numbers
 
 You change them in the panel, under Settings, "How patient it is". In code they stand on `builder.Timing`.

@@ -43,6 +43,35 @@ public sealed class TalkTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task WhomTheAgentNamesHearsIt()
+    {
+        await stage.UseAsync(stage.Kitchen, SpeakWay.WhenAsked);
+        stage.Hive.NextSays("@jeff, just say \"I bring cola\". @Kofi's crisps are here. @everyone `@Jeff` mira@jeff.test @Nobody");
+        await stage.Town.SayAsync(stage.Mira, stage.Kitchen, $"{Raven} <@{stage.Jeff.Id}> brings cola");
+        Post answer = Assert.Single(await stage.BotSaysAsync(1));
+        string expected = $"<@{stage.Jeff.Id}>, just say \"I bring cola\". <@{stage.Kofi.Id}>'s crisps are here. @everyone `@Jeff` mira@jeff.test @Nobody";
+        Assert.Equal(expected, answer.Content);
+        Assert.Equal([stage.Jeff.Id, stage.Kofi.Id], answer.Mentions!.Users);
+        Assert.Empty(answer.Mentions.Parse!);
+        Assert.Equal("Mira asks raven: @Jeff brings cola", stage.Hive.Happened.Single());
+    }
+
+    [Fact]
+    public async Task ANameThatTwoPeopleHaveCallsNobody()
+    {
+        Member other = new Member("3000000000000000009", "Jeff");
+        stage.Town.Servers[0].Members.Add(other);
+        await stage.UseAsync(stage.Kitchen, SpeakWay.WhenAsked);
+        await stage.Town.SayAsync(stage.Jeff, stage.Kitchen, "hi");
+        await stage.Town.SayAsync(other, stage.Kitchen, "hi too");
+        stage.Hive.NextSays("@Jeff is.");
+        await stage.Town.SayAsync(stage.Mira, stage.Kitchen, $"{Raven} who is late?");
+        Post answer = Assert.Single(await stage.BotSaysAsync(1));
+        Assert.Equal("@Jeff is.", answer.Content);
+        Assert.Empty(answer.Mentions!.Users ?? []);
+    }
+
+    [Fact]
     public async Task AnAnswerToTheBotIsForTheBot()
     {
         await stage.UseAsync(stage.Kitchen, SpeakWay.WhenAsked);
@@ -109,8 +138,11 @@ public sealed class TalkTests : IAsyncLifetime
         stage.Get<KnownAgents>().Replace(await stage.Hive.ListAgentsAsync(CancellationToken.None), new Uri("https://hive.test/api"));
         await stage.Get<PictureStore>().SaveAsync("raven", Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="), CancellationToken.None);
         await stage.UseAsync(stage.Kitchen, SpeakWay.WhenAsked);
+        stage.Hive.NextSays("@Mira hello");
         await stage.Town.SayAsync(stage.Mira, stage.RoomCalled("snacks"), $"{Raven} hi");
         Post first = Assert.Single(await stage.BotSaysAsync(1));
+        Assert.Equal($"<@{stage.Mira.Id}> hello", first.Content);
+        Assert.Equal([stage.Mira.Id], first.Mentions!.Users);
         Hook face = Assert.Single(stage.Town.Hooks);
         Assert.Equal(("Old raven", true, stage.Kitchen.Id), (face.Name, face.HasPicture, face.Room));
         Assert.Equal((face.Id, stage.RoomCalled("snacks").Id), (first.Author, first.Room));

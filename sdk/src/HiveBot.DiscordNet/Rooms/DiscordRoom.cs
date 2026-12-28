@@ -11,9 +11,16 @@ using HiveBot.Speaking;
 
 namespace HiveBot.DiscordNet.Rooms;
 
-public sealed class DiscordRoom(IMessageChannel channel, AgentWebhooks webhooks, KnownAgents agents, QuestionButtons buttons) : IRoom
+public sealed class DiscordRoom(
+    IMessageChannel channel,
+    AgentWebhooks webhooks,
+    KnownAgents agents,
+    MentionWriter mentions,
+    QuestionButtons buttons)
+    : IRoom
 {
     private const int LongestQuestion = DiscordLimits.Message / 2;
+    private const int MostPings = 5;
 
     public IDisposable ShowTyping()
     {
@@ -47,6 +54,13 @@ public sealed class DiscordRoom(IMessageChannel channel, AgentWebhooks webhooks,
         AllowedMentions quiet = new AllowedMentions(AllowedMentionTypes.None);
         quiet.MentionRepliedUser = false;
         return quiet;
+    }
+
+    private static AllowedMentions OnlyFor(IReadOnlyList<ulong> named)
+    {
+        AllowedMentions few = Quietly();
+        few.UserIds = [.. named.Take(MostPings)];
+        return few;
     }
 
     private static void Close(MessageProperties message, string text)
@@ -86,33 +100,39 @@ public sealed class DiscordRoom(IMessageChannel channel, AgentWebhooks webhooks,
 
     private async Task SpeakAsync(Speech speech, CancellationToken stop)
     {
-        IReadOnlyList<string> parts = LongText.Split(speech.Text, DiscordLimits.Message);
+        WrittenText written = await mentions.WriteAsync(speech.Text, channel, stop);
+        IReadOnlyList<string> parts = LongText.Split(written.Text, DiscordLimits.Message);
+        AllowedMentions pings = OnlyFor(written.Named);
         DiscordWebhookClient? webhook = await webhooks.FindAsync(channel, speech.Agent, stop);
-        bool isSaid = webhook is not null && await TrySpeakingAsTheAgentAsync(webhook, parts, speech.Agent);
+        bool isSaid = webhook is not null && await TrySpeakingAsTheAgentAsync(webhook, parts, pings, speech.Agent);
         if (!isSaid)
         {
-            await SpeakAsTheBotAsync(parts, speech.AnswerTo);
+            await SpeakAsTheBotAsync(parts, pings, speech.AnswerTo);
         }
     }
 
-    private async Task SpeakAsTheBotAsync(IReadOnlyList<string> parts, MessageId? answerTo)
+    private async Task SpeakAsTheBotAsync(IReadOnlyList<string> parts, AllowedMentions pings, MessageId? answerTo)
     {
         MessageReference? reference = ReferTo(answerTo);
         foreach (string part in parts)
         {
-            await channel.SendMessageAsync(part, allowedMentions: Quietly(), messageReference: reference);
+            await channel.SendMessageAsync(part, allowedMentions: pings, messageReference: reference);
             reference = null;
         }
     }
 
-    private async Task<bool> TrySpeakingAsTheAgentAsync(DiscordWebhookClient webhook, IReadOnlyList<string> parts, AgentId agent)
+    private async Task<bool> TrySpeakingAsTheAgentAsync(
+        DiscordWebhookClient webhook,
+        IReadOnlyList<string> parts,
+        AllowedMentions pings,
+        AgentId agent)
     {
         ulong? thread = channel is SocketThreadChannel ? channel.Id : null;
         try
         {
             foreach (string part in parts)
             {
-                await webhook.SendMessageAsync(part, allowedMentions: Quietly(), threadId: thread);
+                await webhook.SendMessageAsync(part, allowedMentions: pings, threadId: thread);
             }
 
             return true;

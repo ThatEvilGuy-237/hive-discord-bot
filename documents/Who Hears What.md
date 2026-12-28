@@ -52,4 +52,6 @@ It stands in the folder `data/`, which only the user of the bot can open.
 | `own/` | what your own tools keep |
 | `keys/` | what the seal is made with. Without it the token and the key have to be typed again |
 
+The names of who spoke are only in its memory, so an agent can call somebody. After a restart they are gone.
+
 The talks themselves stand in the Hive.
